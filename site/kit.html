@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The kit: Fastest Reach</title>
+<link rel="icon" href="assets/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<main>
+  <section class="block stack" style="padding-bottom:40px"><p class="eyebrow">The kit</p><h1>Things worth reaching.</h1>
+    <p class="lede">Push the pieces around. Click to change the accent. We start with defibrillators and have only studied those.</p></section>
+  <section class="stage" id="pile" style="background:#0F1317;height:min(82svh,760px)"><div class="tag" style="background:#1c222a;border-color:#333b46;color:#F6F2E9">Move to knock them around. Click to recolour.</div></section>
+  <section class="split" id="flipwrap">
+    <div class="wrap stack" style="padding-block:60px"><p class="eyebrow">One device, three answers</p><h2 id="fliptitle">Open</h2><p class="lede" id="fliptext"></p>
+      <div class="seg" id="states" style="max-width:420px"><button data-v="0" aria-pressed="true">Open</button><button data-v="1" aria-pressed="false">Unknown</button><button data-v="2" aria-pressed="false">Locked</button></div></div>
+    <div class="stage" id="flip" style="background:#0F7A55;transition:background .5s"></div>
+  </section>
+  <section class="block" style="background:#fff">
+    <p class="eyebrow">Same problem, other items</p><h2>Drag the ring.</h2>
+    <div class="cyl" id="cyl" aria-label="Carousel of emergency items"><div class="ring" id="ring"></div></div>
+    <p class="small">Planned extensions. No data or testing for these yet. In a suspected overdose give naloxone and call 911. For severe allergic reaction use epinephrine and call 911.</p>
+  </section>
+</main>
+<script type="module" src="assets/js/kit.js"></script>
+</body>
+</html>

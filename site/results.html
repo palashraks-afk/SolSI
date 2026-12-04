@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Results: Fastest Reach</title>
+<link rel="icon" href="assets/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<main>
+  <section class="tunnel" id="tunnel"><div class="stick" id="tstage"><div class="words" id="words"><div><h1 id="thead">Every tile is a record.</h1><p class="lede" id="tsub">Scroll to fly through them.</p></div></div></div></section>
+  <section class="block"><p class="eyebrow">Test 1: can the model guess missing hours?</p><h2>Scored only on places it never saw.</h2>
+    <p class="lede" id="m-sum" style="margin-top:18px"></p>
+    <div class="chart" id="chart"></div><p class="small" style="margin-top:12px">Bars show balanced accuracy: 50% is no better than guessing. AUC and Brier score are in the table.</p>
+    <div class="scroll-x"><table id="m-table"></table></div><p class="verdict-line" id="m-verdict"></p></section>
+  <section class="block" style="background:var(--paper-2)"><p class="eyebrow">Test 2: does the planner save time?</p><h2>A simulation, not a rescue.</h2>
+    <p class="lede" id="r-sum" style="margin-top:18px"></p><div class="scroll-x"><table id="r-table"></table></div><p class="verdict-line" id="r-verdict"></p>
+    <p class="small" style="margin-top:16px" id="r-assume"></p></section>
+  <section class="block"><p class="eyebrow">Is the confidence honest?</p><h2>When it says 70%, how often is it right?</h2>
+    <div class="scroll-x"><table id="c-table"></table></div>
+    <h3 style="margin-top:56px">Where the labelled records come from</h3><div class="scroll-x"><table id="g-table"></table></div>
+    <p class="small" style="margin-top:14px">The records are volunteer map data and lean heavily toward some countries. Results may not hold in the United States.</p></section>
+</main>
+<script type="module" src="assets/js/results.js"></script>
+</body>
+</html>

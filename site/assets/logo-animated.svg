@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Fastest Reach logo">
+  <style>
+    .ring{fill:none;stroke:#E4432D;stroke-width:2.5;transform-origin:60px 96px;opacity:0;animation:ring 3.6s ease-out infinite}
+    .ring.two{animation-delay:.18s}
+    .pin{transform-origin:60px 96px;animation:drop 3.6s cubic-bezier(.3,1.4,.5,1) infinite}
+    .bolt{transform-origin:60px 58px;animation:strike 3.6s ease-out infinite}
+    .flash{fill:#fff;opacity:0;animation:flash 3.6s linear infinite}
+    @keyframes drop{0%{transform:translateY(-70px) scale(.9,1.1);opacity:0}14%{transform:translateY(0) scale(1.14,.84);opacity:1}21%{transform:translateY(-9px) scale(.95,1.06)}28%{transform:translateY(0) scale(1.04,.96)}34%,90%{transform:none;opacity:1}100%{transform:translateY(8px) scale(.96);opacity:0}}
+    @keyframes ring{0%,13%{transform:scale(.1,.04);opacity:0}15%{opacity:.9}40%{transform:scale(1.5,.52);opacity:0}100%{opacity:0}}
+    @keyframes strike{0%,26%{transform:translate(10px,-26px) scale(1.5);opacity:0}34%{transform:none;opacity:1}38%{transform:translate(-2px,1px)}41%{transform:translate(2px,-1px)}44%,100%{transform:none;opacity:1}}
+    @keyframes flash{0%,33%{opacity:0}35%{opacity:.85}44%,100%{opacity:0}}
+    @media (prefers-reduced-motion:reduce){.pin,.bolt{animation:none}.ring,.flash{display:none}}
+  </style>
+  <ellipse class="ring" cx="60" cy="96" rx="34" ry="34"/>
+  <ellipse class="ring two" cx="60" cy="96" rx="34" ry="34"/>
+  <g class="pin">
+    <g transform="translate(28 34)">
+      <path fill="#E4432D" d="M32 2C18.2 2 7 13 7 26.6 7 44 27.4 59.6 30.4 61.8a2.7 2.7 0 0 0 3.2 0C36.6 59.6 57 44 57 26.6 57 13 45.8 2 32 2Z"/>
+      <path class="flash" d="M32 2C18.2 2 7 13 7 26.6 7 44 27.4 59.6 30.4 61.8a2.7 2.7 0 0 0 3.2 0C36.6 59.6 57 44 57 26.6 57 13 45.8 2 32 2Z"/>
+    </g>
+    <g class="bolt"><g transform="translate(28 34)"><path fill="#FFFFFF" d="M36.5 10 19.5 31.5h10.2L26 47l18.5-23H33.8Z"/></g></g>
+  </g>
+</svg>
