@@ -11,17 +11,32 @@
 <body>
 <main>
   <section class="tunnel" id="tunnel"><div class="stick" id="tstage"><div class="words" id="words"><div><h1 id="thead">Every tile is a record.</h1><p class="lede" id="tsub">Scroll to fly through them.</p></div></div></div></section>
-  <section class="block"><p class="eyebrow">Test 1: can the model guess missing hours?</p><h2>Scored only on places it never saw.</h2>
+  <section class="block"><h2>Three predictions, written down first.</h2>
     <p class="lede" id="m-sum" style="margin-top:18px"></p>
-    <div class="chart" id="chart"></div><p class="small" style="margin-top:12px">Bars show balanced accuracy: 50% is no better than guessing. AUC and Brier score are in the table.</p>
-    <div class="scroll-x"><table id="m-table"></table></div><p class="verdict-line" id="m-verdict"></p></section>
-  <section class="block" style="background:var(--paper-2)"><p class="eyebrow">Test 2: does the planner save time?</p><h2>A simulation, not a rescue.</h2>
-    <p class="lede" id="r-sum" style="margin-top:18px"></p><div class="scroll-x"><table id="r-table"></table></div><p class="verdict-line" id="r-verdict"></p>
+    <div class="tests" id="tests"></div><p class="verdict-line" id="m-verdict"></p>
+    <p class="small" style="margin-top:14px">The rules for these tests are in model/PROTOCOL.md, saved in the project history before the new regions were used.</p></section>
+  <section class="block" style="background:#fff"><h2>Guessing missing hours.</h2>
+    <div class="chart" id="chart"></div><p class="small" style="margin-top:12px">Balanced accuracy: 50% is no better than guessing. "Exploratory" rows were not predicted in advance.</p>
+    <div class="scroll-x"><table id="m-table"></table></div></section>
+  <section class="block" id="x-block"><p class="eyebrow">Looked at afterwards, so it proves less</p><h2>What if the model had seen more of the world?</h2>
+    <p class="lede" id="x-sum" style="margin-top:18px"></p>
+    <div class="scroll-x"><table id="x-table"></table></div>
+    <p class="small" style="margin-top:14px">The frozen test failed to beat the rule clearly, and its model had learned from only five European cities. These checks were chosen after seeing that. A new pre-written test on new data would be needed to confirm them.</p></section>
+  <section class="block" style="background:var(--paper-2)"><h2>Choosing where to run. A simulation, not a rescue.</h2>
+    <div class="scroll-x"><table id="r-table"></table></div><p class="verdict-line" id="r-verdict"></p>
     <p class="small" style="margin-top:16px" id="r-assume"></p></section>
-  <section class="block"><p class="eyebrow">Is the confidence honest?</p><h2>When it says 70%, how often is it right?</h2>
+  <section class="block" style="background:var(--ink);color:var(--paper)"><h2>Does knowing what is reachable matter?</h2>
+    <p class="lede" style="color:inherit">These are other researchers' findings, not ours. None of them tested Fastest Reach.</p>
+    <div class="cards dark" style="margin-top:34px">
+      <div class="card"><h3>13.8% against 4.8%</h3><p>Bystander defibrillation when the device within 200 m was accessible, against when it was not. 30-day survival was 28.8% against 16.4%. Copenhagen registry, observational, so it shows a link and not proof of cause. <a href="https://research.regionh.dk/da/publications/automated-external-defibrillator-accessibility-is-crucial-for-bys/">Karlsson 2019</a></p></div>
+      <div class="card"><h3>28.9% against 51.6%</h3><p>Share of the Swiss population within 300 m of a defibrillator that is open at all hours, against the share if every registered one were. A map calculation that does not measure survival. <a href="https://smw.ch/index.php/smw/article/download/4928/6555?inline=1">Swiss national analysis</a></p></div>
+      <div class="card"><h3>A map alone is not enough</h3><p>In a randomized trial of 947 volunteer alerts in Sweden, map-guided retrieval led to a bystander attaching a device in 13.2% of cases against 9.5%, which was not a significant difference. <a href="https://jamanetwork.com/journals/jamacardiology/fullarticle/10.1001/jamacardio.2022.4362">SAMBA 2023</a></p></div>
+    </div>
+    <p class="small" style="margin-top:22px;color:inherit">About 350,000 people in the United States have a cardiac arrest outside hospital each year, and about 90% die (<a href="https://newsroom.heart.org/facts/cpr-cardiopulmonary-resuscitation-and-updated-guidelines-2025">American Heart Association</a>). Many happen at home, far from any public device. We make no estimate of lives this tool would save.</p></section>
+  <section class="block"><h2>When it says 70%, how often is it right?</h2>
     <div class="scroll-x"><table id="c-table"></table></div>
-    <h3 style="margin-top:56px">Where the labelled records come from</h3><div class="scroll-x"><table id="g-table"></table></div>
-    <p class="small" style="margin-top:14px">The records are volunteer map data and lean heavily toward some countries. Results may not hold in the United States.</p></section>
+    <h3 style="margin-top:56px">Region by region</h3><div class="scroll-x"><table id="g-table"></table></div>
+    <p class="small" style="margin-top:14px">Volunteer map data leans heavily toward Europe. Treat results for places with few records, including much of the United States, as weak evidence.</p></section>
 </main>
 <script type="module" src="assets/js/results.js"></script>
 </body>

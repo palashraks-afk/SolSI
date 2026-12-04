@@ -13,12 +13,13 @@
   <div class="panel">
     <h1>Which one would you try?</h1>
     <p class="small">Click the map where the person has collapsed. This is a practice tool.</p>
+    <div class="itembar" id="item" role="group" aria-label="Item"></div>
     <div><label class="f" for="area">Area</label><select id="area"></select></div>
     <div><label class="f">Time</label><div class="seg" id="time"><button data-v="night" aria-pressed="true">Night</button><button data-v="day" aria-pressed="false">Weekday daytime</button></div></div>
     <div><label class="f">People free to fetch</label><div class="seg" id="helpers"><button data-v="1" aria-pressed="true">One</button><button data-v="2" aria-pressed="false">Two</button></div></div>
     <div id="out" aria-live="polite"></div>
     <details class="small"><summary>What the numbers assume</summary>
-      <p style="margin-top:10px">Times are estimates from straight-line distance × 1.3 at 2.5 m/s, there and back, capped at 12 minutes. At night a device listed 24/7 is given a 97% chance, limited hours 5%, and no listed hours gets the model's estimate. In weekday daytime we assume 97%, 85% and 85%. These are our choices, not measurements. One rescuer alone should start CPR and follow the 911 dispatcher, not go searching.</p>
+      <p style="margin-top:10px">Times are estimates from straight-line distance × 1.3 at 2.5 m/s, there and back, capped at 12 minutes. At night a device listed 24/7 is given a 97% chance, limited hours 5%, and no listed hours gets the model's estimate, held at 75% or below because the model was too sure of itself in testing. In weekday daytime we assume 97%, 85% and 85%. Naloxone, epinephrine and bleeding-kit points get no model estimate: listed 24/7 counts as 95%, limited hours as 5% at night and 80% by day, no hours as 50%. A place your team checked uses what you saw: reachable 95%, ask staff 75% by day and 15% at night, locked 20% and 5%, not there 2%. These are our choices, not measurements. One rescuer alone should start CPR and follow the 911 dispatcher, not go searching.</p>
     </details>
   </div>
   <div id="map" aria-label="Map"></div>

@@ -1,53 +1,79 @@
 import { shell, load } from "./shell.js";
+import { ITEMS, icon } from "./icons.js";
+import { read, esc } from "./store.js";
 import { plan, nearest, score, seconds, DEPTH } from "./route.js";
 shell("find.html");
 document.querySelector("footer").style.display = "none";
 
-const AREAS = ["zrh","cph","inland"], out = document.getElementById("out"), select = document.getElementById("area");
-const state = { time:"night", helpers:1, home:null, data:null };
+const out = document.getElementById("out"), select = document.getElementById("area");
+const asked = new URLSearchParams(location.search).get("item");
+const state = { time:"night", helpers:1, home:null, data:null, area:"zrh", item: ITEMS[asked] ? asked : "aed" };
 const map = window.L ? L.map("map", {preferCanvas:true}) : null;
 if (map) L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"© OpenStreetMap contributors"}).addTo(map);
 const dots = map && L.layerGroup().addTo(map), lines = map && L.layerGroup().addTo(map);
-const CENTRE = { zrh:[47.3769,8.5417], cph:[55.6761,12.5683], inland:[34.0556,-117.1825] };
+const CENTRE = { zrh:[47.3769,8.5417], cph:[55.6761,12.5683], london:[51.5155,-0.12], seattle:[47.6097,-122.3331], inland:[34.0556,-117.1825], bham:[52.4796,-1.9026], wa:[47.6540,-122.1535], il:[40.4842,-88.9937] };
+// Other items are mapped in different places from defibrillators, so they get their own area lists.
+const OTHER = { bleed:[["bham","Birmingham, England"],["london","London, England"]], naloxone:[["wa","Seattle area, Washington"],["il","Central Illinois"]] };
+let aedAreas = [{key:"zrh", title:"Zurich, Switzerland"}];
+function fillAreas(){
+  const list = OTHER[state.item] || aedAreas.map(a => [a.key, a.title]);
+  if (!list.some(a => a[0] === state.area)) state.area = list[0][0];
+  select.innerHTML = list.map(([k,t]) => `<option value="${k}">${t}</option>`).join("");
+  select.value = state.area;
+}
 const cache = {};
 
+// Safety rule: an estimate is never shown as nearly as sure as a record that says 24/7. In the frozen test,
+// devices the model scored highest were really listed 24/7 only about 77% of the time.
+const CEILING = .75;
 function chance(d){
-  if (state.time === "night") return d.hours === "24/7" ? .97 : d.hours ? .05 : Math.min(.97, Math.max(.03, d.p247));
+  if (d.field) return {yes:.95, staff:state.time === "night" ? .15 : .75, locked:state.time === "night" ? .05 : .2, missing:.02}[d.field];
+  if (d.p247 === undefined) return d.hours === "24/7" ? .95 : d.hours ? (state.time === "night" ? .05 : .8) : .5;
+  if (state.time === "night") return d.hours === "24/7" ? .97 : d.hours ? .05 : Math.min(CEILING, Math.max(.03, d.p247));
   return d.hours === "24/7" ? .97 : .85;
 }
-const kind = d => d.hours === "24/7" ? ["#0F7A55","Listed 24/7"] : d.hours ? ["#7D838A","Limited hours: " + d.hours] : ["#C98A0B","No hours listed"];
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const kind = d => d.field ? [{yes:"#0F7A55",staff:"#C98A0B",locked:"#7D838A",missing:"#B92F1D"}[d.field], "Your team checked: " + {yes:"reachable",staff:"ask staff",locked:"locked",missing:"not there"}[d.field]] : d.hours === "24/7" ? ["#0F7A55","Listed 24/7"] : d.hours ? ["#7D838A","Limited hours: " + d.hours] : ["#C98A0B","No hours listed"];
 const mins = s => s >= 719 ? "12+ min" : `${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,"0")}`;
 
-async function open(key){
+async function devicesFor(){
+  const c = CENTRE[state.area], close = d => Math.abs(d.lat-c[0]) < .35 && Math.abs(d.lon-c[1]) < .45;
+  const mine = read().filter(r => r.kind === state.item && close(r)).map((r,i) => ({id:"f"+i, lat:r.lat, lon:r.lon, hours:r.hours, where:r.where, field:r.reach}));
+  if (state.item === "aed") return [...(cache[state.area] ||= await load("area_" + state.area)).devices, ...mine];
+  const world = cache.items ||= await load("items").catch(() => []);
+  return [...world.filter(d => d.kind === state.item && close(d)).map(d => ({lat:d.lat, lon:d.lon, hours:d.hours, where:d.name})), ...mine];
+}
+async function open(){
   out.innerHTML = `<p class="small">Loading…</p>`;
-  try { state.data = cache[key] ||= await load("area_" + key); }
-  catch { out.innerHTML = `<p>This area's records have not been downloaded yet.</p>`; return; }
-  state.home = null;
-  if (map){ dots.clearLayers(); lines.clearLayers(); map.setView(CENTRE[key], key === "inland" ? 11 : 15); }
-  if (map) for (const d of state.data.devices){
+  let list;
+  try { list = await devicesFor(); } catch { out.innerHTML = `<p>Records for this area did not load.</p>`; return; }
+  state.data = list; state.home = null;
+  const centre = CENTRE[state.area];
+  if (map){ dots.clearLayers(); lines.clearLayers(); map.setView(centre, state.area === "inland" ? 12 : state.item !== "aed" ? 12 : 15); }
+  if (map) for (const d of list){
     const [c, label] = kind(d);
     L.circleMarker([d.lat,d.lon], {radius:6, color:"#fff", weight:1.5, fillColor:c, fillOpacity:1})
       .bindTooltip(`${esc(label)}${d.where ? "<br>" + esc(d.where) : ""}`).on("click", e => { L.DomEvent.stopPropagation(e); place([d.lat+.0012, d.lon+.0012]); }).addTo(dots);
   }
-  if (state.data.devices.length < 2){
-    out.innerHTML = `<div class="verdict"><div class="big">${state.data.devices.length}</div><p><b>device${state.data.devices.length === 1 ? "" : "s"} mapped in this OpenStreetMap area.</b> That does not mean there are none. It means a public map cannot point you to them. Verifying and adding them with permission is part of this project.</p></div>`;
+  if (!list.length){
+    const name = ITEMS[state.item].name.toLowerCase();
+    out.innerHTML = `<div class="verdict"><div class="big">0</div><p><b>${name} locations known here.</b> That does not mean there are none. Public maps list very few of these. Your team can add checked ones on the <a href="field.html">Field check</a> page.</p></div>`;
     return;
   }
-  place(CENTRE[key]);
+  place(centre);
 }
 
 function place(home){ state.home = home; update(); }
 
 function update(){
   if (!state.home || !state.data) return;
-  const devices = state.data.devices.map(d => ({...d, pos:[d.lat,d.lon], p:chance(d)}));
+  const devices = state.data.map(d => ({...d, pos:[d.lat,d.lon], p:chance(d)}));
   const usual = nearest(state.home, devices, DEPTH);
   const baseline = state.helpers === 1 ? [usual] : [usual, usual];
   const ours = plan(state.home, devices, state.helpers);
   const a = score(state.home, baseline), b = score(state.home, ours), gain = a - b;
   const colors = ["#E4432D","#2456C9"];
-  out.innerHTML = `<div class="verdict">
+  const thin = state.data.length < 10 ? `<p class="small"><b>Only ${state.data.length} ${state.data.length === 1 ? "place is" : "places are"} mapped in this area.</b> Real devices are probably missing. <a href="field.html">Add checked ones.</a></p>` : "";
+  out.innerHTML = thin + `<div class="verdict">
       <p class="eyebrow">Expected time until a device is back</p>
       <div class="versus"><div><span class="small">${state.helpers === 2 ? "Both go to nearest" : "Nearest first"}</span><b>${mins(a)}</b></div>
       <div><span class="small">Fastest Reach</span><b>${mins(b)}</b></div></div>
@@ -70,7 +96,9 @@ for (const id of ["time","helpers"]) document.getElementById(id).addEventListene
   for (const x of b.parentElement.children) x.setAttribute("aria-pressed", String(x === b));
   state[id] = id === "helpers" ? +b.dataset.v : b.dataset.v; update();
 });
-select.innerHTML = `<option value="zrh">Zurich, Switzerland</option><option value="cph">Copenhagen, Denmark</option><option value="inland">Inland Empire, California</option>`;
-select.addEventListener("change", () => open(select.value));
+const bar = document.getElementById("item");
+bar.innerHTML = Object.keys(ITEMS).map(k => `<button data-k="${k}" aria-pressed="${k === state.item}" title="${ITEMS[k].name}">${icon(k,30)}<span>${k === "aed" ? "AED" : ITEMS[k].name.split(" ")[0]}</span></button>`).join("");
+bar.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; state.item = b.dataset.k; for (const x of bar.children) x.setAttribute("aria-pressed", String(x === b)); fillAreas(); open(); });
+load("areas").then(list => { aedAreas = list; }).catch(() => {}).finally(() => { fillAreas(); open(); });
+select.addEventListener("change", () => { state.area = select.value; open(); });
 if (map) map.on("click", e => place([e.latlng.lat, e.latlng.lng]));
-open("zrh");

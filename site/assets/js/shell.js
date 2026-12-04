@@ -1,6 +1,6 @@
 // Shared header, footer and small helpers used by every page.
 export const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const PAGES = [["index.html","Home"],["find.html","Find"],["how.html","How it works"],["kit.html","The kit"],["results.html","Results"],["about.html","About"]];
+const PAGES = [["index.html","Home"],["find.html","Find"],["help.html","Steps"],["how.html","How it works"],["kit.html","The kit"],["results.html","Results"],["field.html","Field check"],["about.html","About"]];
 
 export const MARK = `<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><ellipse class="mring" cx="32" cy="60" rx="20" ry="7"/><g class="mpin"><path fill="#E4432D" d="M32 2C18.2 2 7 13 7 26.6 7 44 27.4 59.6 30.4 61.8a2.7 2.7 0 0 0 3.2 0C36.6 59.6 57 44 57 26.6 57 13 45.8 2 32 2Z"/><path class="mbolt" fill="#fff" d="M36.5 10 19.5 31.5h10.2L26 47l18.5-23H33.8Z"/></g></svg>`;
 
@@ -17,6 +17,7 @@ export function shell(current){
     <p>Device records © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL. Map records can be wrong, old or missing.</p>
     <p>Claude (Anthropic), an SI tool, helped design the idea, analysis and this website. See <a href="about.html">About</a>.</p>`;
   document.body.append(foot);
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
 /** Runs frame(t, dt) only while el is on screen and the tab is visible. */

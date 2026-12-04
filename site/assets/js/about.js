@@ -1,4 +1,4 @@
-import { shell, still, progress, loop, load } from "./shell.js";
+import { shell, still, progress, loop, load, MARK } from "./shell.js";
 import { THREE, stage } from "./gl.js";
 shell("about.html");
 
@@ -53,34 +53,31 @@ if (s){
   });
 }
 
-/* ---------- Effect 10: a swarm of cursors assembles the pipeline as you scroll ---------- */
+/* ---------- Effect 10: a swarm of cursors builds the finder screen as you scroll ---------- */
 const board = document.getElementById("board"), section = document.getElementById("build");
 const model = await load("model").catch(() => null);
-const count = model ? model.labeled.toLocaleString("en-US") : "Public";
-const NODES = [
-  ["Data", "#2456C9", 18, 24, "Map records", `${count} devices with stated hours, from OpenStreetMap.`],
-  ["Model", "#E4432D", 50, 24, "Access estimate", "Guesses 24/7 or limited from tags and words. Hours are stripped from the text."],
-  ["Route", "#0F7A55", 82, 24, "Search order", "Up to three stops per helper, scored by expected time."],
-  ["Check", "#8A4FBF", 18, 70, "Unseen places", "Whole map cells are held out."],
-  ["Data", "#2456C9", 50, 70, "Field check", "Next: your team verifies real devices with permission."],
-  ["Check", "#8A4FBF", 82, 70, "Honest report", "Wins, misses and assumptions are shown together."]
+const acc = model?.rows ? (model.rows[1].balanced_accuracy*100).toFixed(1) + "%" : "–";
+const rows = model?.labelled ? model.labelled.toLocaleString("en-US") : "–";
+// owner, colour, x, y, width, height (percent of the board), style, contents
+const PARTS = [
+  ["Data","#2456C9",0,0,100,13,"bar",`${MARK}<b>Fastest Reach</b><span>Find</span><span>Steps</span><span>Field check</span>`],
+  ["Route","#0F7A55",34,16,66,84,"mapbox",`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><path d="M0 70H400M0 190H400M90 0V300M260 0V300" stroke="#fff" stroke-width="12" fill="none"/><path d="M200 150L120 120" stroke="#E4432D" stroke-width="6"/><path d="M200 150L300 215" stroke="#2456C9" stroke-width="6" stroke-dasharray="3 12" stroke-linecap="round"/><circle cx="200" cy="150" r="13" fill="#15181B"/><circle cx="120" cy="120" r="10" fill="#C98A0B"/><circle cx="300" cy="215" r="10" fill="#0F7A55"/><circle cx="170" cy="230" r="8" fill="#7D838A"/><circle cx="320" cy="70" r="8" fill="#7D838A"/></svg>`],
+  ["Model","#E4432D",0,16,32,24,"tile",`<small>records learned from</small><b>${rows}</b>`],
+  ["Check","#8A4FBF",0,43,32,24,"tile",`<small>model on unseen places</small><b>${acc}</b>`],
+  ["Data","#2456C9",0,70,32,13,"pill",`<i style="background:#C98A0B"></i>Helper 1: near, no hours`],
+  ["Route","#0F7A55",0,86,32,14,"pill",`<i style="background:#0F7A55"></i>Helper 2: listed 24/7`]
 ];
-const nodes = NODES.map(([, , x, y, title, body]) => { const d = document.createElement("div"); d.className = "node"; d.style.left = x+"%"; d.style.top = y+"%"; d.innerHTML = `<h3>${title}</h3><p>${body}</p>`; board.append(d); return d; });
-const wires = document.createElementNS("http://www.w3.org/2000/svg","svg");
-wires.setAttribute("viewBox","0 0 100 100"); wires.setAttribute("preserveAspectRatio","none"); wires.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
-wires.innerHTML = `<path d="M18 24H82V70H18" fill="none" stroke="#15181B" stroke-width="2" vector-effect="non-scaling-stroke" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`;
-board.prepend(wires);
+const els = PARTS.map(([, , x,y,w,h,cls,html]) => { const d = document.createElement("div"); d.className = "part " + cls; d.style.cssText = `left:${x}%;top:${y}%;width:${w}%;height:${h}%`; d.innerHTML = html; board.append(d); return d; });
 const JOBS = [["Data","#2456C9"],["Model","#E4432D"],["Route","#0F7A55"],["Check","#8A4FBF"]];
 const cursors = JOBS.map(([name,c]) => { const d = document.createElement("div"); d.className = "cursor"; d.innerHTML = `<svg viewBox="0 0 22 22"><path d="M2 2l7 18 3-7 7-3z" fill="${c}" stroke="#fff" stroke-width="1.5"/></svg><span style="background:${c}">${name}</span>`; board.append(d); return {d, name, x:50, y:110}; });
 loop(section, (t, dt) => {
-  const p = still ? 1 : Math.min(1, progress(section)*1.08 + .04), at = p*NODES.length;
-  nodes.forEach((d,i) => { const k = Math.min(1, Math.max(0, (at - i - .35)*2.2)); d.style.opacity = k; d.style.transform = `translateY(${(1-k)*26}px) scale(${.9 + .1*k})`; });
-  wires.firstChild.setAttribute("stroke-dashoffset", String(1 - p));
+  const p = still ? 1 : Math.min(1, progress(section)*1.1 + .03), at = p*PARTS.length;
+  els.forEach((d,i) => { const k = Math.min(1, Math.max(0, (at - i)*1.25)), e = 1 - Math.pow(1-k,3); d.style.opacity = Math.min(1,k*3); d.style.clipPath = `inset(0 ${(1-e)*100}% ${(1-e)*100}% 0 round 14px)`; d.classList.toggle("drawing", k > 0 && k < 1); });
   cursors.forEach((c,j) => {
-    const i = Math.min(NODES.length-1, Math.floor(at)), mine = NODES[i][0] === c.name;
-    const tx = mine ? NODES[i][2] + 7 : 12 + j*24 + Math.sin(t*(.7+j*.2)+j*2)*7;
-    const ty = mine ? NODES[i][3] + 6 : 47 + Math.cos(t*(.9+j*.15)+j)*12 + (j%2 ? 40 : -4);
-    c.x += (tx - c.x)*Math.min(1, dt*5); c.y += (ty - c.y)*Math.min(1, dt*5);
-    c.d.style.left = Math.min(88, Math.max(2, c.x))+"%"; c.d.style.top = Math.min(92, Math.max(2, c.y))+"%"; c.d.style.display = still ? "none" : "";
+    const i = Math.min(PARTS.length-1, Math.floor(at)), part = PARTS[i], mine = part[0] === c.name, e = 1 - Math.pow(1-Math.min(1,Math.max(0,(at-i)*1.25)),3);
+    const tx = mine ? part[2] + part[4]*e : 14 + j*22 + Math.sin(t*(.9+j*.23)+j*2)*9;
+    const ty = mine ? part[3] + part[5]*e : 45 + Math.cos(t*(1.1+j*.17)+j)*30;
+    const k = Math.min(1, dt*(mine ? 12 : 3)); c.x += (tx - c.x)*k; c.y += (ty - c.y)*k;
+    c.d.style.left = Math.min(90, Math.max(1, c.x))+"%"; c.d.style.top = Math.min(93, Math.max(1, c.y))+"%"; c.d.style.display = still || p > .99 ? "none" : "";
   });
 });

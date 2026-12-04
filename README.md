@@ -1,53 +1,99 @@
-# SolSI
+# Fastest Reach
 
-Research for a Presidential Super Intelligence (SI) Challenge entry. SI is the challenge's term for AI.
+An entry in progress for the Presidential Super Intelligence (SI) Challenge. SI is the challenge's term for AI.
 
-## Status
+**The nearest defibrillator may be locked.** Fastest Reach estimates which lifesaving item can actually be reached, plans the order to try them, and sends two helpers different ways.
 
-**Planning only. Nothing is built and no chatbot has been tested.**
+> A student research prototype. It has not been field verified or used in an emergency, and it has saved no lives. In a real emergency call 911.
 
-The current candidate idea is **Second Pill**: test whether chatbots recognize or encourage *prescribing cascades* (a side effect mistaken for a new illness and treated with another medicine), then test whether a safety check helps. It has not been confirmed as the final project.
-
-This is not medical advice. Do not start, stop or change a medicine based on anything here.
-
-## What is here
-
-| File | Contents |
-|---|---|
-| [research/second-pill-trailblazer-research.md](research/second-pill-trailblazer-research.md) | Statistics, prior work, national reach, solution, test plan, scores |
-| [research/idea-log.md](research/idea-log.md) | Other ideas considered and why they were set aside |
-| [research/scripts/](research/scripts/) | One-off search and data-check scripts, kept as a record |
-
-## SI disclosure
-
-Claude (made by Anthropic), an SI tool, suggested the ideas, ran the searches, wrote the scripts, wrote these documents and assigned the scores. The scores are planning estimates, not judges' scores. Team members should read the original sources, do their own project work, and disclose this help in any submission.
-
-## About the scripts
-
-They are exploratory, not a finished tool. Some only run after another script has downloaded a file, some use keyword matching that gives rough counts, and some had errors that were fixed in a later script. Do not quote their output as verified results. Downloaded papers, letters and datasets are not included.
-
-## Branch: fastest-reach-site
-
-The current project idea is **Fastest Reach**: estimate which defibrillator can actually be reached, and in what order helpers should try.
-
-Run the site locally:
+## Run it
 
 ```
 python -m http.server 5178 --directory site
 ```
 
-Then open http://localhost:5178. The pages load 3D and map libraries, fonts and map tiles from the internet.
+Open http://localhost:5178. The pages load 3D and map libraries, fonts and map tiles from the internet.
 
-Rebuild the numbers (download OpenStreetMap records into a folder first):
+| Page | What it does |
+|---|---|
+| Find | Compares nearest-first with the planned order on real map records |
+| Steps | Fixed first-aid cards with sources, read aloud and a compression beat |
+| How it works | The idea as a scroll-through street |
+| The kit | The four items |
+| Results | The pre-written tests, passes and failures, and what was checked afterwards |
+| Field check | Record what a team can really reach, and export it |
+| About | Limits, related work, SI disclosure |
+
+## The problem
+
+- About 350,000 people in the United States have a cardiac arrest outside hospital each year, and about 90% die ([American Heart Association](https://newsroom.heart.org/facts/cpr-cardiopulmonary-resuscitation-and-updated-guidelines-2025)).
+- In a Copenhagen registry, bystander defibrillation was 13.8% when a device within 200 m was accessible and 4.8% when it was not; 30-day survival was 28.8% against 16.4% ([Karlsson 2019](https://research.regionh.dk/da/publications/automated-external-defibrillator-accessibility-is-crucial-for-bys/)). Observational.
+- A Swiss map analysis found 28.9% of people within 300 m of a 24-hour device, against 51.6% if every registered device were open all hours ([analysis](https://smw.ch/index.php/smw/article/download/4928/6555?inline=1)).
+- Showing people a map is not enough on its own: the [SAMBA trial](https://jamanetwork.com/journals/jamacardiology/fullarticle/10.1001/jamacardio.2022.4362) found no significant gain in bystander AED attachment (13.2% against 9.5%).
+
+None of these studies tested this project.
+
+## What is different
+
+Existing maps and registries, such as PulsePoint, show where devices are. This project treats "can I actually get it?" as unknown, estimates it when the record is silent, and plans a search order and a two-helper split around that doubt. Our searches did not find this combination. That is not proof nobody has built it.
+
+## Results
+
+The rules in [model/PROTOCOL.md](model/PROTOCOL.md) and the model were committed before the confirmation run, which was made once: trained on 1,559 records in five European cities, scored on 66,431 others.
+
+| Prediction | Outcome | Numbers |
+|---|---|---|
+| H1: model beats "indoor means limited" by 2 or more points of balanced accuracy, interval above zero | **Failed** | 67.6% against 64.5%; difference +3.1, 95% interval -0.7 to 6.7 |
+| H2: lower Brier score than the rule where there is no indoor tag | Passed, weakly | 0.355 against 0.645. A single flat guess scores 0.245, so both are worse than that |
+| H3: the planner gets a device sooner with the model than with the rule | Passed, small | 2.8 s sooner in simulation, 95% interval 1.2 to 4.3 |
+
+In the same simulation (3,000 invented emergencies, 576 places): planning with the model was 12.5 s sooner than walking to the nearest (7.3 to 17.4), and two split helpers were 24.4 s sooner than two who both ran to the nearest (18.7 to 29.3). The model was overconfident: records it scored near 96% were listed 24/7 about 77% of the time.
+
+### Checked afterwards (exploratory)
+
+- Trained on all regions but one and tested on the one left out: balanced accuracy 76.4% against 74.7% for the rule, AUC 0.86 against 0.75, Brier 0.21 against 0.27 (weighted by records). On balanced accuracy the model led in only 4 of 13 regions. In Asia neither did better than chance.
+- Trained on other one-degree map squares, neighbours included: 88.4% against 65.0%. This is likely optimistic, because neighbouring places share mapping habits.
+
+These were chosen after seeing the failure and need a new pre-written test.
+
+### Data limits
+
+Only 92 of the saved records are in the United States and Canada. Public maps listed 315 bleeding-control kits, 14 naloxone points and no epinephrine pens in the tags checked. "Listed 24/7" is what a volunteer recorded, and has not been verified by this project.
+
+## Safety choices
+
+- Every page says to call 911 and that this is a prototype.
+- First-aid steps are fixed text with sources. No chatbot writes them. They have **not yet been reviewed by a certified instructor**.
+- Free-text matching refuses to guess when words fit more than one card.
+- An unlisted device is never shown above 75% on the Find page.
+- A lone rescuer is told to start CPR and follow the dispatcher, not go searching.
+- Field records stay in the browser unless exported.
+
+## Rebuild the numbers
+
+Download OpenStreetMap `emergency=defibrillator` nodes into a folder (Overpass JSON `elements` lists), then:
 
 ```
-python model/train.py <data folder>
-python model/route.py <data folder>
+pip install numpy scipy scikit-learn
+python model/develop.py <data folder>   # model choice, development cities only
+python model/confirm.py <data folder>   # the pre-written tests
+python model/explore.py <data folder>   # checks made afterwards
+node --test tests/*.mjs
 ```
 
-### Results so far (early, a few European cities only)
+Device records are (c) OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright).
 
-- Labelled records: 1,559, in 7 map cells. Not representative of the United States.
-- **The trained model does not beat a simple rule.** "Indoor means limited hours": 86.1% balanced accuracy. Model: 78.7%.
-- In a simulation with stated assumptions, planning the search order saved about 21 s over nearest-first, and splitting two helpers about 44 s over sending both to the nearest. The indoor rule used with the same planner did as well as the model (difference -1.7 s, 95% interval -5.9 to 2.7).
-- Nothing here has been field verified or used in an emergency.
+## Still to do (team work)
+
+1. Carry out [research/field-check-protocol.md](research/field-check-protocol.md).
+2. Have a certified instructor review the first-aid cards.
+3. Test the pages with people who did not build them, and record what confused them.
+4. Make the video.
+
+## SI disclosure
+
+Claude (made by Anthropic), an SI tool, helped choose and shape the idea, ran searches, wrote the analysis code, the website and these documents, ran the tests and assigned planning scores. The team has to check the work, read the sources, make its own decisions, do its own fieldwork and disclose this help in the submission.
+
+## Earlier ideas
+
+Kept as a record of how the project got here: [research/idea-log.md](research/idea-log.md), [research/second-pill-trailblazer-research.md](research/second-pill-trailblazer-research.md) and [research/scripts/](research/scripts/) (exploratory; do not quote their output as verified).

@@ -13,11 +13,10 @@
 <main>
   <section class="hero">
     <div class="hero-copy">
-      <p class="eyebrow">Defibrillators, locked doors and missing hours</p>
       <h1>The nearest one may be <em>locked.</em></h1>
-      <p class="lede">Fastest Reach estimates which lifesaving device you can actually get your hands on, and sends two helpers different ways when you are not sure.</p>
-      <div class="row"><a class="btn red" href="find.html">Try the route chooser</a><a class="btn ghost" href="how.html">See how it works</a></div>
-      <p class="small">Move across the map to switch off the daylight.</p>
+      <p class="lede">Fastest Reach works out which lifesaving item you can actually get to, and sends two helpers different ways when nobody knows.</p>
+      <div class="row"><a class="btn red" href="find.html">Try the route chooser</a><a class="btn ghost" href="help.html">What do I do?</a></div>
+      <p class="small">Move across the map to see it at night.</p>
     </div>
     <div class="liquid" id="liquid" aria-label="Map of defibrillators in Zurich. Moving the pointer shows which are not listed as open at night.">
       <canvas></canvas>
@@ -28,16 +27,19 @@
   <section class="stats" aria-label="Key figures">
     <div class="stat"><strong class="num">53.4%</strong><span>of AED coverage was lost to limited access on evenings, nights and weekends in Copenhagen. <a href="https://pubmed.ncbi.nlm.nih.gov/24030500/">Hansen 2013</a></span></div>
     <div class="stat"><strong class="num" id="s-lab">–</strong><span>mapped devices with stated opening hours, used to train and test our model</span></div>
-    <div class="stat"><strong class="num" id="s-lim">–</strong><span>of those labelled records are <em>not</em> listed as open around the clock</span></div>
+    <div class="stat"><strong class="num" id="s-acc">–</strong><span id="s-acc-note">model test result</span></div>
   </section>
 
-  <section class="block stack">
-    <p class="eyebrow">Three questions</p>
-    <h2>Nearest is a guess. We make the guess visible.</h2>
-    <div class="cards">
-      <a class="card" href="find.html"><h3>Which one should I try?</h3><p>Pick a spot on a real map and compare walking to the nearest device with the order our planner chooses.</p></a>
-      <a class="card" href="results.html"><h3>Does the SI part earn its place?</h3><p>The model is tested on places it never saw, against simple rules. We show where it wins and where it does not.</p></a>
-      <a class="card" href="kit.html"><h3>What else could this find?</h3><p>Naloxone, epinephrine and bleeding kits hide behind the same doors.</p></a>
+  <section class="block">
+    <h2>Four things worth running for.</h2>
+    <div class="strip" id="strip"></div>
+  </section>
+  <section class="block" style="background:var(--ink);color:var(--paper)">
+    <h2>Nearest is a guess.<br>We show the guess.</h2>
+    <div class="cards dark" style="margin-top:36px">
+      <a class="card" href="find.html"><h3>Which one should I try?</h3><p>Pick a spot on a real map. Compare the nearest device with the order the planner chooses.</p></a>
+      <a class="card" href="results.html"><h3>Does the model earn its place?</h3><p>The test rules were written before the new data was used. Passes and fails are both shown.</p></a>
+      <a class="card" href="field.html"><h3>Go and check</h3><p>Record what your team can really reach, then export it.</p></a>
     </div>
   </section>
 </main>

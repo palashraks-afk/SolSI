@@ -1,5 +1,6 @@
 import { shell, still, loop } from "./shell.js";
 import { THREE, stage, lights, mat, paint, rounded } from "./gl.js";
+import { ITEMS, icon } from "./icons.js";
 shell("kit.html");
 
 /* ---------- Effect 3: a dense pile of matte crosses and kit pieces with momentum ---------- */
@@ -85,16 +86,18 @@ document.getElementById("states").addEventListener("click", e => {
 });
 
 /* ---------- Effect 9: cards bent around a tilted 3D cylinder ---------- */
-const ITEMS = [["Defibrillator (AED)","Studied here","#E4432D"],["Naloxone","Opioid overdose","#3C7BF0"],["Epinephrine","Severe allergy","#F2B01E"],["Bleeding kit","Heavy bleeding","#15181B"],["Tourniquet","Limb bleeding","#0F7A55"],["Fire blanket","Small fires","#B92F1D"],["Cooling centre","Extreme heat","#2BA3C7"],["Shelter","Storms and smoke","#7D838A"],["Water point","Outages","#4A6FA5"]];
 const ring = document.getElementById("ring"), cyl = document.getElementById("cyl");
-const radius = 440, step = 360/ITEMS.length;
-ring.innerHTML = ITEMS.map(([n,w,c],i) => `<article style="transform:rotateY(${i*step}deg) translateZ(${radius}px)"><b style="--c:${c}">${String(i+1).padStart(2,"0")}</b><div><h3>${n}</h3><p class="small" style="margin-top:8px">${w}</p></div></article>`).join("");
-let rot = 0, vr = 9, grab = null;
-cyl.addEventListener("pointerdown", e => { grab = e.clientX; cyl.setPointerCapture(e.pointerId); });
+ring.innerHTML = Object.entries(ITEMS).flatMap(([k,v]) => [
+  `<article class="solid" style="--c:${v.color}">${icon(k,120,"#fff")}<div><h3>${v.name}</h3><p>${v.use}</p></div></article>`,
+  `<article style="--c:${v.color}"><span class="mono">STEPS</span><div><h3>${v.short}</h3><p><a href="help.html#${k}">Open the card</a></p></div>${icon(k,64)}</article>`]).join("");
+const N = ring.children.length, step = 360/N, radius = 400;
+[...ring.children].forEach((a,i) => a.style.transform = `rotateY(${i*step}deg) translateZ(${radius}px)`);
+let rot = 0, vr = 12, grab = null;
+cyl.addEventListener("pointerdown", e => { if (e.target.closest("a")) return; grab = e.clientX; cyl.setPointerCapture(e.pointerId); });
 cyl.addEventListener("pointermove", e => { if (grab === null) return; const dx = e.clientX - grab; grab = e.clientX; rot += dx*.25; vr = dx*14; });
 cyl.addEventListener("pointerup", () => grab = null);
 loop(cyl, (t, dt) => {
-  if (grab === null){ vr += (9 - vr)*Math.min(1, dt*1.4); rot += still ? 0 : vr*dt; }
+  if (grab === null){ vr += (12 - vr)*Math.min(1, dt*1.4); rot += still ? 0 : vr*dt; }
   const k = Math.min(1, cyl.clientWidth/900);
-  ring.style.transform = `scale(${.62 + .38*k}) translateZ(${-radius}px) rotateX(-8deg) rotateZ(-3deg) rotateY(${rot}deg)`;
+  ring.style.transform = `scale(${.6 + .4*k}) translateZ(${-radius}px) rotateX(-7deg) rotateZ(-3deg) rotateY(${rot}deg)`;
 });

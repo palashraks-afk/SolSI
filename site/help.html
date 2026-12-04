@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Steps: Fastest Reach</title>
+<link rel="icon" href="assets/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main>
+  <section class="helper">
+    <a class="call" href="tel:911">Call 911 first</a>
+    <h1>What is happening?</h1>
+    <p class="lede">Pick one, or say it in your own words. The words only choose a card. The steps themselves are fixed text.</p>
+    <form id="say" class="say"><input id="words" autocomplete="off" aria-label="Describe what is happening" placeholder="e.g. my dad fell and is not breathing"><button class="btn">Find the card</button></form>
+    <div class="picks" id="picks" role="group" aria-label="Situations"></div>
+    <div id="card" aria-live="polite"></div>
+  </section>
+  <section class="block" style="background:var(--paper-2)">
+    <h2>How this stays safe</h2>
+    <div class="cards" style="margin-top:28px">
+      <div class="card"><h3>No invented medicine</h3><p>Every step is written in the page and linked to a source. No model writes instructions.</p></div>
+      <div class="card"><h3>Call comes first</h3><p>The 911 button is at the top of every card. The dispatcher outranks this page.</p></div>
+      <div class="card"><h3>Unsure means ask</h3><p>If your words match more than one card, or none, it shows you the choices instead of guessing.</p></div>
+      <div class="card"><h3>Not yet reviewed</h3><p>A certified first aid instructor still needs to check every card before anyone relies on it.</p></div>
+    </div>
+  </section>
+</main>
+<script type="module" src="assets/js/help.js"></script>
+</body>
+</html>
