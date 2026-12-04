@@ -1,16 +1,13 @@
-"""Choose which AEDs to try, in which order, when you are not sure they can be reached,
-and compare that against walking to the nearest one.
+"""Choose which AEDs to try, in which order, when you are not sure they can be reached.
 
 This is a SIMULATION. Assumptions (change them and the numbers change):
   - at night a "24/7" device can be taken and a limited-hours device cannot;
   - a runner covers 2.5 m/s over a path 1.3 times the straight line;
   - if nothing is obtained within 12 minutes, the attempt counts as 12 minutes;
   - the caller's position is random within about 400 m of a mapped device.
-
-Usage: python model/route.py <folder with downloaded files and heldout.predictions>
 """
-import itertools, json, math, os, random, sys
-from train import load, ROOT
+import itertools, math, random
+from common import cell_of
 
 SPEED, DETOUR, CAP, K, DEPTH = 2.5, 1.3, 720.0, 6, 3
 
@@ -54,12 +51,14 @@ def plan(home, devices, helpers):
         return [[near[i] for i in best]]
     short = sorted(seqs, key=lambda s: expected([outs[s]]))[:40]
     pairs = [(a, b) for a in short for b in seqs if not set(a) & set(b)]
+    if not pairs:
+        return [[near[i] for i in short[0]]]
     a, b = min(pairs, key=lambda ab: expected([outs[ab[0]], outs[ab[1]]]))
     return [[near[i] for i in a], [near[i] for i in b]]
 
 
 def actual(home, routes):
-    """Time with the true open/closed state revealed on arrival."""
+    """Time with the true state revealed on arrival."""
     best = CAP
     for seq in routes:
         t, here = 0.0, home
@@ -72,59 +71,53 @@ def actual(home, routes):
     return best
 
 
-def nearest_routes(home, devices, helpers):
-    near = sorted(devices, key=lambda d: seconds(home, d["pos"]))
-    if helpers == 1:
-        return [near[:DEPTH]]
-    return [near[:DEPTH], near[:DEPTH]]          # both helpers follow the usual "go to the nearest"
-
-
-def main(folder, trials=1500):
-    held = {int(k): v for k, v in json.load(open(os.path.join(folder, "heldout.predictions"))).items()}
-    lab = [e for e in load(folder) if e["id"] in held]
-    base = sum(e["tags"]["opening_hours"].strip() == "24/7" for e in lab) / len(lab)
-    # Only dense places, where there is a real choice between devices.
+def simulate(records, probs, base, trials=3000):
+    """records: labelled devices; probs: id -> (model probability, rule probability)."""
     grid = {}
-    for e in lab:
+    for e in records:
         grid.setdefault((round(e["lat"], 1), round(e["lon"], 1)), []).append(e)
-    dense = [v for v in grid.values() if len(v) >= 25]
+    dense = [v for v in grid.values() if len(v) >= 20]
     rng = random.Random(7)
-    names = ["Nearest first, one helper", "Nearest first, indoor rule", "Fastest Reach, one helper",
-             "Both helpers to nearest", "Fastest Reach, two helpers split", "Perfect knowledge, one helper"]
-    got = {n: [] for n in names}
+    names = ["Nearest first, one helper", "Planner with the simple rule", "Planner with our model",
+             "Both helpers to nearest", "Two split helpers, our model", "Perfect knowledge, one helper"]
+    got, where = {n: [] for n in names}, []
+    clip = lambda p: min(.97, max(.03, p))
     for _ in range(trials):
         cell = rng.choice(dense)
         c = rng.choice(cell)
         home = (c["lat"] + rng.uniform(-.0036, .0036), c["lon"] + rng.uniform(-.0052, .0052))
         near = sorted(cell, key=lambda e: seconds(home, (e["lat"], e["lon"])))[:K]
-        mk = lambda p: [{"pos": (e["lat"], e["lon"]), "p": p(e), "truth": e["tags"]["opening_hours"].strip() == "24/7"} for e in near]
-        model = mk(lambda e: min(.97, max(.03, held[e["id"]])))
-        rule = mk(lambda e: .15 if e["tags"].get("indoor") == "yes" else min(.97, base + .1))
+        mk = lambda f: [{"pos": (e["lat"], e["lon"]), "p": f(e), "truth": e["tags"]["opening_hours"].strip() == "24/7"} for e in near]
+        model, rule = mk(lambda e: clip(probs[e["id"]][0])), mk(lambda e: clip(probs[e["id"]][1]))
         truth = mk(lambda e: 1.0 if e["tags"]["opening_hours"].strip() == "24/7" else 0.0)
-        got[names[0]].append(actual(home, nearest_routes(home, model, 1)))
+        usual = sorted(model, key=lambda d: seconds(home, d["pos"]))[:DEPTH]
+        got[names[0]].append(actual(home, [usual]))
         got[names[1]].append(actual(home, plan(home, rule, 1)))
         got[names[2]].append(actual(home, plan(home, model, 1)))
-        got[names[3]].append(actual(home, nearest_routes(home, model, 2)))
+        got[names[3]].append(actual(home, [usual, usual]))
         got[names[4]].append(actual(home, plan(home, model, 2)))
         got[names[5]].append(actual(home, plan(home, truth, 1)))
-    rows = []
-    for n in names:
-        v = got[n]
-        rows.append({"policy": n, "mean_s": round(sum(v) / len(v)), "within5": round(sum(x <= 300 for x in v) / len(v), 3),
-                     "failed": round(sum(x >= CAP for x in v) / len(v), 3)})
-        print(rows[-1])
-    # paired bootstrap on the headline difference
-    def ci(a, b):
-        d = [x - y for x, y in zip(got[a], got[b])]
-        r = random.Random(3)
-        means = sorted(sum(r.choice(d) for _ in d) / len(d) for _ in range(600))
-        return {"a": a, "b": b, "saved_s": round(sum(d) / len(d), 1), "low": round(means[15], 1), "high": round(means[584], 1)}
-    diffs = [ci(names[0], names[2]), ci(names[1], names[2]), ci(names[3], names[4])]
-    print(diffs)
-    json.dump({"trials": trials, "dense_places": len(dense), "rows": rows, "differences": diffs,
-               "assumptions": {"speed_mps": SPEED, "detour": DETOUR, "cap_s": CAP}},
-              open(os.path.join(ROOT, "site", "data", "route.json"), "w"), separators=(",", ":"))
+        where.append(cell_of(c))
+    rows = [{"policy": n, "mean_s": round(sum(v) / len(v)), "within5": round(sum(x <= 300 for x in v) / len(v), 3),
+             "failed": round(sum(x >= CAP for x in v) / len(v), 3)} for n, v in got.items()]
 
-
-if __name__ == "__main__":
-    main(sys.argv[1])
+    def compare(a, b):
+        """Seconds saved by b over a, with a 95% interval resampling whole map cells."""
+        by = {}
+        for x, y, w in zip(got[a], got[b], where):
+            by.setdefault(w, []).append(x - y)
+        keys, r, means = list(by), random.Random(3), []
+        for _ in range(2000):
+            tot = n = 0
+            for _k in keys:
+                v = by[r.choice(keys)]
+                tot += sum(v); n += len(v)
+            means.append(tot / n)
+        means.sort()
+        diff = sum(x - y for x, y in zip(got[a], got[b])) / len(got[a])
+        return {"a": a, "b": b, "saved_s": round(diff, 1), "low": round(means[50], 1), "high": round(means[1949], 1)}
+    h3 = compare(names[1], names[2])
+    h3["passed"] = bool(h3["low"] > 0)
+    return {"trials": trials, "places": len(dense), "rows": rows, "h3": h3,
+            "differences": [compare(names[0], names[2]), compare(names[3], names[4])],
+            "assumptions": {"speed_mps": SPEED, "detour": DETOUR, "cap_s": CAP}}
