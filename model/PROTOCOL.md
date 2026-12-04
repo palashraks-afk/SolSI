@@ -26,3 +26,9 @@ and does that help choose which one to try?
 - Opening hours, and words that restate them, are removed from every input.
 - All three results are reported, whether they pass or fail.
 - Anything tried after seeing confirmation results is labelled exploratory.
+
+## Frozen model (chosen on development data only)
+
+Character n-grams of the location text plus tag features ("text"), logistic regression, C = 2.0.
+Development cross-validation: balanced accuracy 0.900 (rule 0.861), AUC 0.960 (0.821), Brier 0.073 (0.114).
+Training for the confirmation test uses development records only.
