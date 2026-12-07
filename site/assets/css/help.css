@@ -88,8 +88,6 @@
 .dispatcher-note .help-status{color:var(--help-blue);flex-basis:100%}
 .dispatcher-note .help-status:empty,.dispatcher-note #simulated-response:empty{display:none}
 .dispatcher-note #simulated-response{padding:6px 8px;border-radius:6px;background:#e7f0ff;color:#153a69}
-.emergency-help .device-path{background:transparent}
-.emergency-help .device-path h2 button{min-height:48px;padding:10px 14px;font-size:16px}
 .practice-entry{justify-self:start;display:inline-flex;align-items:center;min-height:44px;padding:4px 1px;border:0;background:transparent;color:var(--ink-2);font:600 15px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
 @media(min-width:600px){.dispatcher-note textarea{min-height:104px}}

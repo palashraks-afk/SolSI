@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Help someone | Fastest Reach</title>
-<meta name="description" content="Call 911, prepare a note for the dispatcher, or find a device card in Fastest Reach.">
+<title>911 Help | Fastest Reach</title>
+<meta name="description" content="Call 911 and prepare a note to read to the dispatcher.">
 <link rel="icon" href="assets/logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
@@ -30,6 +30,7 @@
   <section id="practice-scenario" class="help-scenario" aria-labelledby="scenario-title" hidden>
     <h2 id="scenario-title">Fictional allergy scenario</h2>
     <p>At the bike racks outside Maple Center, you see Riley’s lips swelling after a snack. Riley says, “My throat feels tight.” The device says “EpiPen Jr” and “TWIST TO REMOVE CAP.”</p>
+    <a href="devices.html#epinephrine">Find the auto-injector in Devices</a>
   </section>
 
   <section class="dispatcher-note" aria-labelledby="report-title">
@@ -47,31 +48,6 @@
     </div>
     <label for="landmark">Address or landmark <span>(optional)</span></label>
     <input id="landmark" type="text" autocomplete="off" autocorrect="off" spellcheck="false">
-  </section>
-
-  <section class="help-path device-path">
-    <h2 id="device-title"><button type="button" aria-expanded="false" aria-controls="device-panel">Show me how to use this</button></h2>
-    <div id="device-panel" class="help-panel" hidden>
-      <label for="card-request">Search by the name on the device</label>
-      <div class="help-search">
-        <input id="card-request" type="text" placeholder="For example, EpiPen" autocomplete="off" autocorrect="off" spellcheck="false">
-        <button type="button" class="btn" id="search-cards">Find a card</button>
-        <button type="button" class="btn ghost" id="speak-request" aria-pressed="false">Speak your request</button>
-      </div>
-      <p class="help-status" id="request-voice-status" role="status"></p>
-      <p class="help-status" id="match-status" role="status"></p>
-      <div class="help-choices" id="card-choices" role="group" aria-label="Card choices"></div>
-      <section id="device-picker" class="help-picker" aria-labelledby="device-picker-title" hidden>
-        <h3 id="device-picker-title" tabindex="-1">Which exact auto-injector is on the label?</h3>
-        <p>Match the name and cap wording on the device itself.</p>
-        <div id="models" class="help-choices" role="group" aria-label="Auto-injector models"></div>
-      </section>
-      <div id="card-result"></div>
-      <details id="practice-library" hidden>
-        <summary>Other first-aid practice cards</summary>
-        <div id="legacy-cards" class="help-choices" role="group" aria-label="First-aid practice cards"></div>
-      </details>
-    </div>
   </section>
 
   <button type="button" class="practice-entry" id="toggle-practice">Try the practice demo</button>

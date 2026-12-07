@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Devices | Fastest Reach</title>
+<meta name="description" content="Get to know the emergency equipment in Fastest Reach. Browse devices, rotate 3D models, and open the matching practice cards.">
+<link rel="icon" href="assets/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/help.css">
+<link rel="stylesheet" href="assets/css/devices.css">
+</head>
+<body class="help-page">
+<main class="helper help devices">
+  <header class="device-intro">
+    <h1>Devices</h1>
+    <p>See what emergency equipment looks like and find its practice card.</p>
+  </header>
+  <div id="device-directory">
+    <div class="device-search">
+      <label for="device-name">Search by device name</label>
+      <div class="help-search">
+        <input id="device-name" type="text" placeholder="For example, AED" autocomplete="off" autocorrect="off" spellcheck="false">
+        <button type="button" class="btn" id="find-device">Search</button>
+        <button type="button" class="btn ghost" id="speak-device" aria-pressed="false">Speak device name</button>
+      </div>
+      <p class="help-status" id="device-voice-status" role="status"></p>
+      <p class="help-status" id="device-match-status" role="status"></p>
+      <ul id="device-matches" aria-label="Matching devices" hidden></ul>
+    </div>
+    <section aria-labelledby="browse-devices">
+      <h2 id="browse-devices" tabindex="-1">Browse all devices</h2>
+      <div id="device-tiles"></div>
+    </section>
+  </div>
+  <section id="device-detail" aria-labelledby="selected-device" hidden>
+    <div class="device-sheet">
+      <a class="back-to-cards" href="#devices">← All devices</a>
+      <h2 id="selected-device" tabindex="-1"></h2>
+      <p id="selected-description"></p>
+      <div class="row" id="selected-links"></div>
+      <div id="selected-viewer"></div>
+    </div>
+  </section>
+  <noscript><p>Turn on JavaScript to browse equipment and see the 3D models.</p></noscript>
+</main>
+<script type="module" src="assets/js/devices.js"></script>
+</body>
+</html>

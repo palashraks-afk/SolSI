@@ -1,0 +1,18 @@
+.devices{max-width:960px;gap:18px}
+.device-intro{display:grid;gap:6px}
+.device-intro p{color:var(--ink-2)}
+.devices #device-directory,.devices #device-directory section,.devices .device-search{display:grid;gap:12px}
+.devices .device-search,.device-sheet{padding:clamp(15px,3vw,24px);background:var(--surface,#fff);border:1px solid var(--line);border-radius:14px}
+.devices .device-search label{font-weight:700}
+.devices .device-search input{width:100%;min-width:0;min-height:46px;padding:10px 12px;border:1px solid #72808c;border-radius:8px;font:400 16px var(--body)}
+.devices .help-status:empty{display:none}
+#device-matches{display:flex;flex-wrap:wrap;gap:8px;list-style:none}
+#device-matches a{display:inline-flex;align-items:center;min-height:44px;padding:5px 11px;border-radius:8px;background:#d9efed;color:#144843;font-weight:700}
+#device-tiles{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.device-tile{display:flex;align-items:center;gap:10px;min-height:56px;background:var(--surface,#fff);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:700;text-decoration:none}
+.device-tile:hover{background:var(--paper-2)}
+.device-icon{display:grid;place-items:center;width:36px;height:36px;flex:none;background:var(--paper-2);border-radius:7px}
+.device-sheet{display:grid;gap:12px}
+.device-sheet h2[tabindex],#browse-devices{scroll-margin-top:90px}
+.device-sheet .row .btn{min-height:44px}
+#selected-viewer:empty{display:none}

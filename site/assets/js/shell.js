@@ -1,6 +1,6 @@
 // Shared header, footer and small helpers used by every page.
 export const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const PAGES = [["index.html","Help"],["find.html","AED Map"],["first-aid.html","First-aid Cards"]];
+const PAGES = [["index.html","911 Help"],["find.html","AED Map"],["first-aid.html","First-aid Cards"],["devices.html","Devices"]];
 const PROJECT_PAGES = [["improve.html","Community impact"],["results.html","Research & results"],["about.html","About"]];
 
 export const MARK = `<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path fill="#DC2626" d="M24 5h16a4 4 0 0 1 4 4v11h11a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H44v11a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4V44H9a4 4 0 0 1-4-4V24a4 4 0 0 1 4-4h11V9a4 4 0 0 1 4-4z"/><path fill="#fff" d="M32 45c-9-5.6-12.5-11-12.5-15.4A6.2 6.2 0 0 1 32 26.8a6.2 6.2 0 0 1 12.5 2.8C44.5 34 41 39.4 32 45z"/></svg>`;

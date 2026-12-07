@@ -136,11 +136,53 @@ function person() {
   return model;
 }
 
+function firstAidKit() {
+  return [
+    ...box([0,-.10,0], [2.34,1.64,.82],teal),
+    ...box([0,-.10,.39], [2.22,1.46,.12],"#15958b"),
+    ...box([-.32,.86,0],[.18,.36,.35],dark),
+    ...box([.32,.86,0],[.18,.36,.35],dark),
+    ...box([0,1.04,0],[.82,.16,.35],dark),
+    ...box([0,-.10,.462],[.84,.24,.038],white),
+    ...box([0,-.10,.467],[.24,.82,.038],white),
+  ];
+}
+
+function extinguisher() {
+  return [
+    ...tube([0,-.30,0],.48,1.56,"#c63035"),
+    ...oval([0,.42,0],[.48,.21,.48],"#c63035"),
+    ...tube([0,.68,0],.21,.30,dark),
+    ...box([.08,.83,0],[.75,.11,.25],dark),
+    ...box([.10,.99,0],[.81,.13,.22],dark),
+    ...oval([-.15,.68,.24],[.18,.18,.09],white),
+    ...box([0,-.17,.47],[.39,.51,.035],white),
+    ...oval([-.42,.73,-.01],[.24,.08,.08],dark,-.37),
+    ...tube([-.64,.29,-.04],.085,.78,dark,-.08),
+    ...tube([-.67,-.18,-.04],.11,.26,dark,-.08),
+  ];
+}
+
+function emergencyPhone() {
+  return [
+    ...box([0,0,0],[1.65,2.37,.55],"#205385"),
+    ...box([0,0,.275],[1.38,2.09,.15],"#e7f0f5"),
+    ...box([0,.69,.36],[.88,.31,.05],dark),
+    ...box([0,.74,.392],[.55,.045,.02],silver),
+    ...box([0,.65,.392],[.55,.045,.02],silver),
+    ...oval([0,-.40,.37],[.26,.26,.095],"#ca343a"),
+    ...oval([0,-.40,.45],[.10,.10,.026],white),
+  ];
+}
+
 export const EQUIPMENT_MODELS = {
   aed: { title: "AED", size: 1.48, mesh: aed },
   naloxone: { title: "Nasal naloxone device", size: 1.37, mesh: naloxone },
   bleed: { title: "Tourniquet", size: 1.46, mesh: tourniquet },
   drowning: { title: "Life ring", size: 1.19, mesh: lifeRing },
+  firstaid: { title: "First-aid kit", size: 1.38, mesh: firstAidKit },
+  extinguisher: { title: "Fire extinguisher", size: 1.27, mesh: extinguisher },
+  phone: { title: "Emergency call box", size: 1.34, mesh: emergencyPhone },
   "epipen-twist": { title: "EpiPen auto-injector", size: 1.58, mesh: () => autoInjector("#e5ba4a") },
   "epipen-jr-twist": { title: "EpiPen Jr auto-injector", size: 1.58, mesh: () => autoInjector("#70ad68") },
   "outer-thigh": { title: "Full-body view of outer thighs", size: 1.55, centerY: -.28, mesh: person },
