@@ -1,17 +1,6 @@
-import { shell, still, load, MARK } from "./shell.js";
+import { load } from "./shell.js";
 import { liquid } from "./liquid.js";
 import { ITEMS, icon } from "./icons.js";
-shell("index.html");
-
-// Effect 8: a thin window opens between two words and grows into the page.
-if (!still && !seen("intro")){
-  const el = document.createElement("div");
-  el.className = "intro"; el.setAttribute("aria-hidden", "true");
-  el.innerHTML = `<div class="shade"></div><span class="l">Nearest</span><span class="r">Reachable</span><div class="seal">${MARK}</div>`;
-  document.body.append(el); setTimeout(() => el.remove(), 3300);
-  try { sessionStorage.setItem("intro", "1"); } catch {}
-}
-function seen(k){ try { return sessionStorage.getItem(k); } catch { return null; } }
 
 load("model").then(m => {
   document.getElementById("s-lab").textContent = m.labelled.toLocaleString("en-US");
@@ -52,4 +41,4 @@ load("area_zrh").then(a => {
     &nbsp;<span class="dot" style="background:var(--shut)"></span>${devices.length - round - none} limited`;
 }).catch(() => document.getElementById("tag").textContent = "Map records did not load. Run the site through a local server.");
 
-document.getElementById("strip").innerHTML = Object.entries(ITEMS).map(([k,v]) => `<a class="item" href="help.html#${k}" style="--c:${v.color}">${icon(k,72)}<h3>${v.name}</h3><p>${v.use}</p></a>`).join("");
+document.getElementById("strip").innerHTML = Object.entries(ITEMS).map(([k,v]) => `<a class="item" href="index.html#${k}" style="--c:${v.color}">${icon(k,72)}<h3>${v.name}</h3><p>${v.use}</p></a>`).join("");

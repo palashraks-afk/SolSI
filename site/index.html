@@ -2,47 +2,22 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fastest Reach: the AED you can actually get</title>
-<meta name="description" content="A student prototype that estimates which lifesaving device you can actually reach, not just which is nearest.">
+<title>Emergency help: Fastest Reach</title>
+<meta name="description" content="Call 911, then pick what is happening for first-aid steps. A student prototype.">
 <link rel="icon" href="assets/logo.svg">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 <main>
-  <section class="hero">
-    <div class="hero-copy">
-      <h1>The nearest one may be <em>locked.</em></h1>
-      <p class="lede">Fastest Reach works out which lifesaving item you can actually get to, and sends two helpers different ways when nobody knows.</p>
-      <div class="row"><a class="btn red" href="find.html">Try the route chooser</a><a class="btn ghost" href="help.html">What do I do?</a></div>
-      <p class="small">Move across the map to see it at night.</p>
-    </div>
-    <div class="liquid" id="liquid" aria-label="Map of defibrillators in Zurich. Moving the pointer shows which are not listed as open at night.">
-      <canvas></canvas>
-      <div class="tag" id="tag">Loading map records…</div>
-    </div>
-  </section>
-
-  <section class="stats" aria-label="Key figures">
-    <div class="stat"><strong class="num">53.4%</strong><span>of AED coverage was lost to limited access on evenings, nights and weekends in Copenhagen. <a href="https://pubmed.ncbi.nlm.nih.gov/24030500/">Hansen 2013</a></span></div>
-    <div class="stat"><strong class="num" id="s-lab">–</strong><span>mapped devices with stated opening hours, used to train and test our model</span></div>
-    <div class="stat"><strong class="num" id="s-acc">–</strong><span id="s-acc-note">model test result</span></div>
-  </section>
-
-  <section class="block">
-    <h2>Four things worth running for.</h2>
-    <div class="strip" id="strip"></div>
-  </section>
-  <section class="block" style="background:var(--ink);color:var(--paper)">
-    <h2>Nearest is a guess.<br>We show the guess.</h2>
-    <div class="cards dark" style="margin-top:36px">
-      <a class="card" href="find.html"><h3>Which one should I try?</h3><p>Pick a spot on a real map. Compare the nearest device with the order the planner chooses.</p></a>
-      <a class="card" href="results.html"><h3>Does the model earn its place?</h3><p>The test rules were written before the new data was used. Passes and fails are both shown.</p></a>
-      <a class="card" href="field.html"><h3>Go and check</h3><p>Record what your team can really reach, then export it.</p></a>
-    </div>
+  <section class="helper front">
+    <a class="call" href="tel:911">Call 911 first</a>
+    <h1>What is happening?</h1>
+    <div class="picks" id="picks" role="group" aria-label="Situations"></div>
+    <form id="say" class="say"><input id="words" autocomplete="off" aria-label="Describe what is happening" placeholder="Or type it: my dad fell and is not breathing"><button class="btn">Find the card</button></form>
+    <div id="card" aria-live="polite"></div>
   </section>
 </main>
-<script type="module" src="assets/js/home.js"></script>
+<script type="module" src="assets/js/help.js"></script>
 </body>
 </html>

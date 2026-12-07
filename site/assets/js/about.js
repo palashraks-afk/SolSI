@@ -1,5 +1,6 @@
 import { shell, still, progress, loop, load, MARK } from "./shell.js";
 import { THREE, stage } from "./gl.js";
+import "./pitch.js";
 shell("about.html");
 
 /* ---------- Effect 4: tens of thousands of particles forming the device, scattering at the cursor ---------- */

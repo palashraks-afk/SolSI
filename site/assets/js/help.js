@@ -1,7 +1,7 @@
 import { shell } from "./shell.js";
 import { ITEMS, icon } from "./icons.js";
 import { match } from "./match.js";
-shell("help.html");
+shell("index.html");
 
 const CARDS = {
   aed:{title:"Not breathing normally", steps:["Call 911 and put the phone on speaker. Send someone else for the defibrillator.","Lay the person on a firm, flat surface.","Push hard and fast in the centre of the chest: at least 2 inches deep, 100 to 120 pushes a minute.","Turn the defibrillator on and do what its voice says.","Keep going until help takes over."],
@@ -32,7 +32,7 @@ function show(k, note = ""){
     audio ||= new AudioContext(); const p = document.getElementById("pulse"); p.hidden = false; b.textContent = "Stop beat";
     beat = setInterval(() => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.25, audio.currentTime); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime+.08); o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime+.09); p.animate([{transform:"scale(1.5)"},{transform:"scale(1)"}], {duration:250}); }, 60000/110);
   };
-  card.scrollIntoView({behavior:"smooth", block:"nearest"});
+  card.scrollIntoView({behavior:"smooth", block:"start"});
 }
 if (CARDS[location.hash.slice(1)]) show(location.hash.slice(1));
 picks.addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.k); });

@@ -10,8 +10,40 @@
 </head>
 <body>
 <main>
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>The nearest one may be <em>locked.</em></h1>
+      <p class="lede">Fastest Reach works out which lifesaving item you can actually get to, and sends two helpers different ways when nobody knows.</p>
+      <div class="row"><a class="btn red" href="find.html">Try the route chooser</a><a class="btn ghost" href="index.html">Get first-aid steps</a></div>
+      <p class="small">Move across the map to see it at night.</p>
+    </div>
+    <div class="liquid" id="liquid" aria-label="Map of defibrillators in Zurich. Moving the pointer shows which are not listed as open at night.">
+      <canvas></canvas>
+      <div class="tag" id="tag">Loading map records…</div>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="Key figures">
+    <div class="stat"><strong class="num">53.4%</strong><span>of AED coverage was lost to limited access on evenings, nights and weekends in Copenhagen. <a href="https://pubmed.ncbi.nlm.nih.gov/24030500/">Hansen 2013</a></span></div>
+    <div class="stat"><strong class="num" id="s-lab">–</strong><span>mapped devices with stated opening hours, used to train and test our model</span></div>
+    <div class="stat"><strong class="num" id="s-acc">–</strong><span id="s-acc-note">model test result</span></div>
+  </section>
+
+  <section class="block">
+    <h2>Four things worth running for.</h2>
+    <div class="strip" id="strip"></div>
+  </section>
+  <section class="block" style="background:var(--paper-2)">
+    <h2>Look closer.</h2>
+    <div class="cards" style="margin-top:28px">
+      <a class="card" href="how.html"><h3>How it works</h3><p>The idea as a scroll through one street.</p></a>
+      <a class="card" href="kit.html"><h3>The kit</h3><p>The four items.</p></a>
+      <a class="card" href="results.html"><h3>Results</h3><p>The tests, passes and failures.</p></a>
+      <a class="card" href="field.html"><h3>Field check</h3><p>Record what your team can really reach.</p></a>
+    </div>
+  </section>
   <section class="dust" id="dust"><div class="tag">Move through the cloud. It rebuilds when you leave.</div></section>
-  <section class="block stack"><p class="eyebrow">About</p><h1>Built to be checked.</h1>
+  <section class="block stack"><p class="eyebrow">About</p><h2>Built to be checked.</h2>
     <p class="lede">Fastest Reach asks a narrow question: when you are not sure a device can be reached, which one should you try, and should two helpers split up?</p></section>
   <section class="build" id="build" aria-label="How the project was put together"><div class="stick">
     <div><h2 style="font-size:clamp(28px,3.4vw,46px)">Scroll to build the finder.</h2></div>
@@ -33,6 +65,15 @@
     <p class="small">Limited searches did not find this combination for uncertain AED access. That is not proof that nobody has built it.</p>
     <h2 style="margin-top:36px">SI disclosure</h2>
     <p>Claude, an SI tool made by Anthropic, helped choose and shape the idea, wrote the analysis code and this website, ran the tests and drafted the text. The team has to check the work, make its own decisions, do its own fieldwork and disclose this help in the submission.</p>
+  </section>
+  <section class="block" style="background:var(--paper-2)">
+    <h2>How this stays safe</h2>
+    <div class="cards" style="margin-top:28px">
+      <div class="card"><h3>No invented medicine</h3><p>Every step is written in the page and linked to a source. No model writes instructions.</p></div>
+      <div class="card"><h3>Call comes first</h3><p>The 911 button is at the top of every card. The dispatcher outranks this page.</p></div>
+      <div class="card"><h3>Unsure means ask</h3><p>If your words match more than one card, or none, it shows you the choices instead of guessing.</p></div>
+      <div class="card"><h3>Not yet reviewed</h3><p>A certified first aid instructor still needs to check every card before anyone relies on it.</p></div>
+    </div>
   </section>
 </main>
 <script type="module" src="assets/js/about.js"></script>

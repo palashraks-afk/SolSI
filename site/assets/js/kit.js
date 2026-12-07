@@ -89,7 +89,7 @@ document.getElementById("states").addEventListener("click", e => {
 const ring = document.getElementById("ring"), cyl = document.getElementById("cyl");
 ring.innerHTML = Object.entries(ITEMS).flatMap(([k,v]) => [
   `<article class="solid" style="--c:${v.color}">${icon(k,120,"#fff")}<div><h3>${v.name}</h3><p>${v.use}</p></div></article>`,
-  `<article style="--c:${v.color}"><span class="mono">STEPS</span><div><h3>${v.short}</h3><p><a href="help.html#${k}">Open the card</a></p></div>${icon(k,64)}</article>`]).join("");
+  `<article style="--c:${v.color}"><span class="mono">STEPS</span><div><h3>${v.short}</h3><p><a href="index.html#${k}">Open the card</a></p></div>${icon(k,64)}</article>`]).join("");
 const N = ring.children.length, step = 360/N, radius = 400;
 [...ring.children].forEach((a,i) => a.style.transform = `rotateY(${i*step}deg) translateZ(${radius}px)`);
 let rot = 0, vr = 12, grab = null;

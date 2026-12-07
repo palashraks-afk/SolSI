@@ -22,13 +22,13 @@ Open http://localhost:5178. The pages load 3D and map libraries, fonts and map t
 
 | Page | What it does |
 |---|---|
+| Help (front page) | Call 911, then fixed first-aid cards with sources, read aloud and a compression beat |
 | Find | Compares nearest-first with the planned order on real map records |
-| Steps | Fixed first-aid cards with sources, read aloud and a compression beat |
 | How it works | The idea as a scroll-through street |
 | The kit | The four items |
 | Results | The pre-written tests, passes and failures, and what was checked afterwards |
 | Field check | Record what a team can really reach, and export it |
-| About | Limits, related work, SI disclosure |
+| About | The pitch, links to the pages below, limits, related work, SI disclosure |
 
 ## The problem
 
