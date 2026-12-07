@@ -619,7 +619,8 @@ header.nav nav[aria-label="Main"] a{justify-content:center}
 .aed-map #results{scroll-margin-top:88px}
 .aed-map #near-results-link{align-self:flex-start}
 .map-overview{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.maplibregl-ctrl-group.basemap-control button{width:auto;padding:0 10px;font:600 12px/29px Inter,sans-serif}
+/* The 38px square rule above would clip the "Satellite" label, so this one wins. */
+.maplibregl-ctrl-group.basemap-control button{width:auto!important;min-width:38px;padding:0 10px;font:600 12px/38px Inter,sans-serif}
 
 #facility-results:not(:empty){margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
 #facility-results h3{margin:14px 0 8px}
@@ -630,4 +631,19 @@ header.nav nav[aria-label="Main"] a{justify-content:center}
   header.nav nav[aria-label="Main"] a{white-space:normal;text-align:center;line-height:1.15;font-size:13px}
   .brand{font-size:17px;gap:6px;min-width:0;white-space:normal}
   .brand .mark{width:26px;height:26px;flex:none}
+}
+
+/* Find: equipment name suggestions and the dot-colour key. */
+.suggestions{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.suggestions button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface);font:500 15px var(--body);color:var(--ink);text-align:left;cursor:pointer}
+.suggestions button:hover,.suggestions button:focus-visible{border-color:var(--primary);background:var(--primary-soft)}
+.map-key ul{list-style:none;margin:6px 0 4px;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
+.map-key li{display:flex;gap:7px;align-items:flex-start}
+.map-key summary{cursor:pointer;min-height:32px;padding:6px 0}
+.map-key i{flex:none;width:12px;height:12px;margin-top:4px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #fff,0 0 0 3px #0F172A33}
+
+/* Map controls: 44px targets on touch screens. */
+@media(pointer:coarse){
+  .maplibregl-ctrl-group button{width:44px!important;height:44px!important}
+  .maplibregl-ctrl-group.basemap-control button{width:auto!important;min-width:44px;line-height:44px;padding:0 12px}
 }

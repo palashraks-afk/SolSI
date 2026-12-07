@@ -1,6 +1,6 @@
 import { shell } from "./shell.js";
 import { icon } from "./icons.js";
-import { match } from "./match.js";
+import { findEquipment } from "./aliases.js";
 import { bindDictation } from "./help-speech.js";
 import { attachEquipmentViewer } from "./equipment-viewer.js";
 
@@ -10,50 +10,43 @@ const catalog = {
   aed: {
     title: "AED (defibrillator)",
     intro: "A portable device that checks a heart rhythm and can give a shock when needed.",
-    names: /\baed\b|defibrillator/i,
     practice: "aed",
   },
   naloxone: {
     title: "Naloxone nasal spray",
     intro: "A nasal spray used to reverse an opioid overdose. Narcan is one brand name.",
-    names: /\bnarcan\b|\bnaloxone\b/i,
     practice: "naloxone",
   },
   epinephrine: {
     title: "Epinephrine auto-injector",
     intro: "A device that holds epinephrine for a severe allergic reaction. EpiPen and EpiPen Jr are two examples. Match the name and cap wording on the label for the practice card.",
-    names: /\bepinephrine\b|\bepi[ -]?pen\b/i,
     practice: "epinephrine",
   },
   bleed: {
     title: "Bleeding-control kit",
     intro: "A kit for heavy bleeding. It may include gauze, dressings, and a tourniquet like the one shown here.",
-    names: /\bbleeding[ -]control\b|\btourniquet\b/i,
     practice: "bleed",
   },
   firstaid: {
     title: "First-aid kit",
     intro: "A container for basic supplies such as bandages, gauze, and gloves. Contents vary by kit.",
-    names: /\bfirst[ -]?aid\b/i,
   },
   extinguisher: {
     title: "Fire extinguisher",
     intro: "A handheld cylinder with a handle and a nozzle or hose. Its label identifies which types of fire it is designed for.",
-    names: /\bextinguisher\b/i,
   },
   lifering: {
     title: "Life ring",
     intro: "A floating ring found near water. Some are attached to a rope or stored at a marked rescue station.",
-    names: /\b(?:life|rescue)[ -]?ring\b|\bring buoy\b/i,
     practice: "drowning",
   },
   phone: {
     title: "Emergency phone",
     intro: "A fixed phone or call box for requesting help. It may be marked SOS or have a help button.",
-    names: /\b(?:emergency|sos) (?:phone|call box)\b|\bcall box\b/i,
   },
 };
-const names = Object.fromEntries(Object.entries(catalog).map(([key, device]) => [key, device.names]));
+const KEYS = Object.keys(catalog);
+const TUTORIALS = new Set(["aed", "naloxone", "epinephrine", "bleed", "lifering"]);
 const $ = id => document.getElementById(id);
 const directory = $("device-directory");
 const detail = $("device-detail");
@@ -82,22 +75,26 @@ function clearMatches() {
   status.textContent = "";
 }
 
-function search({ uncertain = false } = {}) {
+// typing: suggestions update as you type and stay quiet when nothing matches yet.
+function search({ uncertain = false, typing = false } = {}) {
   clearMatches();
   if (uncertain) {
     status.textContent = "Check your words above, or choose a device below.";
     return;
   }
-  const keys = match(field.value, names);
-  if (!keys.length) {
-    status.textContent = "No device name matched. Try another name or browse below.";
+  const found = findEquipment(field.value, KEYS);
+  if (!found.length) {
+    if (!typing) status.textContent = "No device name matched. Try another name, such as Narcan, EpiPen or defibrillator, or browse below.";
     return;
   }
-  status.textContent = keys.length === 1 ? "Choose the match to see the device." :
-    "More than one device matched. Choose the one you meant.";
-  for (const key of keys) {
+  status.textContent = typing ? `${found.length} ${found.length === 1 ? "match" : "matches"} below.`
+    : found.length === 1 ? "Choose the match to see the device." : "More than one device matched. Choose the one you meant.";
+  for (const { key, name } of found) {
     const item = document.createElement("li");
-    item.append(link("#" + key, catalog[key].title));
+    const a = link("#" + key, catalog[key].title);
+    // Say which name matched when it is not in the title, for example "Narcan".
+    if (!catalog[key].title.toLowerCase().includes(name.toLowerCase())) a.append(Object.assign(document.createElement("span"), { className: "small", textContent: ` (${name})` }));
+    item.append(a);
     matches.append(item);
   }
   matches.hidden = false;
@@ -119,7 +116,7 @@ field.addEventListener("keydown", event => {
     $("find-device").click();
   }
 });
-field.addEventListener("input", clearMatches);
+field.addEventListener("input", () => (field.value.trim().length >= 2 ? search({ typing: true }) : clearMatches()));
 
 function openDevice(focus) {
   stopSpeech();
@@ -143,6 +140,7 @@ function openDevice(focus) {
     const label = key === "epinephrine" ? "Choose the exact device" : "Open practice card";
     actions.append(link("first-aid.html#" + device.practice, label, "btn"));
   }
+  if (TUTORIALS.has(key)) actions.append(link("tutorial.html?practice=1&from=devices#" + key, "How to use it (practice)", "btn ghost"));
   actions.append(link("find.html?item=" + key, "Look up mapped locations", "btn ghost"));
   if (key !== "epinephrine") endViewer = attachEquipmentViewer(viewer, key === "lifering" ? "drowning" : key);
   if (focus) heading.focus();

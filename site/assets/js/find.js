@@ -10,6 +10,7 @@ import { createWalkGraph, metres, WALK_SPEED } from "./walk.js";
 import { coordinateInput, findPlaces, nearbyResourceRows, statesNear } from "./us-location.js";
 import { LAW, CONDITIONAL, POSSIBLE, leadLabel, nearbyFacilities } from "./facility-leads.js";
 import { CITIES, defibrillators } from "./world.js";
+import { findEquipment } from "./aliases.js";
 import { makeMap, basemapControl, tiltButton, pin, grow, hoverLabel, data, FC, point, line, ll, ms } from "./map.js";
 
 shell("find.html");
@@ -65,6 +66,8 @@ const notes = {
   hospital: "Facility pins show hospitals reporting emergency services. They do not locate the emergency entrance.",
   station: "For fire or medical response, call 911. A station point does not establish walk-in services.",
 };
+const OFFLINE = "You seem to be offline. The map's records need a connection. In an emergency, call 911 and follow the dispatcher.";
+const unreachable = fallback => navigator.onLine === false ? OFFLINE : fallback;
 const fieldLabels = { yes: "reachable", staff: "staff needed", locked: "locked or closed", missing: "not found" };
 const limitedAccess = new Set(["no", "private", "customers", "permit", "delivery", "staff"]);
 const C = { ok: "#16A34A", warn: "#F59E0B", grey: "#64748B", plan: "#0F766E", plan2: "#7C3AED", near: "#DC2626" };
@@ -207,6 +210,13 @@ ready.then(m => {
     "circle-color": ["get", "color"], "circle-radius": 5,
     "circle-opacity": .8, "circle-stroke-color": "#fff", "circle-stroke-width": 1.8,
   } }, "devices");
+  // On satellite imagery the dots need a thicker white outline to stand out from roofs and trees.
+  const outline = ["interpolate", ["linear"], ["zoom"], 4, .2, 10, .6, 15, 1.5, 18, 2.5];
+  const outlineOnImagery = ["interpolate", ["linear"], ["zoom"], 4, .8, 10, 1.4, 15, 2.4, 18, 3.5];
+  m.on("basemap", ({ satellite }) => {
+    m.setPaintProperty("devices", "circle-stroke-width", satellite ? outlineOnImagery : outline);
+    m.setPaintProperty("facility-leads", "circle-stroke-width", satellite ? 2.6 : 1.8);
+  });
   hoverLabel(m, "facility-leads", properties => `<b>${esc(properties.label)}</b><br>${esc(properties.name)}`);
   m.on("click", "facility-leads", event => {
     const lead = facilityPins[event.features?.[0]?.properties.index];
@@ -333,11 +343,29 @@ function detail(row, flyTo) {
     </ul>
     ${go ? `<a class="btn wide" style="margin-top:16px" href="${go}" target="_blank" rel="noopener">Walking directions ${I.out}</a><p class="small" style="margin-top:6px">Opens OpenStreetMap, for a second person. If you are alone, stay, call for help and start CPR if needed.</p>` : ""}
     ${TUTORIAL_KEYS.has(state.item) ? `<a class="btn ghost wide" style="margin-top:10px" href="tutorial.html?from=find#${state.item}">How to use it</a>` : ""}
+    <button class="btn ghost wide" type="button" id="share-place" style="margin-top:10px">Share this place</button>
+    <p class="small" id="share-status" role="status">Shares only the equipment's mapped point, never your location.</p>
     ${row.website ? `<p class="small" style="margin-top:10px">${sourceLink(row.website, "Provider website")}</p>` : ""}
     ${row.provider_reported_on ? `<p class="small">Provider directory date ${esc(row.provider_reported_on)}</p>` : ""}
     <h3 style="margin-top:22px">Data and verification</h3>
     <dl class="dv" style="margin-top:10px"><dt>Source</dt><dd>${record}</dd><dt>Access</dt><dd>${row.field ? "Field-observed by your team" : row.access ? esc(row.access) : row.hours ? "Reported on the record" : "Unknown"}</dd><dt>Verified</dt><dd>${row.field ? "Checked by your team" : "Not verified by this project"}</dd><dt>Status</dt><dd>Not live.${p !== null ? " The percentage is our estimate." : ""}</dd></dl></div>`;
+  $("share-place").addEventListener("click", () => sharePlace(row));
   if (flyTo && map) map.easeTo({ center: ll(pos), duration: ms(700) });
+}
+
+/** Shares where the equipment is mapped. The starting point is never included, so nobody learns where the sharer is. */
+async function sharePlace(row) {
+  const lat = row.lat.toFixed(5), lon = row.lon.toFixed(5);
+  const url = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=19/${lat}/${lon}`;
+  const what = ITEMS[state.item].name;
+  const text = [what, row.name, row.where].filter(Boolean).join(" · ") + ". Mapped point from Fastest Reach. Access and hours may have changed.";
+  const status = $("share-status");
+  if (navigator.share) {
+    try { await navigator.share({ title: what, text, url }); status.textContent = "Shared. Your location was not included."; return; }
+    catch (error) { if (error?.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(`${text}\n${url}`); status.textContent = "Link copied. Your location was not included."; }
+  catch { status.innerHTML = `Copy this link: <a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a>`; }
 }
 
 function directory(rows) {
@@ -351,7 +379,9 @@ function directory(rows) {
   if (byDistance) ranked.sort((a, b) => a.direct - b.direct);
   else ranked.sort((a, b) => Number(restricted(a.row)) - Number(restricted(b.row)) || sortDistance(a) - sortDistance(b));
   state.ranked = ranked;
-  $("near-results-link").hidden = !byDistance || !ranked.length;
+  // On phones the list is below the map: a link takes you straight to it.
+  $("near-results-link").hidden = !ranked.length;
+  $("near-results-link").textContent = byDistance ? "See closest result" : "See the list of nearest records";
   const counts = `<p class="small"><b>${sourceCount.toLocaleString()} ${sourceCount === 1 ? "source record" : "source records"}</b> in scope.</p>` +
     (byDistance ? `<p class="small">Closest first by straight-line distance. Check the listed access before relying on a location.</p>` : "");
   const support = state.item === "naloxone" ? ` <a href="https://www.cdc.gov/overdose-prevention/reversing-overdose/about-naloxone.html">CDC information on finding naloxone</a>.` : "";
@@ -538,7 +568,7 @@ async function open() {
     refreshFacilities();
   } catch {
     if (ticket !== request) return;
-    sel.innerHTML = `${heading}<div class="emptystate" style="margin-top:12px"><p>Records for this area could not be loaded.</p><p style="margin-top:10px"><button class="btn" type="button" id="retry">Try again</button></p></div>`;
+    sel.innerHTML = `${heading}<div class="emptystate" style="margin-top:12px"><p>${esc(unreachable("Records for this area could not be loaded."))}</p><p style="margin-top:10px"><button class="btn" type="button" id="retry">Try again</button></p></div>`;
     $("retry").addEventListener("click", open);
     return;
   }
@@ -572,7 +602,7 @@ async function openAt(point, label = "", preferredState = null, existingTicket =
     locationStatus.textContent = label || `Showing nearby records around the selected point in ${options.get(state.area).title}.`;
     open();
   } catch {
-    if (ticket === locationsRequest) locationStatus.textContent = "State boundaries could not be loaded. Choose a state manually.";
+    if (ticket === locationsRequest) locationStatus.textContent = unreachable("State boundaries could not be loaded. Check your connection and try again, or choose a state below.");
   }
 }
 
@@ -593,9 +623,8 @@ boxes[0].innerHTML = Object.keys(CORE).map(k => `<button data-k="${k}" aria-pres
 boxes[1].innerHTML = Object.keys(PLACES).map(k => `<button data-k="${k}" aria-pressed="${k === state.item}" title="${ITEMS[k].name}">${icon(k, 20)}<span>${label(k)}</span></button>`).join("");
 if (state.item !== "aed") $("equipment-options").open = true;
 function markItem() { for (const x of document.querySelectorAll("#item button, #places button")) x.setAttribute("aria-pressed", String(x.dataset.k === state.item)); }
-for (const box of boxes) box.addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  state.item = b.dataset.k; markItem();
+function chooseItem(key) {
+  state.item = key; markItem();
   // Model demos are for defibrillators; another item at the same spot becomes a point search when it is in the U.S.
   const area = options.get(state.area);
   if (area?.demo && state.item !== "aed") {
@@ -604,6 +633,44 @@ for (const box of boxes) box.addEventListener("click", e => {
     if (spot[1] < -50) return openAt(spot);
   }
   fillAreas(); open();
+}
+for (const box of boxes) box.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (b) chooseItem(b.dataset.k);
+});
+
+/* ---------- equipment search: everyday and brand names (aliases.js) ---------- */
+const equipmentName = $("equipment-name"), suggestions = $("equipment-suggestions"), equipmentStatus = $("equipment-status");
+if (Object.hasOwn(ITEMS, requestedItem)) equipmentName.value = label(requestedItem);
+function suggest(list) {
+  suggestions.replaceChildren(...list.slice(0, 5).map(({ key, name }) => {
+    const li = document.createElement("li"), b = document.createElement("button");
+    b.type = "button"; b.dataset.k = key;
+    b.innerHTML = `${icon(key, 20)}<span>${esc(label(key))}${label(key).toLowerCase().includes(name.toLowerCase()) ? "" : ` <span class="small">(${esc(name)})</span>`}</span>`;
+    li.append(b); return li;
+  }));
+  suggestions.hidden = !list.length;
+}
+function pickEquipment(key) {
+  suggestions.hidden = true;
+  equipmentName.value = label(key);
+  equipmentStatus.textContent = `Showing ${label(key)}.`;
+  chooseItem(key);
+}
+equipmentName.addEventListener("input", () => {
+  equipmentStatus.textContent = "";
+  const found = equipmentName.value.trim().length >= 2 ? findEquipment(equipmentName.value) : [];
+  suggest(found);
+  if (found.length) equipmentStatus.textContent = `${Math.min(5, found.length)} matching ${found.length === 1 ? "kind" : "kinds"} of equipment below.`;
+});
+equipmentName.addEventListener("keydown", e => { if (e.key === "Escape") suggestions.hidden = true; });
+suggestions.addEventListener("click", e => { const b = e.target.closest("button"); if (b) pickEquipment(b.dataset.k); });
+$("equipment-search").addEventListener("submit", e => {
+  e.preventDefault();
+  const found = findEquipment(equipmentName.value);
+  if (found.length === 1 || (found.length && found[0].name.toLowerCase() === equipmentName.value.trim().toLowerCase())) return pickEquipment(found[0].key);
+  if (found.length) { suggest(found); equipmentStatus.textContent = "More than one kind matched. Choose one."; suggestions.querySelector("button")?.focus(); return; }
+  suggest([]);
+  equipmentStatus.textContent = "No equipment matched. Try a name such as AED, Narcan, EpiPen or tourniquet, or open “Other equipment and places”.";
 });
 select.addEventListener("change", () => { locationsRequest += 1; state.area = select.value; state.pinned = null; choiceBox.hidden = true; locationStatus.textContent = ""; open(); });
 $("go").hidden = true;
@@ -634,7 +701,7 @@ $("us-location").addEventListener("submit", async event => {
     choiceBox.hidden = false;
     locationStatus.textContent = "Several places match your search.";
   } catch {
-    if (ticket === locationsRequest) locationStatus.textContent = "The location directory could not be loaded. Choose a state manually.";
+    if (ticket === locationsRequest) locationStatus.textContent = unreachable("The location directory could not be loaded. Check your connection and try again, or choose a state below.");
   }
 });
 choiceList.addEventListener("change", () => {

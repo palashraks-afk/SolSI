@@ -14,6 +14,12 @@
     <a class="back-to-cards" id="back-to-steps" href="index.html#journey" hidden>← Back to your steps</a>
     <h1 id="finder-heading">AED map</h1>
     <p class="sub" id="finder-intro">Search for mapped defibrillators by location. Availability may have changed.</p>
+    <form id="equipment-search" class="locate equipment-search" role="search" autocomplete="off">
+      <label class="f" for="equipment-name">What do you need?</label>
+      <div class="searchbox"><input id="equipment-name" maxlength="60" placeholder="AED, Narcan, EpiPen, tourniquet…" aria-describedby="equipment-status" autocorrect="off" spellcheck="false"><button class="btn" type="submit">Show</button></div>
+      <ul id="equipment-suggestions" class="suggestions" aria-label="Matching equipment" hidden></ul>
+      <p id="equipment-status" class="small" role="status"></p>
+    </form>
     <div><p class="f">Where help is needed</p>
       <form id="us-location" class="locate" role="search">
         <label class="sr" for="us-place">U.S. city, ZIP code or coordinates</label>
@@ -28,6 +34,12 @@
     <div><label class="f" for="area">Or browse an area</label><select id="area"></select></div>
     <div><label class="f" for="facility-mode">Facility leads</label>
       <select id="facility-mode"><option value="off">Equipment records only</option><option value="law">Show law-based leads</option><option value="all">Show all facility leads</option></select></div>
+    <div class="map-key" role="group" aria-labelledby="map-key-title"><p class="f" id="map-key-title">Dot colours</p>
+      <ul><li><i style="--c:#16A34A" aria-hidden="true"></i>24/7, inventory or checked</li>
+        <li><i style="--c:#F59E0B" aria-hidden="true"></i>Hours or access unknown</li>
+        <li><i style="--c:#64748B" aria-hidden="true"></i>Limited hours or locked</li></ul>
+      <details class="small"><summary>What the colours mean</summary>
+        <p>Green: the source lists 24/7, the device is in a city equipment inventory, or your team checked it was reachable. Amber: hours, access or (for naloxone) stock are unknown. Grey: limited hours, restricted access, or your team found it locked or missing. No colour means verified: records can be out of date. Facility leads are listed separately and are not equipment records.</p></details></div>
     <details class="map-tools" id="equipment-options">
       <summary>Other equipment and places</summary>
       <div class="typelist" id="item" role="group" aria-label="Equipment"></div>

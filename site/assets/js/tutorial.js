@@ -42,6 +42,7 @@ function back() {
     a.addEventListener("click", e => { if (history.length > 1 && document.referrer.includes("/find.html")) { e.preventDefault(); history.back(); } });
   }
   else if (from === "help") { a.textContent = "← Back to your steps"; a.href = "index.html#journey"; }
+  else if (from === "devices") { a.textContent = "← Devices"; a.href = "devices.html#" + (location.hash.slice(1) || "devices"); }
   else { a.textContent = practice ? "← First-aid cards" : "← Help"; a.href = practice ? "first-aid.html" : "index.html"; }
 }
 

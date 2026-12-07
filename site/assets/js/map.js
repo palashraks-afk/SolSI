@@ -124,6 +124,8 @@ export function basemapControl(map) {
     map.setLayoutProperty("basemap-street", "visibility", active ? "none" : "visible");
     button.setAttribute("aria-pressed", String(active));
     button.textContent = active ? "Street" : "Satellite";
+    // Pages can restyle their own layers for imagery (for example stronger outlines on dots).
+    map.fire("basemap", { satellite: active });
   });
   box.append(button);
   map.addControl({ onAdd: () => box, onRemove: () => box.remove() }, "top-right");
