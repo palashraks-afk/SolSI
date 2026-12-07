@@ -1,4 +1,4 @@
-import { shell } from "./shell.js";
+import { shell, still } from "./shell.js";
 import { ITEMS, icon } from "./icons.js";
 import { match } from "./match.js";
 shell("index.html");
@@ -44,7 +44,7 @@ function show(k, note = ""){
     audio ||= new AudioContext(); const p = document.getElementById("pulse"); p.hidden = false; b.textContent = "Stop beat";
     beat = setInterval(() => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.25, audio.currentTime); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime+.08); o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime+.09); p.animate([{transform:"scale(1.5)"},{transform:"scale(1)"}], {duration:250}); }, 60000/110);
   };
-  card.scrollIntoView({behavior:"smooth", block:"start"});
+  card.scrollIntoView({behavior: still ? "auto" : "smooth", block:"start"});
 }
 if (CARDS[location.hash.slice(1)] || MORE[location.hash.slice(1)]) show(location.hash.slice(1));
 for (const box of [picks, more]) box.addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.k); });
