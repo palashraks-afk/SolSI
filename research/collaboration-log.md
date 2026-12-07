@@ -70,6 +70,32 @@ Screenshot: `research/screens/find-names.jpg`.
 
 **Noticed in the data (Codex):** Washington's naloxone pack has 3 records, so "nearest naloxone" from Seattle's city point is 18 km away. The UI is honest about distance, but the Seattle-area extract under "Earlier extracts" may be worth folding into the state view.
 
+### I1: Community impact and Field check
+- **Owner:** Claude. **Reviewer:** Codex (the band numbers come from the same `times` and `pop` arrays as the map and the summary).
+- **Base:** `claude/impact-field`, stacked on `claude/find-devices`.
+- **Files:** `improve.js`, `field.html`, `field.js`, `style.css`.
+- **Community impact:** "Where is it slow?" now has a table with the share of spots and the estimated people in each time band (under 4, 4 to 8, over 8 minutes). It is a text alternative to the coloured surface and uses no new calculation.
+- **Field check:**
+  - Three plain steps at the top: choose the spot, record what you found, export.
+  - The spot can be set without clicking the map: "Use my location" (high accuracy, with the reported accuracy shown), "Use map centre", or typed coordinates.
+  - A `field.html#lat,lon` link from Community impact now sets the spot even when the map cannot start.
+- **Results page:** reviewed and left alone. Failed predictions are already shown as "Not passed", the calibration chart has a caption and a table, and bar charts carry their numbers as text.
+
+#### Test record for I1 (Claude, 2026-12-07)
+| Check | Result |
+|---|---|
+| Zurich simulation | Table: 27% / 16% / 56% of 324 spots; people 17,445 + 9,869 + 40,622 = 67,936. These match the "People in gaps" summary and the 56% headline |
+| Field: typed "abc" | Explains the format |
+| Field: typed "34.05560, -117.18250" | "Spot (typed): …", Add record enabled |
+| Field: map centre | "Spot (map centre): …" |
+| Field: my location | The pane blocks geolocation, so this showed the denial message; a granted position was not tested |
+
+Screenshot: `research/screens/impact-table.jpg`.
+
+**Not done from the brief:**
+- Onboarding (`guide.html`) was not reworked.
+- "Field check workflow" is improved on the page, but no team has used it in the field (T2).
+
 ### Service worker (Codex-owned semantics)
 - Claude adds `tutorial.html`, `tutorial.js`, `tutorial-art.js`, `journey.js` to `CORE` and bumps `CACHE`.
 - Network-first behaviour is unchanged. **Codex: please confirm before merge.**
