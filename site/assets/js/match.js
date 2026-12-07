@@ -13,7 +13,26 @@ const RULES = {
   drowning:/drown|(pulled|fell) (from|into|in) (the )?(water|pool|lake|river)/i,
   poison:/poison|swallowed|bleach|drank (a |some )?(chemical|cleaner)/i
 };
-export function match(text){
+export function match(text, rules = RULES){
   const t = String(text).slice(0, 300);
-  return Object.keys(RULES).filter(k => RULES[k].test(t));
+  return Object.keys(rules).filter(k => rules[k].test(t));
+}
+
+// The Help device search uses explicit names. Observation text never enters this matcher.
+const CARD_NAMES = {
+  epinephrine: /\bepi[ -]?pen\b/i,
+  aed: /\baed\b|defibrillator|\bcpr\b/i,
+  naloxone: /\bnarcan\b|\bnaloxone\b|\bopioid overdose\b/i,
+  bleed: /\btourniquet\b|\bheavy bleeding\b/i,
+  stroke: /(?<!heat ?)(?<!heat-)\bstroke\b/i,
+  choking: /\bchoking\b/i,
+  seizure: /\bseizure\b/i,
+  heat: /\bheat ?-?stroke\b|\bheat emergency\b/i,
+  burn: /\bburn\b/i,
+  drowning: /\bdrowning\b|\blife ?ring\b/i,
+  poison: /\bpoisoning\b|\bpoison help\b/i,
+};
+
+export function matchCardNames(text) {
+  return match(text, CARD_NAMES);
 }

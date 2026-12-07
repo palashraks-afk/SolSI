@@ -1,10 +1,13 @@
-const CACHE = "fr-v3";
+const CACHE = "fr-v4";
 const CORE = [
   "./find.html",
   "./",
   "./index.html",
   "./assets/js/help.js",
-  "./assets/js/triage.js",
+  "./assets/js/help-cards.js",
+  "./assets/js/help-speech.js",
+  "./assets/js/match.js",
+  "./assets/css/help.css",
   "./data/region-index.json",
   "./data/areas.json",
   "./assets/css/style.css",
@@ -38,9 +41,13 @@ async function networkFirst(request, url) {
   } catch {
     const cached = await cache.match(request);
     if (cached) return cached;
-    if (request.mode === "navigate" && url.pathname.endsWith("/find.html")) {
-      const fallback = await cache.match(new URL("./find.html", self.registration.scope));
-      if (fallback) return fallback;
+    if (request.mode === "navigate") {
+      const scope = new URL(self.registration.scope);
+      const page = url.pathname === scope.pathname ? "index.html" : url.pathname.slice(scope.pathname.length);
+      if (page === "index.html" || page === "find.html") {
+        const fallback = await cache.match(new URL(page, scope));
+        if (fallback) return fallback;
+      }
     }
     return new Response("This resource is unavailable offline.", { status: 503 });
   }
