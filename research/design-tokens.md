@@ -23,8 +23,18 @@ Rules
 - One `h1` per page. Pages carry a Demo, Research or Team tool label (`KIND` in `shell.js`).
 - Motion stops under `prefers-reduced-motion`. `tests/design.test.mjs` checks text contrast.
 
+Maps
+- One map library on every page: MapLibre GL with OpenFreeMap vector tiles (`site/assets/js/map.js`). Zoom is continuous, so points, lines and the coverage surface scale smoothly instead of jumping between zoom levels.
+- 3D buildings come from the OpenMapTiles `render_height` field and rise in between zoom 14 and 15.2. The 3D / 2D button tilts the camera.
+- Routes grow along the line (`line-gradient`), stops drop in one after another, and the person needing help pulses. Teal is the plan, purple the second helper, dashed red the nearest-first route.
+- Coverage is a smooth surface (a resampled image), not squares: green under 4 min, amber 4 to 8, red over 8. "Show where people live, in 3D" adds WorldPop population bars.
+
+Motion
+- Page changes cross-fade (View Transitions). Sections rise in as they scroll into view; content is never hidden when scripts are off.
+- Numbers count up, the calibration line draws itself, bars grow. Buttons lift slightly on hover and press in on click.
+- All of it stops under `prefers-reduced-motion`, including map camera moves.
+
 Left out of the reference on purpose
-- 3D buildings and the 3D map button: no licensed building data yet (work order U3).
-- "Start navigation": the site does not navigate anyone.
-- Coverage numbers like "population in gaps": no population data yet (A1 / U6).
+- "Start navigation": the site does not navigate anyone. It offers an outside walking-directions link for a second person.
 - The neat calibration line: the real model was overconfident, and the chart shows that.
+- Per-band uncertainty intervals on the calibration chart: none were saved.

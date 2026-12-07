@@ -11,7 +11,7 @@ const KIND = {"find.html":"Demo","improve.html":"Demo","field.html":"Team tool",
 export function shell(current){
   if (document.querySelector("header.nav")) return;
   const top = document.createElement("div");
-  top.innerHTML = `<div class="alarm"><b>Emergency? Call 911 now.</b><span>This is a student research prototype. Do not rely on it in a real emergency.</span>${KIND[current] ? `<span class="kind">${KIND[current]}</span>` : ""}</div>`;
+  top.innerHTML = `<div class="alarm"><b>Emergency? Call 911 now.</b><span>Fastest Reach is a research prototype, not a medical or dispatch service.</span>${KIND[current] ? `<span class="kind">${KIND[current]}</span>` : ""}</div>`;
   const head = document.createElement("header");
   head.className = "nav";
   head.innerHTML = `<a class="brand" href="index.html">${MARK}Fastest Reach</a>
@@ -22,10 +22,18 @@ export function shell(current){
   const skip = Object.assign(document.createElement("a"), {className:"skip", href:"#" + (main?.id || "main"), textContent:"Skip to content"});
   document.body.prepend(skip, top.firstElementChild, head);
   const foot = document.createElement("footer");
-  foot.innerHTML = `<p><strong>Fastest Reach</strong> is a planning prototype for the Presidential Super Intelligence (SI) Challenge.</p>
-    <p>Device records © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL. Map records can be wrong, old or missing.</p>
-    <p>Claude (Anthropic), an SI tool, helped design the idea, analysis and this website. See <a href="about.html">About</a>.</p>`;
+  foot.innerHTML = `<div class="foot">
+      <div><a class="brand" href="index.html">${MARK}Fastest Reach</a><p>Which lifesaving item can you actually reach? A research prototype for the Presidential Super Intelligence (SI) Challenge. In an emergency, call 911.</p></div>
+      <div><h4>Product</h4>${PAGES.map(([h,t]) => `<a href="${h}">${t}</a>`).join("")}<a href="field.html">Field check</a></div>
+      <div><h4>Data</h4><a href="https://www.openstreetmap.org/copyright">Device records © OpenStreetMap contributors, ODbL</a><a href="https://openfreemap.org">Map tiles: OpenFreeMap, © OpenMapTiles</a><a href="https://doi.org/10.5258/SOTON/WP00685">Population: WorldPop 2020, CC BY 4.0</a></div>
+      <div><h4>Honesty</h4><p>Records can be wrong, old or missing. Nothing here is live. Claude (Anthropic), an SI tool, helped build it: see <a href="about.html">About</a>.</p></div>
+    </div>`;
   document.body.append(foot);
+  addEventListener("scroll", () => head.classList.toggle("lifted", scrollY > 8), { passive: true });
+  // On phones the nav scrolls sideways: bring the current page's link into view.
+  const nav = head.querySelector("nav"), here = nav?.querySelector("[aria-current]");
+  if (here && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = here.offsetLeft - (nav.clientWidth - here.offsetWidth) / 2;
+  if (!still) reveal();
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
@@ -46,3 +54,27 @@ export function progress(section){
   return span <= 0 ? 1 : Math.min(1, Math.max(0, -r.top / span));
 }
 export const load = name => fetch(`data/${name}.json`).then(r => { if (!r.ok) throw new Error(name); return r.json(); });
+
+/** Fades sections up as they scroll into view. Content added later is picked up too. */
+const RV = ".block h2,.block>.lede,.block>p,.card,.feature,.test,.panelbox,.stat,.item,.notice,.explain,.chart,.scroll-x,.dash-head";
+function reveal(){
+  document.documentElement.classList.add("js-reveal");
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+  const scan = () => {
+    let k = 0;
+    for (const el of document.querySelectorAll(RV)){
+      if (el.classList.contains("rv") || el.closest(".stick,.finder")) continue;
+      el.classList.add("rv"); el.style.setProperty("--rd", `${(k++ % 4) * 70}ms`); io.observe(el);
+    }
+  };
+  scan();
+  new MutationObserver(scan).observe(document.querySelector("main") || document.body, { childList: true, subtree: true });
+}
+
+/** Counts a number up to its value. */
+export function countUp(el, to, fmt = v => Math.round(v).toLocaleString("en-US"), ms = 900){
+  if (still){ el.textContent = fmt(to); return; }
+  const t0 = performance.now();
+  const tick = t => { const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(to * e); if (k < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}

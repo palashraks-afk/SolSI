@@ -18,16 +18,16 @@ An entry in progress for the Presidential Super Intelligence (SI) Challenge. SI 
 python -m http.server 5178 --directory site
 ```
 
-Open http://localhost:5178. The pages load 3D and map libraries, fonts and map tiles from the internet.
+Open http://localhost:5178. The pages load MapLibre GL, the 3D library, fonts and map tiles from the internet. The maps need WebGL; without it they show a notice and the panels still work.
 
 | Page | What it does |
 |---|---|
 | Help (front page) | Call 911, then fixed first-aid cards with sources for 11 situations, read aloud and a compression beat |
-| Find | Ten item and place types on real map records. Planned search order for things you fetch; nearest list for ER, pharmacy and emergency phone |
-| Improve | Three layers for defibrillators at night: where help is slow, what to check first, what to open |
+| Find equipment | Ten item and place types on real map records, on a tilting 3D map. Planned search order for things you fetch; numbered nearest list for ER, pharmacy and emergency phone. A walking-directions link (OpenStreetMap) is offered for a second person |
+| Community impact | Three layers for defibrillators at night: where help is slow, what to check first, what to open. Counts the people living in slow areas (WorldPop) and can show them as 3D bars |
 | How it works | The idea as a scroll-through street |
 | The kit | The four main items |
-| Results | The pre-written tests, passes and failures, and what was checked afterwards |
+| Research & results | A dashboard (performance, calibration, simulation, field check) and the pre-written tests, passes and failures, and what was checked afterwards |
 | Field check | Record what a team can really reach, and export it |
 | About | The pitch, links to the pages below, limits, related work, SI disclosure |
 
@@ -88,6 +88,8 @@ Only 92 of the saved records are in the United States and Canada. Public maps li
 - A lone rescuer is told to start CPR and follow the dispatcher, not go searching.
 - Field records stay in the browser unless exported.
 - The model is used for defibrillators only. Pharmacy and ER points show distance, with a warning, not a search plan.
+- Routes on the map are straight lines and say so. Walking directions are an outside link, marked as for a second person; a lone rescuer is told to stay, call 911 and start CPR.
+- The "people in gaps" count is labelled as an estimate of where people live, with its source. No page claims lives saved.
 
 ## Rebuild the numbers
 
@@ -103,7 +105,17 @@ python model/places.py                  # download the other item types
 node --test tests/*.mjs
 ```
 
-Device records are (c) OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright).
+## Data and map sources
+
+| What | Source | Licence |
+|---|---|---|
+| Device and place records | OpenStreetMap contributors, via Overpass | [ODbL](https://www.openstreetmap.org/copyright) |
+| Map tiles and 3D building heights | [OpenFreeMap](https://openfreemap.org) (no key), OpenMapTiles schema from OpenStreetMap | [OpenFreeMap terms](https://openfreemap.org/tos); © OpenMapTiles, © OpenStreetMap contributors |
+| Map library | [MapLibre GL JS](https://maplibre.org) 4.7.1 | BSD-3-Clause |
+| People per 100 m cell (Zurich, Copenhagen, London) | WorldPop 2020, constrained, UN-adjusted. Bondarenko et al. 2020, [doi:10.5258/SOTON/WP00685](https://doi.org/10.5258/SOTON/WP00685). Cut with `model/population.py` | CC BY 4.0 |
+| Walking directions (link only) | openstreetmap.org directions, FOSSGIS OSRM foot profile | Opens their site; nothing is sent from ours |
+
+WorldPop estimates where people live, not where they are at night. The page says so next to the number.
 
 ## Still to do (team work)
 

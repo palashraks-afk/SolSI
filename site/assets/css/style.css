@@ -357,11 +357,6 @@ details summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .mapwrap{position:relative;border-radius:var(--r-m);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);min-height:420px}
 .finder>#map{border-radius:var(--r-m);border:1px solid var(--line);box-shadow:var(--shadow)}
 .mapwrap #map{position:absolute;inset:0}
-#map .leaflet-tile-pane{filter:saturate(.35) brightness(1.04) contrast(.92) sepia(.08)}
-.leaflet-container{font:500 13px var(--body)}
-.leaflet-bar{border:0!important;box-shadow:var(--shadow)!important;border-radius:12px!important;overflow:hidden}
-.leaflet-bar a{width:40px!important;height:40px!important;line-height:40px!important;color:var(--ink)!important}
-.leaflet-tooltip{border-radius:10px;border:1px solid var(--line);box-shadow:var(--shadow);font:500 13px/1.35 var(--body);padding:8px 10px}
 .me{width:22px;height:22px;border-radius:50%;background:#2563EB;border:3px solid #fff;box-shadow:0 0 0 8px #2563EB33,0 2px 6px #0004}
 .stop{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--c);border:2px solid #fff;box-shadow:0 3px 8px #0F172A55;display:grid;place-items:center}
 .stop b{transform:rotate(45deg);color:#fff;font:700 13px var(--body)}
@@ -449,3 +444,146 @@ details summary{cursor:pointer;font-weight:600;color:var(--ink)}
   .nav nav{order:1;width:auto;flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto;margin:0 calc(-1*var(--pad));padding:0 var(--pad)}
   .nav nav a{min-height:var(--tap)}
 }
+
+/* ===== v3: WebGL maps, motion and finish ===== */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vt-out .22s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(root){animation:vt-in .38s cubic-bezier(.2,.8,.2,1) both}
+@keyframes vt-out{to{opacity:0;transform:translateY(-6px)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(10px)}}
+header.nav{view-transition-name:site-header;transition:box-shadow .25s}
+header.nav.lifted{box-shadow:0 6px 20px #0F172A12}
+html{scroll-behavior:smooth}
+::selection{background:#0F766E33}
+
+/* reveal on scroll: only when JS has marked the page, so content never hides without it */
+.js-reveal .rv{opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1);transition-delay:var(--rd,0ms)}
+.js-reveal .rv.in{opacity:1;transform:none}
+
+/* buttons and cards: small, quick responses */
+.btn,.feature,a.card,.typelist button,.placelist button,.picks button,.seg button,.more button,.layers button,.toggle,.tabs button{transition:background-color .18s,border-color .18s,box-shadow .2s,transform .18s,color .18s}
+.btn:hover{box-shadow:0 6px 16px #0F766E33}
+.btn.red:hover{box-shadow:0 6px 16px #DC262640}
+.btn.ghost:hover{box-shadow:0 4px 12px #0F172A14}
+.btn:active,.typelist button:active,.picks button:active,.seg button:active,.toggle:active{transform:scale(.98)}
+.feature:hover,a.card:hover{transform:translateY(-3px);box-shadow:0 12px 30px #0F172A1A}
+.picks button:hover{border-color:var(--primary);box-shadow:0 10px 24px #0F172A14}
+.call{position:relative;overflow:hidden}
+.call::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff40 50%,transparent 70%);transform:translateX(-100%);animation:sheen 3.2s 1s ease-in-out infinite}
+@keyframes sheen{0%,60%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+/* loading */
+.skeleton{height:16px;border-radius:8px;margin-top:10px;background:linear-gradient(90deg,var(--paper-2) 25%,#fff 50%,var(--paper-2) 75%);background-size:200% 100%;animation:shimmer 1.2s linear infinite}
+.skeleton.short{width:60%}
+@keyframes shimmer{to{background-position:-200% 0}}
+.swap{animation:swap .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes swap{from{opacity:0;transform:translateY(6px)}}
+.cmp:not([hidden]){animation:rise .45s cubic-bezier(.2,.8,.2,1)}
+
+/* map */
+.mapwrap #map,.finder>#map{background:#F4F1EA}
+.maplibregl-ctrl-group{border-radius:12px!important;box-shadow:var(--shadow)!important;overflow:hidden}
+.maplibregl-ctrl-group button{width:38px!important;height:38px!important}
+.maplibregl-ctrl-group .tilt{font:700 13px var(--body);color:var(--primary)}
+.maplibregl-ctrl-group .tilt[aria-pressed="true"]{background:var(--primary);color:#fff}
+.maplibregl-ctrl-attrib{font:400 11px var(--body)}
+.maplibregl-popup.tip .maplibregl-popup-content{border-radius:10px;box-shadow:var(--shadow);border:1px solid var(--line);font:500 13px/1.4 var(--body);padding:8px 10px;color:var(--ink)}
+.maplibregl-popup.tip .maplibregl-popup-tip{display:none}
+.map-off{display:grid;place-items:center;background:repeating-linear-gradient(45deg,#F2EDE4 0 12px,#EFE9DF 12px 24px)}
+.map-note{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);box-shadow:var(--shadow);padding:18px 20px;max-width:320px;display:grid;gap:6px;font-size:14px;color:var(--ink-2)}
+.map-note b{color:var(--ink)}
+.pin-wrap{pointer-events:auto}
+.me{width:20px;height:20px;border-radius:50%;background:#2563EB;border:3px solid #fff;box-shadow:0 2px 6px #0005;position:relative}
+.me::before,.me::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid #2563EB;animation:ping 2.2s cubic-bezier(.2,.6,.3,1) infinite}
+.me::after{animation-delay:1.1s}
+@keyframes ping{from{transform:scale(1);opacity:.7}to{transform:scale(3.4);opacity:0}}
+button.stop,span.stop{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--c);border:2.5px solid #fff;box-shadow:0 4px 10px #0F172A55;display:grid;place-items:center;animation:drop .55s var(--d,0ms) cubic-bezier(.3,1.5,.5,1) both}
+.stop b{transform:rotate(45deg);color:#fff;font:700 13px var(--body)}
+button.stop:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button.stop:hover{filter:brightness(1.1)}
+@keyframes drop{from{opacity:0;transform:translateY(-22px) rotate(-45deg) scale(.6)}to{opacity:1;transform:rotate(-45deg)}}
+.rowbtn{all:unset;display:block;cursor:pointer;width:100%;border-radius:8px}
+.rowbtn:focus-visible{outline:3px solid var(--primary);outline-offset:4px}
+ol.route li:has(.rowbtn){transition:border-color .18s,transform .18s}
+ol.route li:has(.rowbtn):hover{transform:translateX(3px)}
+
+/* community impact */
+.toggle{display:inline-flex;align-items:center;gap:12px;min-height:var(--tap);padding:8px 14px 8px 8px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font:600 14.5px var(--body);color:var(--ink);cursor:pointer;justify-self:start}
+.toggle .sw{width:40px;height:24px;border-radius:999px;background:#CBD5E1;position:relative;transition:background .2s}
+.toggle .sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.toggle[aria-pressed="true"] .sw{background:var(--primary)}
+.toggle[aria-pressed="true"] .sw::after{transform:translateX(16px)}
+.toggle[hidden]{display:none}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.kv>div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kv span{display:block;font-size:13px;color:var(--ink-2)}
+.kv b{display:block;font:700 24px var(--body);margin-top:2px}
+.kv small{display:block;font-size:12px;color:var(--ink-2)}
+.verdict .big{font:800 46px/1 var(--body);letter-spacing:-.03em;color:var(--ink)}
+
+/* about: 3D explainer card */
+.explain{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0;overflow:hidden;border-radius:var(--r-m);border:1px solid var(--line);box-shadow:var(--shadow);background:var(--surface);text-decoration:none}
+.explain .shot{position:relative;min-height:260px;background:radial-gradient(120% 90% at 30% 20%,#E7F3F1 0,#DCE7E2 40%,#C9D8D2 100%);overflow:hidden}
+.explain .shot svg{position:absolute;inset:0;width:100%;height:100%}
+.explain .play{position:absolute;left:24px;bottom:24px;width:64px;height:64px;border-radius:50%;background:#0F172ACC;display:grid;place-items:center;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.explain:hover .play{transform:scale(1.08)}
+.explain .txt{padding:28px;display:grid;align-content:center;gap:10px}
+.explain .txt p{color:var(--ink-2)}
+.explain .route-anim{stroke-dasharray:6 10;animation:dash 1.6s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-32}}
+@media (max-width:760px){.explain{grid-template-columns:1fr}}
+
+/* results: chart drawing */
+.draw-line{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:drawline 1.4s .2s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes drawline{to{stroke-dashoffset:0}}
+.pop-dot{transform-box:fill-box;transform-origin:center;animation:popdot .5s var(--d) cubic-bezier(.3,1.6,.5,1) both}
+@keyframes popdot{from{transform:scale(0)}}
+.hbar i{transform-origin:left;animation:growbar .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes growbar{from{transform:scaleX(0)}}
+
+@media (max-width:900px){
+  .finder.three .mapwrap{border-radius:var(--r-m)}
+  .finder.three .side{margin-top:-28px;position:relative;z-index:2;border-radius:22px 22px var(--r-m) var(--r-m);padding-top:28px}
+  .finder.three .side::before{content:"";position:absolute;top:10px;left:50%;width:40px;height:4px;border-radius:4px;background:var(--line);transform:translateX(-50%)}
+  .cmp{left:8px;right:8px;bottom:36px}
+}
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+  .js-reveal .rv{opacity:1;transform:none}
+  .me::before,.me::after,.call::after{display:none}
+  html{scroll-behavior:auto}
+}
+footer{padding:48px var(--pad) 40px;display:block}
+.foot{display:grid;grid-template-columns:1.4fr 1fr 1.4fr 1.2fr;gap:32px;font-size:14px;color:var(--ink-2)}
+.foot h4{font:600 13px var(--body);color:var(--ink);margin-bottom:10px}
+.foot>div{display:grid;gap:8px;align-content:start}
+.foot a{text-decoration:none}
+.foot a:hover{color:var(--primary)}
+.foot .brand{font-size:18px;color:var(--ink)}
+.foot .mark{width:26px;height:26px}
+@media (max-width:900px){.foot{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.foot{grid-template-columns:1fr}}
+/* header between phone and wide desktop: keep one row */
+@media (max-width:1240px) and (min-width:901px){
+  header.nav{gap:16px}
+  .nav nav a{padding:0 10px;font-size:14.5px}
+  .proto{padding:8px 10px}
+  .proto span{display:none}
+}
+@media (max-width:1080px) and (min-width:901px){
+  .proto{font-size:0;gap:0;padding:8px}
+  .proto svg{width:18px;height:18px}
+}
+/* phones: the comparison card stays on one row so the route stays visible */
+@media (max-width:600px){
+  .cmp{gap:6px;padding:8px;bottom:34px}
+  .cmp .cl{display:none}
+  .cmp .opt{min-width:0;padding:6px 10px;gap:6px}
+  .cmp .opt b{font-size:12px;line-height:1.25}
+  .cmp .opt .num{font-size:16px}
+  .cmp .opt svg{width:16px;height:16px}
+  .cmp .note{font-size:11.5px;padding:0 4px}
+}
+/* disabled buttons look disabled */
+.btn:disabled,.btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed;box-shadow:none;transform:none}
+.btn:disabled::after{display:none}
