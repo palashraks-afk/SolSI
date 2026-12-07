@@ -1,9 +1,13 @@
 /* Motion layer for the reel-design branch. Colours and type come from style.css. */
 
-/* page change: the new page opens in a circle */
+/* one spring and one glide, used everywhere so the motion feels like a single hand */
+:root{--spring:linear(0.000,0.034,0.122,0.244,0.383,0.526,0.662,0.785,0.889,0.974,1.038,1.083,1.111,1.124,1.126,1.119,1.106,1.090,1.072,1.054,1.038,1.023,1.010,1.000,0.993,0.988,0.985,0.984,0.984,0.985,0.987,0.989,0.992,0.994,0.996,0.998,0.999,1.000,1.001,1.002,1);--glide:cubic-bezier(.16,1,.3,1)}
+
+/* page change: the old page sinks back while the new one opens in a circle */
 @view-transition{navigation:auto}
-::view-transition-new(root){animation:iris .6s cubic-bezier(.7,0,.2,1)}
-::view-transition-old(root){animation:none}
+::view-transition-new(root){animation:iris .8s cubic-bezier(.76,0,.24,1)}
+::view-transition-old(root){animation:sink .8s cubic-bezier(.76,0,.24,1) both}
+@keyframes sink{to{scale:.94;filter:brightness(.7) blur(3px)}}
 @keyframes iris{from{clip-path:circle(0% at 50% 0)}to{clip-path:circle(150% at 50% 0)}}
 
 /* hit areas and anchors */
@@ -15,8 +19,8 @@
 .kw{display:inline-block;white-space:nowrap}
 /* everything is visible by default; an entrance only replays it, so nothing can be left hidden */
 .kl{display:inline-block}
-.up .kl{animation:kl .6s cubic-bezier(.2,1.5,.4,1) calc(var(--i)*18ms) backwards}
-@keyframes kl{from{opacity:0;transform:translateY(.7em) rotate(8deg)}}
+.up .kl{animation:kl .95s var(--spring) calc(var(--i)*22ms) backwards}
+@keyframes kl{from{opacity:0;filter:blur(10px);transform:translateY(.9em) rotate(10deg) scaleY(1.5)}}
 
 /* grainy moving glow */
 .glow{isolation:isolate;overflow:hidden}
@@ -25,8 +29,8 @@
 @keyframes drift{to{transform:translate(8%,-6%) scale(1.15)}}
 
 /* pop-in and light sweep */
-.pop.in{animation:popin .6s cubic-bezier(.3,1.7,.4,1) var(--d,0ms) backwards}
-@keyframes popin{from{opacity:0;scale:.86}}
+.pop.in{animation:popin .9s var(--spring) var(--d,0ms) backwards}
+@keyframes popin{from{opacity:0;scale:.8;translate:0 34px;filter:blur(7px)}}
 .btn,.call{position:relative;overflow:hidden}
 .btn::after,.call::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#ffffff66,transparent);transform:skewX(-20deg);pointer-events:none}
 .btn:hover::after,.call:hover::after{left:130%;transition:left .65s}
@@ -44,13 +48,13 @@
 
 /* toast */
 .toasts{position:fixed;right:16px;bottom:16px;z-index:2000;display:grid;gap:8px;justify-items:end}
-.toast{background:var(--ink);color:var(--paper);padding:12px 16px;border-radius:12px;font-size:14px;max-width:min(360px,80vw);box-shadow:0 10px 30px #15181b40;animation:toastin .45s cubic-bezier(.3,1.6,.5,1)}
+.toast{background:var(--ink);color:var(--paper);padding:12px 16px;border-radius:12px;font-size:14px;max-width:min(360px,80vw);box-shadow:0 10px 30px #15181b40;animation:toastin .75s var(--spring)}
 @keyframes toastin{from{transform:translateY(24px);opacity:0}}
 
 /* Help */
 .picks button{transition:transform .18s cubic-bezier(.3,1.8,.5,1),border-color .2s}
 .picks button:active,.more button:active{transform:scale(.94)}
-.picks button svg{transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
+.picks button svg{transition:transform .7s var(--spring)}
 .picks button:hover svg{transform:rotate(-8deg) scale(1.1)}
 .progress{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .progress i{width:34px;height:10px;border-radius:99px;background:var(--paper-2);border:1px solid var(--line);transition:background .25s}
@@ -58,11 +62,11 @@
 .progress span{font-size:13px;color:var(--ink-2);margin-left:6px}
 .steps li[role=checkbox]{cursor:pointer}
 .steps li.done{color:var(--ink-2)}
-.steps li.done::before{content:"✓";background:var(--open);animation:tick .35s cubic-bezier(.3,2,.5,1)}
+.steps li.done::before{content:"";background:var(--open) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/26px no-repeat;animation:tick .7s var(--spring)}
 @keyframes tick{from{transform:scale(.5)}}
 
 /* Find and Improve */
-.slide{animation:slidein .5s cubic-bezier(.2,.9,.3,1.2) var(--d,0ms) backwards}
+.slide{animation:slidein .9s var(--spring) var(--d,0ms) backwards}
 @keyframes slidein{from{opacity:0;transform:translateX(-26px)}}
 .ripple{position:absolute;z-index:700;width:20px;height:20px;margin:-10px;border-radius:50%;border:3px solid var(--red);pointer-events:none;animation:ripple .9s ease-out both}
 @keyframes ripple{from{transform:scale(.3);opacity:1}to{transform:scale(7);opacity:0}}
@@ -81,13 +85,13 @@
 .hero-copy{position:relative;overflow:hidden}
 .hero-copy>:not(.float){position:relative;z-index:1}
 .rebus{display:inline-flex;gap:3px;vertical-align:-4px}
-.float{position:absolute;opacity:.5;transition:translate .5s cubic-bezier(.2,.8,.2,1);animation:bob 5s ease-in-out infinite alternate;pointer-events:none}
+.float{position:absolute;opacity:.5;animation:bob 5s ease-in-out infinite alternate;pointer-events:none}
 .float:nth-of-type(even){animation-delay:-2.5s}
 @keyframes bob{to{transform:translateY(-14px) rotate(9deg)}}
 .trail{position:absolute;margin:-20px;pointer-events:none;z-index:2;animation:trail .8s ease-out both}
 @keyframes trail{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.15);opacity:.9}100%{transform:translateY(34px) rotate(24deg) scale(.7);opacity:0}}
 .wall{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;padding:4px;background:var(--ink)}
-.flipper{position:relative;aspect-ratio:1;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.4,1.5,.5,1)}
+.flipper{position:relative;aspect-ratio:1;transform-style:preserve-3d;transition:transform 1s var(--spring)}
 .flipper>div{position:absolute;inset:0;display:grid;place-items:center;border-radius:8px;background:var(--c);--hole:var(--c);backface-visibility:hidden}
 .flipper .back{background:var(--paper);transform:rotateY(180deg);--hole:var(--paper)}
 .flipper.turned{transform:rotateY(180deg)}
@@ -127,19 +131,19 @@
 
 /* Kit */
 .stackword{display:flex;font:800 clamp(50px,11vw,170px)/1 var(--display);letter-spacing:.01em;color:var(--c);min-height:1.2em;padding-top:20px}
-.stackword span{text-shadow:1px 1px 0 var(--ink),2px 2px 0 var(--ink),3px 3px 0 var(--ink),4px 4px 0 var(--ink),5px 5px 0 var(--ink),6px 6px 0 var(--ink),7px 7px 0 var(--ink),8px 8px 0 var(--ink);animation:drop .55s cubic-bezier(.3,1.7,.5,1) calc(var(--i)*45ms) backwards}
+.stackword span{text-shadow:1px 1px 0 var(--ink),2px 2px 0 var(--ink),3px 3px 0 var(--ink),4px 4px 0 var(--ink),5px 5px 0 var(--ink),6px 6px 0 var(--ink),7px 7px 0 var(--ink),8px 8px 0 var(--ink);animation:drop 1s var(--spring) calc(var(--i)*55ms) backwards}
 @keyframes drop{from{opacity:0;transform:translateY(-.5em) rotate(-12deg)}}
 .shelfwrap{background:var(--paper-2)}
 .shelf{display:flex;flex-wrap:wrap;gap:20px 90px;margin-top:40px;padding-bottom:18px;border-bottom:14px solid var(--ink)}
 .record{position:relative;width:220px;height:220px;text-decoration:none;color:#fff}
-.record .sleeve{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:20px;background:var(--c);--hole:var(--c);border-radius:6px;box-shadow:0 14px 28px #15181b30;transition:transform .35s cubic-bezier(.3,1.5,.5,1);font:800 19px/1.15 var(--display)}
-.record .disc{position:absolute;inset:8px;border-radius:50%;display:grid;place-items:center;background:repeating-radial-gradient(circle,#15181B 0 3px,#2a3036 3px 4px);transition:translate .5s cubic-bezier(.3,1.4,.5,1),rotate .8s}
+.record .sleeve{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:20px;background:var(--c);--hole:var(--c);border-radius:6px;box-shadow:0 14px 28px #15181b30;transition:transform .7s var(--spring);font:800 19px/1.15 var(--display)}
+.record .disc{position:absolute;inset:8px;border-radius:50%;display:grid;place-items:center;background:repeating-radial-gradient(circle,#15181B 0 3px,#2a3036 3px 4px);transition:translate .8s var(--spring),rotate 1.1s var(--glide)}
 .record .disc::before{content:"";position:absolute;width:62px;height:62px;border-radius:50%;background:var(--paper)}
 .record .disc svg{position:relative}
 .record:hover .sleeve,.record:focus-visible .sleeve{transform:translateY(-16px) rotate(-2deg)}
 .record:hover .disc,.record:focus-visible .disc{translate:70px -16px;rotate:200deg}
 .foils{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin-top:34px}
-.foilcard{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px;min-height:290px;justify-content:flex-end;padding:24px;border-radius:20px;text-decoration:none;color:#fff;background:var(--c);--hole:var(--c);--x:30%;--y:20%;transition:transform .15s ease-out;will-change:transform}
+.foilcard{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px;min-height:290px;justify-content:flex-end;padding:24px;border-radius:20px;text-decoration:none;color:#fff;background:var(--c);--hole:var(--c);--x:30%;--y:20%;will-change:transform}
 .foilcard svg{margin-bottom:auto}
 .foilcard b{font:800 24px/1.1 var(--display)}
 .foilcard::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:.5;background:radial-gradient(circle at var(--x) var(--y),#fff9,transparent 42%),repeating-linear-gradient(115deg,#ff7a6633 0 7%,#ffd36633 14%,#66ffc033 21%,#66a8ff33 28%,#ff7a6633 35%);background-position:var(--x) var(--y);background-size:100%,220% 220%}
@@ -151,7 +155,7 @@
 .flutes p{position:absolute;left:22px;bottom:18px;right:22px;color:#fff;font-weight:600;text-shadow:0 1px 8px #000}
 .bookwrap{background:var(--paper-2)}
 .books{display:flex;align-items:flex-end;gap:6px;overflow-x:auto;margin-top:34px;padding-top:24px;border-bottom:14px solid var(--ink)}
-.books button{flex:1 0 64px;height:var(--h);display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px 0;border:0;border-radius:8px 8px 0 0;background:var(--c);--hole:var(--c);color:#fff;cursor:pointer;font:700 15px var(--body);transition:translate .25s cubic-bezier(.3,1.6,.5,1)}
+.books button{flex:1 0 64px;height:var(--h);display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px 0;border:0;border-radius:8px 8px 0 0;background:var(--c);--hole:var(--c);color:#fff;cursor:pointer;font:700 15px var(--body);transition:translate .6s var(--spring)}
 .books button span{writing-mode:vertical-rl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:0}
 .books button:hover,.books button:focus-visible{translate:0 -20px}
 dialog.page{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:clamp(24px,7vw,110px);background:var(--c);--hole:var(--c);color:#fff}
@@ -183,7 +187,7 @@ dialog.page .btn{background:#fff;border-color:#fff;color:var(--ink)}
 .iso .weak i{background:var(--red)}
 .iso .weak i::before{background:#ff8c78}
 .iso .weak i::after{background:var(--red-d)}
-.iso.in i{animation:grow .8s cubic-bezier(.3,1.4,.5,1) var(--d) backwards}
+.iso.in i{animation:grow 1.1s var(--spring) var(--d) backwards}
 @keyframes grow{from{scale:1 0}}
 .iso span{font-size:11.5px;line-height:1.25;color:var(--ink-2);min-height:3.8em}
 
@@ -209,3 +213,7 @@ button.hold.holding{background-size:100% 100%;color:#fff;transition:background-s
   .well,.peak{height:auto}
   .well .stick,.peak .stick{position:static;min-height:70svh;height:auto}
 }
+
+/* the runner icons inside the sentence */
+.rebus svg{display:block}
+.btn,.chip,.call{will-change:translate}

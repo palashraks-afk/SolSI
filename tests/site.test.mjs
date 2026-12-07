@@ -86,3 +86,26 @@ test("two split helpers never expect worse than both running to the nearest", ()
     assert.ok(score(home, plan(home, devices, 2)) <= score(home, [nearest(home, devices, 3)]) + 1e-6);
   }
 });
+
+import { understand, CUES, TRAIN } from "../site/assets/js/brain.js";
+import { ALL_CARDS } from "../site/assets/js/cards.js";
+import { report, ACTIONS } from "../site/assets/js/session.js";
+
+test("every card the guide can pick exists and has steps and a source", () => {
+  for (const k of [...Object.keys(CUES), ...Object.keys(TRAIN).filter(k => k !== "none"), ...Object.keys(ACTIONS)]) {
+    assert.ok(ALL_CARDS[k]?.steps.length, k);
+    assert.ok(ALL_CARDS[k].sources.length, k);
+  }
+});
+test("not breathing goes straight to CPR for the right age", () => {
+  for (const [said, card] of [["he is not breathing", "aed"], ["my baby is not breathing", "cpr_infant"], ["a 6 year old stopped breathing", "cpr_child"]]) {
+    const r = understand(said);
+    assert.equal(r.top, card, said);
+    assert.ok(r.sure, said);
+  }
+});
+test("handover notes contain only what was recorded", () => {
+  const text = report({ started: 0, card: null, said: [], log: [], step: 0, steps: 0 });
+  assert.ok(text.includes("Nothing recorded"));
+  assert.ok(!text.includes("Card followed"));
+});

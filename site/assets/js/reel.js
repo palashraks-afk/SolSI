@@ -10,6 +10,7 @@ const clamp = v => Math.min(1, Math.max(0, v));
 const hover = matchMedia("(hover:hover)").matches;
 const RED = "#E4432D", INK = "#15181B", PAPER = "#F6F2E9", OPEN = "#0F7A55";
 
+const RUNNER = `<svg width="22" height="22" viewBox="0 0 24 24" fill="#15181B" aria-hidden="true"><circle cx="15" cy="4" r="2.4"/><path d="M9.5 8.2 13 7l3 2.8 3.2.9-.6 2-4-1.1-1.5-1.4-1.6 3.7 3 2.6-.8 5.5-2.2-.3.5-4.4-3.4-2.6-1.8 4.3-4 .4-.2-2.2 3-.4 2.4-6.3-1.8.8-1.1 2.9-2-.8 1.6-4z"/></svg>`;
 /** Runs fn once for the element, the first time it is on screen. */
 function seen(el, fn, threshold = 0){
   if (!el) return;
@@ -32,6 +33,43 @@ function canvas(el, draw){
   el.addEventListener("pointermove", e => { const r = el.getBoundingClientRect(); pointer.x = e.clientX-r.left; pointer.y = e.clientY-r.top; });
   el.addEventListener("pointerleave", () => { pointer.x = pointer.y = -999; });
   return {c, pointer};
+}
+
+/* ---------- motion engine: springs for pointers, gliding for scroll ---------- */
+const jobs = new Set();
+let ticking = false, before = 0;
+function frame(now){
+  const dt = Math.min(1/30, (now - before)/1000 || 1/60); before = now;
+  for (const job of jobs) if (job(dt) === false) jobs.delete(job);
+  ticking = jobs.size > 0; if (ticking) requestAnimationFrame(frame);
+}
+function animate(job){ jobs.add(job); if (!ticking){ ticking = true; before = performance.now(); requestAnimationFrame(frame); } }
+/** A mass on a spring. set(target) moves toward it with a little overshoot and settles. */
+function spring(apply, values, stiffness = 170, damping = 17){
+  const x = values.slice(), v = values.map(() => 0), goal = values.slice();
+  const job = dt => {
+    let moving = false;
+    for (let i = 0; i < x.length; i++){
+      v[i] += ((goal[i] - x[i])*stiffness - v[i]*damping)*dt; x[i] += v[i]*dt;
+      if (Math.abs(v[i]) > .004 || Math.abs(goal[i] - x[i]) > .004) moving = true;
+    }
+    apply(x, v); return moving;
+  };
+  return (...next) => { next.forEach((n,i) => goal[i] = n); animate(job); };
+}
+/** Scroll-linked values that ease toward the scroll position instead of jumping with it. */
+function scrub(el, read, apply, rate = 8){
+  let at = null;
+  const once = loop(el, (t, dt) => { const goal = read(); at = at === null || still ? goal : at + (goal - at)*(1 - Math.exp(-rate*dt)); apply(at); });
+  once();
+}
+/** Buttons lean toward the cursor and spring back. */
+function magnetic(){
+  if (!hover || still) return;
+  const made = new WeakMap();
+  const to = (b, x, y) => { let s = made.get(b); if (!s) made.set(b, s = spring(([a,c]) => b.style.translate = `${a}px ${c}px`, [0,0], 260, 15)); s(x, y); };
+  document.addEventListener("pointermove", e => { const b = e.target.closest?.("main .btn, .peak .btn"); if (!b || b.disabled) return; const r = b.getBoundingClientRect(); to(b, (e.clientX - r.x - r.width/2)*.18, (e.clientY - r.y - r.height/2)*.3); });
+  document.addEventListener("pointerout", e => { const b = e.target.closest?.("main .btn, .peak .btn"); if (b && !b.contains(e.relatedTarget)) to(b, 0, 0); });
 }
 
 /* ================= shared by every page ================= */
@@ -80,6 +118,7 @@ function countUp(el){
 }
 
 function everywhere(page){
+  magnetic();
   // kinetic type on headings; the emergency page keeps its heading still
   if (page !== "index.html") $$("main h1, main h2").filter(h => !h.id && !h.closest(".panel,.steps")).forEach(rise);
   // grainy warm glow behind page openings
@@ -92,7 +131,8 @@ function everywhere(page){
   if (foot && page !== "find.html" && page !== "improve.html"){
     const lid = make("div", "reveal", `<span>Fastest Reach</span><span class="lit" aria-hidden="true">Reach what opens.</span>`);
     foot.prepend(lid);
-    const move = e => { const r = lid.getBoundingClientRect(); lid.style.setProperty("--x", e.clientX-r.left+"px"); lid.style.setProperty("--y", e.clientY-r.top+"px"); };
+    const light = spring(([x,y]) => { lid.style.setProperty("--x", x+"px"); lid.style.setProperty("--y", y+"px"); }, [-300, 40], 140, 18);
+    const move = e => { const r = lid.getBoundingClientRect(); light(e.clientX-r.left, e.clientY-r.top); };
     lid.addEventListener("pointermove", move); lid.addEventListener("pointerdown", move);
   }
 }
@@ -215,15 +255,15 @@ function about(){
   $$(".stat strong").forEach(s => seen(s, () => setTimeout(() => countUp(s), 120), .6));
 
   const lede = $(".hero .lede");                          // rebus: pictures inside the sentence
-  if (lede) lede.innerHTML = `Fastest Reach works out which lifesaving item <span class="rebus">${icon("aed",22)}${icon("naloxone",22)}${icon("bleed",22)}</span> you can actually get to, and sends two helpers <span class="rebus">🏃🏃</span> different ways when nobody knows.`;
+  if (lede) lede.innerHTML = `Fastest Reach works out which lifesaving item <span class="rebus">${icon("aed",22)}${icon("naloxone",22)}${icon("bleed",22)}</span> you can actually get to, and sends two helpers <span class="rebus">${RUNNER}${RUNNER}</span> different ways when nobody knows.`;
 
   const copy = $(".hero-copy");                           // items that drift away from the cursor
   if (copy && hover && !still){
     const spots = [["aed",78,12],["naloxone",88,40],["epinephrine",72,74],["bleed",90,84],["lifering",62,6]];
-    const floats = spots.map(([k,x,y]) => { const f = copy.appendChild(make("div", "float", icon(k,34))); f.style.cssText = `left:${x}%;top:${y}%`; return {f, x:0, y:0}; });
+    const floats = spots.map(([k,x,y]) => { const f = copy.appendChild(make("div", "float", icon(k,34))); f.style.cssText = `left:${x}%;top:${y}%`; return {f, x:0, y:0, to:spring(([a,b]) => f.style.translate = `${a}px ${b}px`, [0,0], 90, 9)}; });
     copy.addEventListener("pointermove", e => floats.forEach(o => {
       const r = o.f.getBoundingClientRect(), dx = r.x+17-e.clientX - o.x, dy = r.y+17-e.clientY - o.y, d = Math.hypot(dx,dy), push = d < 150 ? (150-d)*.6 : 0;
-      o.x = dx/(d||1)*push; o.y = dy/(d||1)*push; o.f.style.translate = `${o.x}px ${o.y}px`;
+      o.x = dx/(d||1)*push; o.y = dy/(d||1)*push; o.to(o.x, o.y);
     }));
   }
 
@@ -250,25 +290,25 @@ function about(){
     if (!still) loop(wall, (() => { let wait = 0; return (t, dt) => { if ((wait -= dt) > 0) return; wait = .35; wall.children[Math.random()*wall.children.length|0].classList.toggle("turned"); }; })());
     // cards start burst apart and gather as they arrive
     const cards = $$("a.card", look);
-    if (!still) loop(look, () => {
-      const k = 1 - clamp((innerHeight - look.getBoundingClientRect().top) / (innerHeight*.75)), e = k*k;
-      cards.forEach((c,i) => { const a = i*2.4; c.style.translate = `${Math.cos(a)*220*e}px ${Math.sin(a)*160*e}px`; c.style.rotate = `${(i-2)*9*e}deg`; });
+    if (!still) scrub(look, () => clamp((innerHeight - look.getBoundingClientRect().top) / (innerHeight*.75)), p => {
+      const e = (1-p)*(1-p);
+      cards.forEach((c,i) => { const a = i*2.4; c.style.translate = `${Math.cos(a)*260*e}px ${Math.sin(a)*190*e}px`; c.style.rotate = `${(i-2)*12*e}deg`; c.style.scale = 1 - e*.25; });
     });
   }
 
   const dust = $("#dust");
   if (dust){
     const word = dust.appendChild(make("div", "behind", "REACH")); word.setAttribute("aria-hidden", "true");
-    if (!still) loop(dust, () => { word.style.translate = `${(dust.getBoundingClientRect().top/innerHeight)*18}vw 0`; });
+    if (!still) scrub(dust, () => dust.getBoundingClientRect().top/innerHeight, p => { word.style.translate = `${p*24}vw 0`; }, 5);
     // a crack that tears open into the next section
     const crack = make("div", "crack", `<i></i><b></b>`); dust.after(crack);
-    loop(crack, () => crack.style.setProperty("--open", still ? 1 : clamp((innerHeight*.85 - crack.getBoundingClientRect().top)/(innerHeight*.4))));
+    scrub(crack, () => still ? 1 : clamp((innerHeight*.85 - crack.getBoundingClientRect().top)/(innerHeight*.4)), p => crack.style.setProperty("--open", p));
   }
 
   // the ending: a red field floods in around one action
   const main = $("main"), end = make("section", "peak", `<div class="stick"><div class="flood"></div><div class="words">${icon("aed",90,"#fff")}<h2>Reach what opens.</h2><a class="btn" href="find.html">Try it on a real map</a></div></div>`);
   main.append(end);
-  loop(end, () => end.style.setProperty("--p", still ? 1 : clamp(progress(end)*1.5)));
+  scrub(end, () => still ? 1 : clamp(progress(end)*1.5), p => end.style.setProperty("--p", p), 6);
 }
 
 /* ================= How it works ================= */
@@ -301,7 +341,7 @@ function how(){
     list.before(draw);
     const path = $("path", draw), len = 820;
     path.style.strokeDasharray = len;
-    loop(draw, () => { const k = still ? 1 : clamp((innerHeight - draw.getBoundingClientRect().top)/(innerHeight*.6)); path.style.strokeDashoffset = len*(1-k); $$("circle", draw).forEach((c,i) => c.classList.toggle("on", k > i/3.4)); });
+    scrub(draw, () => still ? 1 : clamp((innerHeight - draw.getBoundingClientRect().top)/(innerHeight*.6)), k => { path.style.strokeDashoffset = len*(1-k); $$("circle", draw).forEach((c,i) => c.classList.toggle("on", k > i/3.4)); });
   }
 
   const last = $$("main > section.block").at(-1);
@@ -320,7 +360,7 @@ function how(){
       g.fillStyle = "#3FE0A1"; g.beginPath(); g.arc(p.x,p.y,9,0,7); g.fill();
     });
     g0.c.className = "grid";
-    loop(well, () => well.style.setProperty("--z", still ? 0 : clamp(progress(well))));
+    scrub(well, () => still ? 0 : clamp(progress(well)), p => well.style.setProperty("--z", p), 5);
   }
 
   if (last){
@@ -330,7 +370,7 @@ function how(){
       const wrap = make("div", "wraps"), blob = make("div", "morph", icon("aed",56,"#fff"));
       const text = make("p", "", `${lede.textContent} The dispatcher can see things this page cannot. Do what they say, even when it differs from what a map suggested. A second helper can run while you stay, and that is when the order of places matters: one goes to the near door that may be shut, the other to the farther one that is listed open all night.`);
       wrap.append(blob, text); lede.replaceWith(wrap);
-      loop(wrap, () => { const k = still ? .5 : clamp((innerHeight - wrap.getBoundingClientRect().top)/(innerHeight*.9)); wrap.style.setProperty("--k", k); blob.dataset.s = Math.min(3, k*4|0); });
+      scrub(wrap, () => still ? .5 : clamp((innerHeight - wrap.getBoundingClientRect().top)/(innerHeight*.9)), k => { wrap.style.setProperty("--k", k); blob.dataset.s = Math.min(3, k*4|0); });
     }
   }
 }
@@ -362,8 +402,9 @@ function kit(){
       <div class="flutes"><div class="blob">${icon("aed",150,"#fff")}</div><div class="pane">${"<i></i>".repeat(18)}</div><p>Behind ribbed glass: you can see something is there, not whether you can get it. That is a record with no hours.</p></div>`);
     split.after(foil); rise($("h2", foil));
     $$(".foilcard", foil).forEach(c => {
-      c.addEventListener("pointermove", e => { const r = c.getBoundingClientRect(), x = (e.clientX-r.left)/r.width, y = (e.clientY-r.top)/r.height; c.style.setProperty("--x", x*100+"%"); c.style.setProperty("--y", y*100+"%"); if (!still) c.style.transform = `perspective(700px) rotateY(${(x-.5)*22}deg) rotateX(${(.5-y)*22}deg)`; });
-      c.addEventListener("pointerleave", () => c.style.transform = "");
+      const tilt = spring(([x,y,s]) => { c.style.setProperty("--x", x*100+"%"); c.style.setProperty("--y", y*100+"%"); c.style.transform = `perspective(700px) rotateY(${(x-.5)*28}deg) rotateX(${(.5-y)*28}deg) scale(${s})`; }, [.5,.5,1], 190, 13);
+      c.addEventListener("pointermove", e => { if (still) return; const r = c.getBoundingClientRect(); tilt((e.clientX-r.left)/r.width, (e.clientY-r.top)/r.height, 1.05); });
+      c.addEventListener("pointerleave", () => tilt(.5, .5, 1));
     });
 
     // glitch, shake and shatter when the device is locked
@@ -417,7 +458,14 @@ async function results(){
       if (grab === null){ v += (.16 - v)*dt; spin += still ? 0 : v*dt; }
       g.clearRect(0,0,W,H);
       const R = Math.min(W,H)*.45, cx = W/2, cy = H/2, tilt = .62, ct = Math.cos(tilt), st = Math.sin(tilt), cs = Math.cos(spin), sn = Math.sin(spin);
-      g.fillStyle = "#ffffff0b"; g.beginPath(); g.arc(cx,cy,R,0,7); g.fill();
+      const halo = g.createRadialGradient(cx,cy,R*.8,cx,cy,R*1.18); halo.addColorStop(0,"#E4432D00"); halo.addColorStop(.5,"#E4432D40"); halo.addColorStop(1,"#E4432D00");
+      g.fillStyle = halo; g.beginPath(); g.arc(cx,cy,R*1.18,0,7); g.fill();
+      const ball = g.createRadialGradient(cx-R*.4,cy-R*.45,R*.1,cx,cy,R); ball.addColorStop(0,"#24303f"); ball.addColorStop(1,"#111821");
+      g.fillStyle = ball; g.beginPath(); g.arc(cx,cy,R,0,7); g.fill();
+      g.strokeStyle = "#F6F2E916"; g.lineWidth = 1;
+      const trace = point => { g.beginPath(); let pen = false; for (let i = 0; i <= 90; i++){ const [la,lo] = point(i/90), x = Math.cos(la)*Math.sin(lo+spin), z = Math.cos(la)*Math.cos(lo+spin), y = Math.sin(la); if (y*st + z*ct < 0){ pen = false; continue; } const X = cx + x*R, Y = cy - (y*ct - z*st)*R; pen ? g.lineTo(X,Y) : g.moveTo(X,Y); pen = true; } g.stroke(); };
+      for (let m = 0; m < 12; m++) trace(k => [-Math.PI/2 + k*Math.PI, m*Math.PI/6]);
+      for (let q = -2; q <= 2; q++) trace(k => [q*Math.PI/6, k*Math.PI*2]);
       for (const [x,y,z,all] of pts){
         const X = x*cs + z*sn, Z = z*cs - x*sn, Y = y*ct - Z*st, depth = y*st + Z*ct;
         if (depth < 0) continue;
