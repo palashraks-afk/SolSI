@@ -111,7 +111,7 @@ export function createCardView(target, headingTag = "h3") {
       <p class="card-review">${review}</p>
       <ol>${card.steps.map((step, i) => `<li><div>${step}
         ${lookup?.step === i ? `<div class="step-map"><a class="btn ghost" href="find.html?item=${lookup.item}&amp;near=1">${lookup.label}</a>
-          <p>Opens the map and asks to use your location.</p></div>` : ""}
+          <p>Choose a starting point or use your location on the map page.</p></div>` : ""}
       </div></li>`).join("")}</ol>
       <div class="row"><button type="button" class="btn read-card">Read aloud</button>
         ${practice && card.beat && window.AudioContext ? `<button type="button" class="btn ghost beat-card">Start practice beat</button>` : ""}

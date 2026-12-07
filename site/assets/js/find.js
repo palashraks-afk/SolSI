@@ -9,6 +9,8 @@ import { plan, nearest, score, seconds, DEPTH } from "./route.js";
 import { createWalkGraph, metres, WALK_SPEED } from "./walk.js";
 import { coordinateInput, findPlaces, nearbyResourceRows, statesNear } from "./us-location.js";
 import { LAW, CONDITIONAL, POSSIBLE, leadLabel, nearbyFacilities } from "./facility-leads.js";
+import { equipmentLinks } from "./assessment.js";
+import { additionalJurisdiction, addListing, listingEvidence, listingVariants, NEARBY_RADIUS, rankListings } from "./directory-evidence.js";
 import { CITIES, defibrillators } from "./world.js";
 import { makeMap, basemapControl, tiltButton, pin, grow, hoverLabel, data, FC, point, line, ll, ms } from "./map.js";
 
@@ -24,10 +26,8 @@ const requestedLeads = params.get("leads");
 if (requestedLeads === "law" || requestedLeads === "all") facilityMode.value = requestedLeads;
 const requestedItem = params.get("item");
 const nearestLookup = params.get("near") === "1" && Object.hasOwn(ITEMS, requestedItem);
-// UI only: arriving from the Help journey or a tutorial adds a way back and a "How to use it" link.
-const arrivedFrom = ["help", "tutorial"].includes(params.get("from")) ? params.get("from") : null;
-const TUTORIAL_KEYS = new Set(["aed", "naloxone", "epinephrine", "bleed", "lifering"]);
-if (arrivedFrom === "help") $("back-to-steps").hidden = false;
+const fromHelp = params.get("from") === "help";
+if (fromHelp) $("back-to-steps").hidden = false;
 const lookupNames = { aed: "AED", naloxone: "naloxone", bleed: "bleeding-control kit", lifering: "life ring" };
 const state = {
   time: "night", helpers: 1, home: null, data: null, graph: null, graphUnavailable: false,
@@ -45,7 +45,7 @@ const extraAreas = {
   naloxone: [{ key: "wa", title: "Seattle area" }, { key: "il", title: "Central Illinois" }],
 };
 const country = { key: "us", label: "United States · choose a starting point", center: [39.5, -98.35] };
-const locationRadius = 40_000;
+const locationRadius = NEARBY_RADIUS;
 const cached = new Map();
 let regionalIndex = [], legacyAreas = [], options = new Map();
 let statePacks = new Map(), hospitalPacks = new Map(), stationPacks = new Map(), stateAliases = new Map();
@@ -57,6 +57,9 @@ const externalNaloxone = `<p class="small">More naloxone sources ·
   <a href="https://nextdistro.org/naloxone" target="_blank" rel="noopener">NEXT Distro</a> ·
   <a href="https://www.arcgis.com/home/item.html?id=3880ec267a7049b5b876eb943e9bae57" target="_blank" rel="noopener">Wisconsin pharmacy locator</a>.
   Coverage and source dates vary. Call ahead to confirm stock and access.</p>`;
+const californiaNaloxone = `<p class="small">Southern California sources ·
+  <a href="http://publichealth.lacounty.gov/sapc/public/overdose-prevention.htm#accessing-naloxone" target="_blank" rel="noreferrer">Los Angeles County Public Health</a> ·
+  <a href="https://www.arcgis.com/home/item.html?id=11b3e21849b94101b5f761a10282b83b" target="_blank" rel="noreferrer">San Diego County's published distribution map</a>.</p>`;
 
 const notes = {
   er: "In a serious emergency, call 911 or your local emergency number and follow the dispatcher.",
@@ -66,13 +69,15 @@ const notes = {
   station: "For fire or medical response, call 911. A station point does not establish walk-in services.",
 };
 const fieldLabels = { yes: "reachable", staff: "staff needed", locked: "locked or closed", missing: "not found" };
-const limitedAccess = new Set(["no", "private", "customers", "permit", "delivery", "staff"]);
 const C = { ok: "#16A34A", warn: "#F59E0B", grey: "#64748B", plan: "#0F766E", plan2: "#7C3AED", near: "#DC2626" };
 const MAX_DOTS = 4000, LISTED = 12;
 
 function getData(path) {
   if (!cached.has(path)) cached.set(path, load(path).catch(error => { cached.delete(path); throw error; }));
   return cached.get(path);
+}
+function getRegion(entry) {
+  return getData(`regions/${entry.path ?? entry.key}`);
 }
 function statePack(code, item) {
   if (item === "hospital") return hospitalPacks.get(code);
@@ -108,18 +113,24 @@ function fillAreas() {
 
 /* ---------- records ---------- */
 const position = row => [row.lat, row.lon];
-const restricted = row => limitedAccess.has(row.access?.toLowerCase()) || ["locked", "missing"].includes(row.field);
+const restricted = row => ["conflicting", "restricted"].includes(listingEvidence(row).access);
 function evidence(row) {
-  if (row.field) return [row.field === "yes" ? C.ok : C.grey, `Team observation: ${fieldLabels[row.field]}`];
-  if (restricted(row)) return [C.grey, `Restricted access: ${row.access}`];
+  const check = listingEvidence(row);
+  if (check.access === "conflicting") return [C.grey, "Source records disagree · access unknown"];
+  if (row.field) return [C.grey, `Team observation at the time checked: ${fieldLabels[row.field]}`];
+  if (check.access === "restricted") return [C.grey, `Restricted access: ${row.access}`];
   if (row.provider_listed) return [C.warn, "Listed naloxone provider · current stock unknown"];
-  if (row.reported_equipment) return [C.ok, "Listed in a city equipment inventory"];
-  if (row.hours === "24/7") return [C.ok, "Source lists 24/7"];
+  if (row.reported_equipment) return [C.warn, "Listed in a city equipment inventory · access unknown"];
+  if (row.hours === "24/7") return [C.warn, "Source lists 24/7 · current access unknown"];
   if (row.hours) return [C.grey, `Listed hours: ${row.hours}`];
   return [C.warn, row.access ? `Reported access: ${row.access} · hours unknown` : "Access and hours unknown"];
 }
 function placeNote(row) {
-  return { feature_center: "Approximate feature centre", registry_point: "Registry point; placement may be inside", facility_point: "Facility point. Entrance not identified", address_geocode: "Approximate address point. Entrance not identified" }[row.coordinate_kind] ?? "";
+  return {
+    feature_center: "Approximate feature centre", registry_point: "Registry point. Placement may be inside",
+    facility_point: "Facility point. Entrance unknown", address_geocode: "Approximate address point. Entrance unknown",
+    mapped_point: "Mapped point. Entrance unknown", archived_point: "Archived map point. Placement unverified",
+  }[row.coordinate_kind] ?? "";
 }
 function sourceLink(url, label) {
   try { const uri = new URL(url); if (uri.protocol === "https:") return `<a href="${esc(uri.href)}" target="_blank" rel="noopener">${esc(label)}</a>`; } catch {}
@@ -131,7 +142,7 @@ function sourceNote(source) {
   return `<p class="small">${sourceLink(source.url, source.attribution)} · ${sourceLink(source.license_url, source.license)}${asOf ? ` · Snapshot ${esc(asOf)}` : ""}${source.extract_url ? ` · ${sourceLink(source.extract_url, "Source extract")}` : ""}${source.geometry_url ? ` · ${sourceLink(source.geometry_url, "Coordinate source")}` : ""}${source.geocoder_url ? ` · ${sourceLink(source.geocoder_url, "Address geocoder")}` : ""}${source.note ? `<br>${esc(source.note)}` : ""}</p>`;
 }
 function resourceIdentity(snapshot, row) {
-  if (snapshot.source.id === "osm") return /^(node|way)\/\d+$/.test(row.id) ? "osm:" + row.id : `archive:${row.kind}:${row.lat}:${row.lon}:${row.name}`;
+  if (snapshot.source.id === "osm") return /^(node|way|relation)\/\d+$/.test(row.id) ? "osm:" + row.id : `archive:${row.id}`;
   return `${snapshot.source.id}:${row.id}`;
 }
 
@@ -141,10 +152,16 @@ async function devicesFor(area, item, pinned) {
   const mine = read().filter(row => row.kind === item && close(row)).map((row, i) => ({ ...row, id: `field-${i}`, field: row.reach }));
   if (area.regional) {
     if (!area.pack) return { rows: mine, sources: [], sourceCount: 0, model: false };
-    const snapshot = await getData(`regions/${area.pack.key}`);
-    const records = snapshot.records.filter(row => row.kind === item).map(row => ({ ...row, recordSource: snapshot.source }));
-    const byIdentity = new Map(records.map(row => [resourceIdentity(snapshot, row), row]));
-    const sources = [snapshot.source], related = [];
+    const snapshot = await getRegion(area.pack).catch(() => null);
+    const byIdentity = new Map();
+    const sources = [], related = [];
+    if (snapshot) {
+      const recordSource = { ...snapshot.source, refresh_status: area.pack.refresh?.status };
+      sources.push(snapshot.source);
+      for (const row of snapshot.records.filter(row => row.kind === item)) {
+        addListing(byIdentity, resourceIdentity(snapshot, row), { ...row, recordSource });
+      }
+    }
     if (pinned && area.jurisdiction) for (const code of pinned.neighbors) {
       if (code === area.jurisdiction.toLowerCase()) continue;
       const pack = statePack(code.toUpperCase(), item);
@@ -154,22 +171,33 @@ async function devicesFor(area, item, pinned) {
     if (area.jurisdiction) {
       const adjacent = new Set([area.jurisdiction, ...(pinned?.neighbors ?? []).map(code => code.toUpperCase())]);
       for (const entry of regionalIndex) {
-        const registry = entry.key.startsWith("naloxone-") || entry.key.startsWith("equipment-");
-        if (registry && entry.counts[item] && adjacent.has(entry.jurisdiction) && entry.key !== area.pack.key) {
-          related.push({ key: entry.key, clip: entry.jurisdiction !== area.jurisdiction });
+        const jurisdiction = additionalJurisdiction(entry, Boolean(pinned));
+        if (adjacent.has(jurisdiction) && entry.counts[item] && entry.key !== area.pack.key) {
+          related.push({ key: entry.key, clip: Boolean(pinned) });
         }
       }
     }
-    const nearby = await Promise.allSettled(related.map(pack => getData(`regions/${pack.key}`)));
-    let missing = false;
+    const packs = related.map(({ key }) => regionalIndex.find(entry => entry.key === key));
+    const nearby = await Promise.allSettled(packs.map(getRegion));
+    let missing = !snapshot;
+    let stale = area.pack.refresh?.status === "stale";
     for (const [i, result] of nearby.entries()) {
       if (result.status === "rejected") { missing = true; continue; }
       const other = result.value, candidates = other.records.filter(row => row.kind === item);
       const rows = related[i].clip ? nearbyResourceRows(candidates, pinned.point, locationRadius) : candidates;
       if (rows.length) sources.push(other.source);
-      for (const row of rows) { const id = resourceIdentity(other, row); if (!byIdentity.has(id)) byIdentity.set(id, { ...row, recordSource: other.source }); }
+      const refreshStatus = packs[i].refresh?.status;
+      stale ||= refreshStatus === "stale";
+      const otherSource = { ...other.source, refresh_status: refreshStatus };
+      for (const row of rows) addListing(byIdentity, resourceIdentity(other, row), {
+        ...row, recordSource: otherSource,
+      });
     }
-    return { rows: [...byIdentity.values(), ...mine], source: snapshot.source, sources, sourceCount: byIdentity.size, coverage: snapshot.coverage, model: false, missing };
+    if (!snapshot && !nearby.some(result => result.status === "fulfilled") && !mine.length) {
+      throw new Error("Regional snapshots unavailable");
+    }
+    const listings = listingVariants(byIdentity);
+    return { rows: [...listings, ...mine], source: snapshot?.source, sources, sourceCount: listings.length, coverage: snapshot?.coverage, model: false, missing, stale };
   }
   if (area.demo) {
     const devices = await defibrillators(area.center);
@@ -244,7 +272,7 @@ function drawMap() {
   markers.push(pin(map, state.home, `<div class="me" title="Where help is needed (practice)"></div>`, "center"));
   if (state.ranked) {
     state.ranked.slice(0, LISTED).forEach(({ row }, i) => {
-      const mk = pin(map, position(row), `<button class="stop" style="--c:${ITEMS[state.item].color};--d:${150 + i * 70}ms" aria-label="Nearest ${i + 1}"><b>${i + 1}</b></button>`);
+      const mk = pin(map, position(row), `<button class="stop" style="--c:${ITEMS[state.item].color};--d:${150 + i * 70}ms" aria-label="Listing ${i + 1}"><b>${i + 1}</b></button>`);
       mk.getElement().addEventListener("click", e => { e.stopPropagation(); detail(row, true); });
       markers.push(mk);
     });
@@ -281,15 +309,17 @@ const distanceText = m => m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixe
 const heading = `<h2>Selected equipment</h2>`;
 
 function updateFinderHeading() {
-  if (!nearestLookup) return;
   const name = lookupNames[state.item] ?? ITEMS[state.item].name.toLowerCase();
-  $("finder-heading").textContent = "Find nearest " + name;
-  $("finder-intro").textContent = "Search near your location. Listings can be missing or out of date.";
+  const title = state.item === "aed" && !nearestLookup ? "AED map" : "Find " + name;
+  $("finder-heading").textContent = title;
+  document.title = title + " | Fastest Reach";
+  $("finder-intro").textContent = "Search by city, ZIP, coordinates or device location. Check the source and access before relying on a listing.";
+  $("lookup-next").hidden = !nearestLookup;
 }
 
 function welcome() {
   if (nearestLookup) {
-    sel.innerHTML = `${heading}<p class="empty">The closest mapped result will appear here after you choose a location.</p>`;
+    sel.innerHTML = `${heading}<p class="empty">Nearby listings will appear after you choose a location.</p>`;
     return;
   }
   sel.innerHTML = `${heading}<div class="emptystate" style="margin-top:12px;text-align:left">
@@ -306,24 +336,35 @@ function welcome() {
 
 /** Right-hand panel: one record, what is known about it, and where the record came from. */
 function detail(row, flyTo) {
-  if (!row) { sel.innerHTML = `${heading}<p class="empty" style="margin-top:10px">Click a point on the map to see its record.</p>`; return; }
+  if (!row) { sel.innerHTML = `${heading}<p class="empty" style="margin-top:10px">No equipment listing to show for this search.</p>`; return; }
   const p = state.data?.model ? chance(row, state.time) : null;
   const [color, label] = evidence(row);
   const pill = p !== null ? (p >= .8 ? `<span class="pill ok">Likely reachable · ${Math.round(p * 100)}%</span>` : p >= .4 ? `<span class="pill warn">Uncertain · ${Math.round(p * 100)}%</span>` : `<span class="pill bad">Likely locked · ${Math.round(p * 100)}%</span>`)
     : `<span class="pill ${color === C.ok ? "ok" : color === C.warn ? "warn" : "shut"}">${esc(label)}</span>`;
   const where = [row.name, row.where, placeNote(row)].filter(Boolean).map(esc).join("<br>");
   const pos = position(row);
-  const net = state.walkFrom?.(pos);
+  const recordEvidence = listingEvidence(row);
+  const net = recordEvidence.routeEligible ? state.walkFrom?.(pos) : null;
   const away = !state.home ? "Choose where help is needed to see distance"
     : net?.method === "network" ? `${distanceText(net.outbound)} by mapped paths, about ${Math.max(1, Math.round(net.outbound / WALK_SPEED / 60))} min walking`
     : state.data?.model ? `about ${Math.round(metres(state.home, pos))} m in a straight line, ${Math.round(seconds(state.home, pos))} s at a run (estimate)`
-    : `${distanceText(metres(state.home, pos))} in a straight line`;
+    : `${distanceText(metres(state.home, pos))} in a straight line${net?.method === "no_connection" ? " · no mapped pedestrian connection" : ""}`;
   const src = row.recordSource ?? state.data?.source;
-  const record = src?.id === "osm" && /^(node|way)\/\d+$/.test(row.id) ? sourceLink(`https://www.openstreetmap.org/${row.id}`, "OpenStreetMap record")
+  const record = src?.id === "osm" && /^(node|way|relation)\/\d+$/.test(row.id) ? sourceLink(`https://www.openstreetmap.org/${row.id}`, "OpenStreetMap record")
     : row.field ? "Your field check (this browser)" : src ? sourceLink(src.url, src.attribution) : "OpenStreetMap contributors";
-  const go = state.home ? `https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&route=${state.home[0].toFixed(5)}%2C${state.home[1].toFixed(5)}%3B${row.lat.toFixed(5)}%2C${row.lon.toFixed(5)}` : null;
-  const closest = nearestLookup && state.pinned && state.ranked?.[0]?.row === row;
-  sel.innerHTML = `<div class="swap">${closest ? "<h2>Closest mapped device</h2>" : heading}
+  const go = state.pinned && recordEvidence.routeEligible && net?.method !== "no_connection"
+    ? `https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&route=${state.home[0].toFixed(5)}%2C${state.home[1].toFixed(5)}%3B${row.lat.toFixed(5)}%2C${row.lon.toFixed(5)}` : null;
+  const tutorialQuery = new URLSearchParams({ from: "find" });
+  if (params.get("practice") === "1") tutorialQuery.set("practice", "1");
+  if (fromHelp && state.item === requestedItem && params.has("approved")) tutorialQuery.set("approved", params.get("approved"));
+  const tutorial = equipmentLinks(state.item) ? `tutorial.html?${tutorialQuery}#${state.item}` : null;
+  const checked = [
+    recordEvidence.observedOn && `Record dated ${recordEvidence.observedOn}`,
+    recordEvidence.snapshotOn && `Snapshot ${recordEvidence.snapshotOn}`,
+    recordEvidence.sourceCheckedOn && `Source retrieved ${recordEvidence.sourceCheckedOn}`,
+    recordEvidence.freshness === "stale" && "Evidence may be out of date",
+  ].filter(Boolean).join(" · ");
+  sel.innerHTML = `<div class="swap">${heading}
     <div class="selhead" style="margin-top:12px">${icon(state.item, 34)}<span>${ITEMS[state.item].name}</span></div>
     <div style="margin-top:12px">${pill}</div>
     <ul class="facts" style="margin-top:16px">
@@ -331,10 +372,10 @@ function detail(row, flyTo) {
       <li>${I.clock}<span>${row.hours ? esc(row.hours) : "<span class='muted'>No hours listed</span>"}</span></li>
       <li>${I.walk}<span>${away}</span></li>
     </ul>
-    ${go ? `<a class="btn wide" style="margin-top:16px" href="${go}" target="_blank" rel="noopener">Walking directions ${I.out}</a><p class="small" style="margin-top:6px">Opens OpenStreetMap, for a second person. If you are alone, stay, call for help and start CPR if needed.</p>` : ""}
-    ${TUTORIAL_KEYS.has(state.item) ? `<a class="btn ghost wide" style="margin-top:10px" href="tutorial.html?from=find#${state.item}">How to use it</a>` : ""}
+    ${tutorial ? `<a class="btn ghost" href="${esc(tutorial)}">How to use it</a>` : ""}
+    ${go ? `<p class="small">Walking directions send the start and destination to OpenStreetMap. For a second helper.</p><a class="btn wide" href="${go}" target="_blank" rel="noreferrer">Open walking directions ${I.out}</a>` : ""}
     ${row.website ? `<p class="small" style="margin-top:10px">${sourceLink(row.website, "Provider website")}</p>` : ""}
-    ${row.provider_reported_on ? `<p class="small">Provider directory date ${esc(row.provider_reported_on)}</p>` : ""}
+    <p class="small">${checked || "Record date unknown"}</p>
     <h3 style="margin-top:22px">Data and verification</h3>
     <dl class="dv" style="margin-top:10px"><dt>Source</dt><dd>${record}</dd><dt>Access</dt><dd>${row.field ? "Field-observed by your team" : row.access ? esc(row.access) : row.hours ? "Reported on the record" : "Unknown"}</dd><dt>Verified</dt><dd>${row.field ? "Checked by your team" : "Not verified by this project"}</dd><dt>Status</dt><dd>Not live.${p !== null ? " The percentage is our estimate." : ""}</dd></dl></div>`;
   if (flyTo && map) map.easeTo({ center: ll(pos), duration: ms(700) });
@@ -342,21 +383,19 @@ function detail(row, flyTo) {
 
 function directory(rows) {
   compare.hidden = true; state.routes = null;
-  const { source, sourceCount, sources, coverage, missing } = state.data;
+  const { source, sourceCount, sources, coverage, missing, stale } = state.data;
   state.walkFrom = state.graph?.from(state.home) ?? null;
-  const ranked = rows.map(row => ({ row, direct: metres(state.home, position(row)), network: state.walkFrom?.(position(row)) }));
+  const local = Boolean(state.pinned);
+  const ranked = rankListings(rows, state.home, { radius: local ? locationRadius : Infinity, walkFrom: state.walkFrom });
   const outsideGraph = ranked.every(e => e.network?.method !== "network");
-  const sortDistance = e => e.network?.outbound ?? e.direct;
-  const byDistance = nearestLookup && Boolean(state.pinned);
-  if (byDistance) ranked.sort((a, b) => a.direct - b.direct);
-  else ranked.sort((a, b) => Number(restricted(a.row)) - Number(restricted(b.row)) || sortDistance(a) - sortDistance(b));
   state.ranked = ranked;
-  $("near-results-link").hidden = !byDistance || !ranked.length;
-  const counts = `<p class="small"><b>${sourceCount.toLocaleString()} ${sourceCount === 1 ? "source record" : "source records"}</b> in scope.</p>` +
-    (byDistance ? `<p class="small">Closest first by straight-line distance. Check the listed access before relying on a location.</p>` : "");
+  $("near-results-link").hidden = !local || !ranked.length;
+  const counts = `<p class="small"><b>${sourceCount.toLocaleString()} ${sourceCount === 1 ? "source record" : "source records"}</b> in the loaded snapshots.</p>` +
+    (local ? `<p class="small">Showing listings within 40 km. Ranked by access evidence and straight-line distance.</p>` :
+      `<p class="small">Distances start at the area’s reference point. Choose a starting point for nearby listings.</p>`);
   const support = state.item === "naloxone" ? ` <a href="https://www.cdc.gov/overdose-prevention/reversing-overdose/about-naloxone.html">CDC information on finding naloxone</a>.` : "";
   const graphNote = state.walkFrom
-    ? `<p class="small">Walk estimates use mapped outdoor paths at ${WALK_SPEED} m/s. Approach, entrances and access may differ.${outsideGraph ? " No mapped walk was found for these records." : ""}</p>`
+    ? `<p class="small">Walk estimates use mapped outdoor paths at ${WALK_SPEED} m/s. Approach, entrances and access may differ.${outsideGraph ? " No listing here has a usable connection in the pilot graph." : ""}</p>`
     : `<p class="small">Distances are straight-line estimates.${state.graphUnavailable ? " The pedestrian pilot did not load." : ""}</p>`;
   const list = ranked.slice(0, LISTED).map(({ row, direct, network }, i) => {
     const [color, label] = evidence(row);
@@ -364,7 +403,7 @@ function directory(rows) {
     if (network?.method === "network") {
       const m = Math.round(network.outbound / WALK_SPEED / 60);
       const walk = `${distanceText(network.outbound)} mapped walk · ${m < 1 ? "<1" : m} min`;
-      travel = byDistance ? `${travel} · ${walk}` : walk +
+      travel = `${travel} · ${walk}` +
         (Number.isFinite(network.inbound) ? ` · ${distanceText(network.outbound + network.inbound)} round trip` : " · return path unavailable");
     }
     if (network?.method === "no_connection") travel += " · no connection in the pilot graph";
@@ -375,11 +414,18 @@ function directory(rows) {
   const sourceText = sources?.length ? sources.map(sourceNote).join("") : (sources ? "" : sourceNote(source));
   const unmatched = coverage?.without_unique_address_match;
   out.innerHTML = counts + (notes[state.item] ? `<p class="small"><b>${esc(notes[state.item])}</b></p>` : "")
-    + (list ? graphNote + `<h3 style="margin:16px 0 10px">Nearest records</h3><ol class="route">${list}</ol>` : `<div class="emptystate" style="margin-top:10px"><p><b>No records matched in this snapshot.</b> Coverage can be incomplete.${support}</p><p style="margin-top:8px"><a href="field.html">Add checked ones on Field check</a></p></div>`)
+    + (list ? graphNote + `<h3 style="margin:16px 0 10px">Equipment listings</h3><ol class="route">${list}</ol>` : `<div class="emptystate" style="margin-top:10px"><p><b>No equipment listings matched this search.</b> Coverage can be incomplete.${support} In an emergency, follow the dispatcher.</p>${local && facilityMode.value === "off" ? '<button class="btn ghost" type="button" id="show-places-to-check">Show places to check</button>' : ""}<p style="margin-top:8px"><a href="field.html">Add checked ones on Field check</a></p></div>`)
     + (unmatched ? `<p class="small">${unmatched} additional reporting hospitals in this jurisdiction could not be placed from the two sources.</p>` : "")
-    + (missing ? "<p class='small'>Some nearby source data did not load.</p>" : "") + sourceText
-    + (state.item === "naloxone" ? externalNaloxone : "");
+    + (missing ? "<p class='small'>Some nearby source data did not load.</p>" : "")
+    + (stale ? "<p class='small'>A directory source uses an older snapshot. Confirm access with the source.</p>" : "") + sourceText
+    + (state.item === "naloxone" ? externalNaloxone + (state.area === "us-ca" ? californiaNaloxone : "") : "");
   detail(ranked[0]?.row);
+  $("show-places-to-check")?.addEventListener("click", event => {
+    facilityMode.value = "all";
+    facilityMode.focus();
+    event.currentTarget.hidden = true;
+    refreshFacilities();
+  });
 }
 
 function modelDemo(rows) {
@@ -437,6 +483,7 @@ function showFacility(lead) {
     <p class="small">Equipment, stock and visitor access require confirmation. Use this for planning.</p>
     <p>${esc(lead.prompt)}</p>
     ${lead.rule ? `<p>${sourceLink(lead.rule.url, lead.rule.citation)} · ${esc(lead.rule.scope)}</p>` : ""}
+    ${lead.rule && policy.checkedOn ? `<p class="small">Legal source checked ${esc(policy.checkedOn)}${lead.rule.effectiveOn ? ` · Effective ${esc(lead.rule.effectiveOn)}` : ""}</p>` : ""}
     ${provider ? `<p class="small">Facility source · ${sourceLink(provider.url, provider.name)}</p>` : ""}`;
   if (map) map.easeTo({ center: ll([lead.lat, lead.lon]), duration: ms(650) });
 }
@@ -502,7 +549,9 @@ facilityResults.addEventListener("click", event => {
 
 function update() {
   if (!state.home || !state.data) return;
-  const rows = state.data.rows.map(row => [metres(state.home, position(row)), row]).sort((a, b) => a[0] - b[0]).map(([, row]) => row);
+  const rows = state.data.rows.map(row => [metres(state.home, position(row)), row])
+    .filter(([distance]) => !state.pinned || distance <= locationRadius)
+    .sort((a, b) => a[0] - b[0]).map(([, row]) => row);
   state.shown = rows.slice(0, MAX_DOTS);
   if (state.data.model) modelDemo(rows); else directory(rows);
   drawMap();
@@ -515,9 +564,9 @@ async function open() {
   const item = state.item, pinned = state.pinned, ticket = ++request;
   Object.assign(state, { graph: null, graphUnavailable: false, data: null, home: null, routes: null, ranked: null, shown: null, walkFrom: null });
   compare.hidden = true; out.innerHTML = "";
+  refreshFacilities();
   $("near-results-link").hidden = true;
   updateFinderHeading();
-  refreshFacilities();
   const listing = !area.demo;
   document.body.classList.toggle("listing", listing);
   $("route-assumptions").hidden = listing;
@@ -671,5 +720,7 @@ Promise.allSettled([getData("region-index"), getData("areas")]).then(([index, ol
   stateAliases = new Map([...statePacks].flatMap(([code, area]) => [[code.toLowerCase(), code.toLowerCase()], [area.title.toLowerCase(), code.toLowerCase()]]));
   fillAreas();
   open();
-  if (nearestLookup && locationsRequest === 0) useCurrentLocation();
+  $("use-location").disabled = false;
+  $("us-location").querySelector('button[type="submit"]').disabled = false;
+  if (index.status === "rejected") locationStatus.textContent = "The directory could not load. Reconnect to download the records and try again.";
 });

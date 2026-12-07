@@ -185,8 +185,6 @@ dialog.page .btn{background:#fff;border-color:#fff;color:var(--ink)}
 .iso span{font-size:11.5px;line-height:1.25;color:var(--ink-2);min-height:3.8em}
 
 /* Field check */
-button.hold{background-image:linear-gradient(var(--red),var(--red));background-repeat:no-repeat;background-size:0 100%;user-select:none;touch-action:none}
-button.hold.holding{background-size:100% 100%;color:#fff;transition:background-size .8s linear}
 .speck{position:fixed;z-index:2000;width:6px;height:6px;background:var(--shut);pointer-events:none}
 .drop{border:2px dashed var(--line);border-radius:12px;padding:14px;font-size:13px;color:var(--ink-2);text-align:center}
 .drop.over{border-color:var(--red);background:#DC262612}

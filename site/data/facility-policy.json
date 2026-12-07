@@ -148,7 +148,9 @@
       "item": "bleed",
       "level": "required",
       "citation": "Texas Education Code § 38.030",
-      "url": "https://codes.findlaw.com/tx/education-code/educ-sect-38-030/",
+      "url": "https://capitol.texas.gov/tlodocs/86R/billtext/html/HB00496F.htm",
+      "effectiveOn": "2019-06-15",
+      "effectiveDateSource": "https://capitol.texas.gov/BillLookup/History.aspx?LegSess=86R&Bill=HB496",
       "scope": "School districts and open-enrollment charter schools must provide for campus bleeding-control stations for staff and volunteers. Public access requires checking."
     },
     {

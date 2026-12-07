@@ -20,7 +20,7 @@ The nationwide catalog adds **98,701 source rows**. Existing city and local regi
 
 ## Emergency descriptions
 
-Help uses a local, rule-based text classifier to suggest an existing sourced first-aid card from the description. It prioritizes contacting a dispatcher for critical, pediatric, conflicting or ambiguous cases. Unsupported descriptions produce an explicit unclear result. It stores no symptom text and sends none to a server. The selected cards are fixed educational content. Instructor review and field validation are pending.
+The Help page provides local dispatcher notes and exact device-label lookup. The [description handoff](assessment-handoff-v1.md) defines how the interface can combine synchronous emergency escalation with the existing local classifier. The equipment catalog requires qualified review before use in the emergency flow. The first-aid practice guide uses on-device dictation and simulated calls.
 
 ## Reproduction
 

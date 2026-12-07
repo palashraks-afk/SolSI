@@ -14,7 +14,9 @@ export function leadLabel(level) {
 }
 
 export function nearbyFacilities(policy, packs, item, point, mode, radius = FACILITY_RADIUS) {
-  const matchers = new Map(policy.laws.filter(rule => rule.item === item).map(rule => [`${rule.state}:${rule.type}`, rule]));
+  const today = new Date().toISOString().slice(0, 10);
+  const matchers = new Map(policy.laws.filter(rule => rule.item === item &&
+    (!rule.effectiveOn || rule.effectiveOn <= today)).map(rule => [`${rule.state}:${rule.type}`, rule]));
   const possible = policy.possible[item] ?? {};
   const found = { required: [], conditional: [], possible: [] };
   for (const pack of packs) {

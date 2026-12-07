@@ -497,7 +497,6 @@ function field(){
     const n = list.children.length;
     if (count !== null && n > count){ toast("Saved in this browser"); burst($("#add")); }
     count = n;
-    $$("button[data-i]", list).forEach(b => { if (!b.dataset.hold){ b.dataset.hold = "1"; hold(b); } });
   });
   const hours = $("#hours");                              // check on leaving the box
   hours.addEventListener("blur", () => {
@@ -512,26 +511,6 @@ function field(){
     if (type === "drop" && e.dataTransfer.files.length){ input.files = e.dataTransfer.files; input.dispatchEvent(new Event("change", {bubbles:true})); }
   });
   form.addEventListener("invalid", () => toast("Pick a spot on the map first"), true);
-}
-/** Press and hold to remove, so one stray tap cannot delete a record. */
-function hold(button){
-  const label = button.textContent;
-  button.classList.add("hold"); button.title = "Press and hold to remove";
-  let id = 0, ready = false;
-  const cancel = () => { clearTimeout(id); button.classList.remove("holding"); };
-  const begin = () => { cancel(); button.classList.add("holding"); id = setTimeout(() => { ready = true; crumble(button.closest("li")); button.click(); }, 800); };
-  button.addEventListener("click", e => { if (!ready){ e.stopPropagation(); e.preventDefault(); toast(`Hold "${label}" to remove it`); } });
-  button.addEventListener("pointerdown", begin);
-  for (const t of ["pointerup","pointerleave","pointercancel","keyup"]) button.addEventListener(t, cancel);
-  button.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && !e.repeat){ e.preventDefault(); begin(); } });
-}
-function crumble(li){                                     // the record breaks into dust
-  if (!li || still) return;
-  const r = li.getBoundingClientRect();
-  for (let i = 0; i < 70; i++){
-    const d = document.body.appendChild(make("i", "speck")); d.style.cssText = `left:${r.left+Math.random()*r.width}px;top:${r.top+Math.random()*r.height}px`;
-    d.animate([{transform:"none",opacity:1},{transform:`translate(${40+Math.random()*120}px,${-60+Math.random()*90}px) scale(.2)`,opacity:0}], {duration:500+Math.random()*500, easing:"ease-out"}).onfinish = () => d.remove();
-  }
 }
 function burst(from){
   if (!from || still) return;
