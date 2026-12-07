@@ -3,6 +3,7 @@ import { read, esc } from "./store.js";
 import { chance, merge } from "./chance.js";
 import { layers, spots } from "./value.js";
 import { CITIES, defibrillators } from "./world.js";
+import { wipe, countUp } from "./fx.js";
 shell("improve.html");
 document.querySelector("footer").style.display = "none";
 
@@ -21,7 +22,7 @@ async function open(){
   const key = select.value, [lat, lon] = CENTRE[key];
   out.innerHTML = `<p class="small">Working it out…</p>`;
   let all;
-  try { all = await defibrillators([lat, lon]); } catch { out.innerHTML = `<p>Records for this area did not load.</p>`; return; }
+  try { all = await defibrillators([lat, lon]); } catch { out.innerHTML = `<p>Records for this area did not load. Check your connection.</p><button class="btn" id="retry">Try again</button>`; $("retry").onclick = open; return; }
   const box = [lat-.012, lon-.018, lat+.012, lon+.018];
   const mine = read().filter(r => r.kind === "aed" && Math.abs(r.lat-lat) < .1 && Math.abs(r.lon-lon) < .1).map(r => ({lat:r.lat, lon:r.lon, hours:r.hours, where:r.where, field:r.reach}));
   const devices = merge(all, mine).map(d => ({...d, pos:[d.lat,d.lon], p:chance(d), unknown:!d.field && !d.hours, shut:d.field ? d.field !== "yes" && d.field !== "missing" : !!d.hours && d.hours !== "24/7"}));
@@ -33,6 +34,7 @@ async function open(){
     grid.points.forEach(([a,b], i) => L.rectangle([[a-grid.dy/2, b-grid.dx/2],[a+grid.dy/2, b+grid.dx/2]], {stroke:false, fillColor:colour(state.times[i]), fillOpacity:.38, interactive:false}).addTo(heat));
   }
   draw();
+  requestAnimationFrame(() => wipe(map?.getPane("overlayPane").querySelector("canvas")));
 }
 
 function pin(d, label, fill, tip){
@@ -54,6 +56,7 @@ function draw(){
     const slow = times.filter(t => t >= 480).length / times.length;
     const mid = [...times].sort((a,b) => a-b)[times.length >> 1];
     out.innerHTML = `<div class="verdict"><div class="big">${Math.round(slow*100)}%</div><p>of spots here expect more than 8 minutes to get a defibrillator and bring it back at night.</p><p class="small">Typical spot: ${mid >= 719 ? "12+ minutes" : mins(mid)}. ${inside} devices mapped in the box.</p></div>`;
+    countUp(out.querySelector(".big"));
     if (map) for (const d of devices) L.circleMarker(d.pos, {radius:5, color:"#fff", weight:1.5, fillOpacity:1, fillColor:d.p >= .9 ? "#15181B" : d.shut ? "#7D838A" : "#fff"}).bindTooltip(`${d.hours ? esc(d.hours) : "No hours listed"}<br>${where(d)}`).addTo(pins);
     return;
   }
@@ -73,6 +76,7 @@ $("layer").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   for (const x of b.parentElement.children) x.setAttribute("aria-pressed", String(x === b));
   layer = b.dataset.v; draw();
+  requestAnimationFrame(() => wipe(map?.getPane("overlayPane").querySelector("canvas")));
 });
 select.addEventListener("change", open);
 select.innerHTML = CITIES.map(([k,t]) => `<option value="${k}">${t}</option>`).join("");

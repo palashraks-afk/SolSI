@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>About: Fastest Reach</title>
+<meta property="og:title" content="About: Fastest Reach"><meta property="og:image" content="assets/og.png">
 <link rel="icon" href="assets/logo.svg">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<link rel="stylesheet" href="assets/css/swiss.css">
 </head>
 <body>
 <main>
@@ -43,12 +44,10 @@
       <a class="card" href="field.html"><h3>Field check</h3><p>Record what your team can really reach.</p></a>
     </div>
   </section>
-  <section class="dust" id="dust"><div class="tag">Move through the cloud. It rebuilds when you leave.</div></section>
+  <section class="world" id="world" aria-label="Every dot is a mapped defibrillator"><canvas></canvas>
+    <div class="over"><strong id="total">–</strong><p id="worldnote">Loading the records…</p></div></section>
   <section class="block stack"><p class="eyebrow">About</p><h2>Built to be checked.</h2>
     <p class="lede">Fastest Reach asks a narrow question: when you are not sure a device can be reached, which one should you try, and should two helpers split up?</p></section>
-  <section class="build" id="build" aria-label="How the project was put together"><div class="stick">
-    <div><h2 style="font-size:clamp(28px,3.4vw,46px)">Scroll to build the finder.</h2></div>
-    <div class="board" id="board"></div></div></section>
   <section class="block stack">
     <h2>What this cannot do</h2>
     <ul style="padding-left:20px;max-width:70ch">

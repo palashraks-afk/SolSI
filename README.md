@@ -75,9 +75,13 @@ These were chosen after seeing the failure and need a new pre-written test.
 
 [model/CHECK_PROTOCOL.md](model/CHECK_PROTOCOL.md) and the code were committed before it was run, once. Checking one device in ten in each of 60 map areas, chosen by value of checking, got a device back 1.9 s sooner than checking at random (95% interval 1.1 to 2.8) and 1.3 s sooner than checking the busiest spots (0.5 to 2.5). It passed its rule. **The gain is small**, it is a simulation, and these records had already been used for the earlier tests.
 
+### Second study: 14 models, much more training data
+
+Rules in [model/COMPARE_PROTOCOL.md](model/COMPARE_PROTOCOL.md) and the chosen model were committed before the fresh records were scored. Chosen by cross-validation on 67,990 records: logistic regression on tags, words and location (Brier 0.085 against 0.237 for the rule; balanced accuracy 88.8% against 65.0%). On 165 fresh records it beat the flat guess and the rule (passed), though two other candidates scored lower there. It is weak in Asia and in the US and Canada. The site now uses it for the 113,174 defibrillators with no listed hours. Full gaps: [research/gap-analysis.md](research/gap-analysis.md).
+
 ### Data limits
 
-Only 92 of the saved records are in the United States and Canada. Public maps listed 315 bleeding-control kits, 14 naloxone points and no epinephrine pens in the tags checked. "Listed 24/7" is what a volunteer recorded, and has not been verified by this project.
+The site covers all 181,327 defibrillators downloaded on 2026-12-06 (68,153 list hours). Only 92 of the first study's saved records are in the United States and Canada. Public maps listed 315 bleeding-control kits, 14 naloxone points and no epinephrine pens in the tags checked. "Listed 24/7" is what a volunteer recorded, and has not been verified by this project.
 
 ## Safety choices
 
@@ -100,6 +104,11 @@ python model/confirm.py <data folder>   # the pre-written tests
 python model/explore.py <data folder>   # checks made afterwards
 python model/check.py <data folder>     # the "check first" test
 python model/places.py                  # download the other item types
+python model/download.py <empty folder>             # every defibrillator worldwide
+python model/compare.py <data> <world> choose       # compare 14 models
+python model/compare.py <data> <world> confirm      # once, on fresh records
+python model/after.py <data>                        # checks made afterwards
+python model/worldmap.py <data> <world>             # the files the site loads
 node --test tests/*.mjs
 ```
 

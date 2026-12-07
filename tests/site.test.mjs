@@ -79,3 +79,10 @@ test("other emergencies match their own card, and heat stroke is not a stroke", 
   assert.deepEqual(match("my brother swallowed bleach"), ["poison"]);
   assert.deepEqual(match("bad burn on my arm"), ["burn"]);
 });
+
+test("two split helpers never expect worse than both running to the nearest", () => {
+  for (let i = 0; i < 100; i++) {
+    const { home, devices } = world();
+    assert.ok(score(home, plan(home, devices, 2)) <= score(home, [nearest(home, devices, 3)]) + 1e-6);
+  }
+});

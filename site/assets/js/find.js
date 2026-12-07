@@ -2,6 +2,7 @@ import { shell, load } from "./shell.js";
 import { ALL as ITEMS, PLACES, icon } from "./icons.js";
 import { chance as estimate, merge } from "./chance.js";
 import { CITIES, defibrillators, others } from "./world.js";
+import { draw } from "./fx.js";
 import { read, esc } from "./store.js";
 import { plan, nearest, score, seconds, DEPTH } from "./route.js";
 shell("find.html");
@@ -9,10 +10,11 @@ document.querySelector("footer").style.display = "none";
 
 const out = document.getElementById("out"), select = document.getElementById("area");
 const asked = new URLSearchParams(location.search).get("item");
-const state = { time:"night", helpers:1, home:null, data:null, area:"inland", item: ITEMS[asked] ? asked : "aed" };
+const state = { time:"night", helpers:1, home:null, data:null, area:"zrh", item: ITEMS[asked] ? asked : "aed" };
 const map = window.L ? L.map("map", {preferCanvas:true}) : null;
 if (map) L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"© OpenStreetMap contributors"}).addTo(map);
 const dots = map && L.layerGroup().addTo(map), lines = map && L.layerGroup().addTo(map);
+const ink = map && L.svg({padding:.5});   // routes are SVG so they can be drawn on
 const CENTRE = { ...Object.fromEntries(CITIES.map(([k,,lat,lon]) => [k, [lat,lon]])), bham:[52.4796,-1.9026], wa:[47.6540,-122.1535], il:[40.4842,-88.9937] };
 // Other items are mapped in different places from defibrillators, so they get their own area lists.
 const OTHER = { bleed:[["bham","Birmingham, England"],["london","London, England"]], naloxone:[["wa","Seattle area, Washington"],["il","Central Illinois"]] };
@@ -44,7 +46,7 @@ async function devicesFor(){
 async function open(){
   out.innerHTML = `<p class="small">Loading…</p>`;
   let list;
-  try { list = await devicesFor(); } catch { out.innerHTML = `<p>Records for this area did not load.</p>`; return; }
+  try { list = await devicesFor(); } catch { out.innerHTML = `<p>Records for this area did not load. Check your connection.</p><button class="btn" id="retry">Try again</button>`; document.getElementById("retry").onclick = open; return; }
   state.data = list; state.home = null;
   const centre = CENTRE[state.area];
   if (map){ dots.clearLayers(); lines.clearLayers(); if (state.area !== "here") map.setView(centre, PLACES[state.item] ? 13 : state.item !== "aed" ? 12 : state.area === "inland" ? 13 : 15); }
@@ -85,7 +87,8 @@ function update(){
   if (PLACES[state.item]?.list) return nearby();
   const devices = state.data.map(d => ({...d, pos:[d.lat,d.lon], p:chance(d)}));
   const usual = nearest(state.home, devices, DEPTH);
-  const baseline = state.helpers === 1 ? [usual] : [usual, usual];
+  // Two people running to the same door succeed or fail together, so they count as one attempt.
+  const baseline = [usual];
   const ours = plan(state.home, devices, state.helpers);
   const a = score(state.home, baseline), b = score(state.home, ours), gain = a - b;
   const colors = ["#E4432D","#2456C9"];
@@ -103,7 +106,8 @@ function update(){
   lines.clearLayers();
   L.circleMarker(state.home, {radius:10, color:"#15181B", weight:4, fillColor:"#E4432D", fillOpacity:1}).bindTooltip("Person needing help", {permanent:true, direction:"top"}).addTo(lines);
   ours.forEach((route, r) => {
-    L.polyline([state.home, ...route.map(d => d.pos)], {color:colors[r], weight:5, opacity:.85, dashArray:r ? "2 10" : null}).addTo(lines);
+    const line = L.polyline([state.home, ...route.map(d => d.pos)], {renderer:ink, color:colors[r], weight:5, opacity:.85, dashArray:r ? "2 10" : null}).addTo(lines);
+    draw(line.getElement(), r*250);
     route.forEach((d,i) => L.marker(d.pos, {interactive:false, icon:L.divIcon({className:"", iconSize:[22,22], html:`<div style="width:22px;height:22px;border-radius:50%;background:${colors[r]};color:#fff;font:600 12px/22px monospace;text-align:center;border:2px solid #fff">${i+1}</div>`})}).addTo(lines));
   });
 }

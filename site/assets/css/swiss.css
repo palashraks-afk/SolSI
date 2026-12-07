@@ -1,0 +1,100 @@
+/* Neo-Swiss layer: one grotesk, a hard grid, black on off-white, one loud red, a little grain.
+   Green, amber and grey are kept for data only. */
+:root{
+  --paper:#F1EFEA; --paper-2:#E4E1D9; --ink:#0D0D0D; --ink-2:#45453F; --line:#C4C0B6;
+  --red:#E0300B; --red-d:#B32405; --night:#0D0D0D;
+  --display:"Archivo",Arial,sans-serif; --body:"Archivo",Arial,sans-serif;
+}
+body{counter-reset:sec}
+h1,h2,h3{font-stretch:112%;font-weight:900;letter-spacing:-.03em;line-height:.94}
+h1{text-transform:uppercase}
+h2{letter-spacing:-.035em}
+.eyebrow{color:var(--red-d);font-weight:600}
+/* grid: every big section starts with a rule and a number */
+main>.block{border-top:2px solid var(--ink);counter-increment:sec}
+main>.block::before{content:counter(sec,decimal-leading-zero);position:absolute;top:14px;right:var(--pad);font:600 13px var(--mono)}
+/* square everything */
+.btn,.card,a.card,.item,.verdict,.versus div,.seg,select,.tag,.picks button,.itembar button,.more button,.layers button,.steps,.steps li::before,.call,.say input,#form input,#form select,ol.route li,.test,.badge,.genie article,.fly .cap,.chart .track,.foil,.alarm b,.nav nav a{border-radius:0!important}
+.alarm{background:var(--ink)}
+header.nav{border-bottom:2px solid var(--ink);padding-block:0;min-height:62px}
+.brand{font-stretch:118%;font-weight:900;text-transform:uppercase;font-size:17px;letter-spacing:-.01em}
+.nav nav{gap:0}
+.nav nav a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-left:1px solid var(--line);text-transform:uppercase;font-size:13px;letter-spacing:.04em}
+.nav nav a[aria-current="page"]{background:var(--red);color:#fff}
+.btn{min-height:48px;text-transform:uppercase;font-size:14px;letter-spacing:.04em}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.card,.item,.test{background:transparent;border:1.5px solid var(--ink)}
+.test{border-top-width:10px}
+.verdict{border-width:2px;background:#fff}
+.stats{background:var(--ink);gap:2px;border-color:var(--ink)}
+.stat strong{font-stretch:118%;font-weight:900}
+.hero h1{font-size:clamp(52px,7.4vw,132px);line-height:.88}
+.liquid{border-left:2px solid var(--ink)}
+.picks button{border:2px solid var(--ink)}
+.picks button[aria-pressed="true"]{background:var(--ink);color:#fff;box-shadow:none;--hole:var(--ink)}
+.picks button[aria-pressed="true"] span{color:#fff}
+.picks button{transition:transform .25s cubic-bezier(.3,1.8,.5,1)}
+.picks button:active,.btn:active,.more button:active{transform:scale(.96)}
+.more button,.layers button{border:1.5px solid var(--ink);min-height:44px;background:transparent}
+.helper.front h1{font-size:clamp(34px,6vw,72px)}
+.call{text-transform:uppercase;font-stretch:115%}
+.link{min-height:32px}
+th{border-bottom:2px solid var(--ink)}
+.verdict-line{border-left-width:10px}
+.panel{border-right:2px solid var(--ink)}
+.panel h1{font-size:32px}
+[id]{scroll-margin-top:76px}
+
+/* grain over the pages that are not maps */
+body:not(.mapped)::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:80;opacity:.09;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* kinetic headline: letters rise into place */
+.kin .w{display:inline-block;white-space:nowrap;overflow:hidden;vertical-align:top;padding-bottom:.06em}
+.kin .l{display:inline-block;transform:translateY(110%) rotate(6deg);animation:letter .7s cubic-bezier(.2,.9,.25,1.15) forwards;animation-delay:calc(var(--i) * 28ms)}
+@keyframes letter{to{transform:none}}
+
+/* step progress on the first-aid cards */
+.progress{height:10px;background:var(--paper-2);border:1.5px solid var(--ink)}
+.progress i{display:block;height:100%;width:100%;background:var(--red);transform-origin:left;transform:scaleX(var(--done,0));transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.steps li{cursor:pointer}
+.steps li[aria-pressed="true"]{opacity:.45;text-decoration:line-through}
+.steps li[aria-pressed="true"]::before{content:"✓";background:var(--red)}
+
+/* the dots that become a world map */
+.world{position:relative;background:var(--ink);color:var(--paper);height:min(86svh,780px);border-top:2px solid var(--ink)}
+.world canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.world .over{position:absolute;left:var(--pad);bottom:28px;right:var(--pad);pointer-events:none}
+.world .over strong{display:block;font:900 clamp(56px,11vw,168px)/.86 var(--display);font-stretch:112%;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.world .over p{margin-top:10px;max-width:56ch}
+
+/* foil cards that tilt toward the pointer, with a light sweep */
+.foils{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px;margin-top:36px;perspective:1100px}
+.foil{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:40px;aspect-ratio:5/7;padding:22px;overflow:hidden;color:#fff;background:var(--c);--hole:var(--c);text-decoration:none;border:2px solid var(--ink);transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;transition:transform .18s ease-out}
+.foil::after{content:"";position:absolute;inset:-40%;pointer-events:none;mix-blend-mode:color-dodge;opacity:var(--shine,0);transition:opacity .25s;
+  background:linear-gradient(115deg,transparent 38%,#ffffff88 47%,#ffd27a66 52%,#8ad8ff55 57%,transparent 66%);transform:translateX(var(--sx,-30%))}
+.foil svg{fill:#fff;width:46%;height:auto;align-self:flex-end}
+.foil h3{font-size:30px}
+.foil p{margin-top:10px;font-size:15px}
+.foil .mono{font:600 12px var(--mono);letter-spacing:.14em}
+
+/* chart bars draw themselves in */
+.chart .track{border:1px solid var(--line);background:transparent}
+.chart .fill{background:var(--ink)}
+.chart .line.ours .fill{background:var(--red)}
+
+/* new records pop in with a small overshoot */
+.popin{animation:popin .5s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes popin{from{opacity:0;transform:scale(.85)}}
+
+@media (max-width:900px){
+  .nav nav a{padding:0 12px;border-left:0}
+  .liquid{border-top:2px solid var(--ink)}
+  .panel{border-right:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .kin .l{animation:none;transform:none}
+  .popin{animation:none}
+  .foil{transition:none}
+}
+.hero h1{font-size:clamp(38px,5.1vw,92px);font-stretch:100%;line-height:.92}
