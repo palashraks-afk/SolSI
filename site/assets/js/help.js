@@ -48,7 +48,10 @@ function stopVoice() {
 
 // The assessment is loaded separately so the page still gives useful next steps if it fails to load.
 let planner = null;
-const loadPlanner = () => planner ??= import("./journey.js").catch(() => null);
+// A failed load is forgotten, so the next "Get next steps" tries again once the connection is back.
+// Browsers remember a failed module URL, so a retry uses a new one.
+let tries = 0;
+const loadPlanner = () => planner ??= import(tries++ ? `./journey.js?retry=${tries}` : "./journey.js").catch(() => { planner = null; return null; });
 loadPlanner();
 
 const FALLBACK = {
@@ -121,7 +124,7 @@ function render(plan, { focus = true } = {}) {
     <div class="jr-block jr-kit">
       <p class="jr-label">Equipment you may need</p>
       ${items.length ? `<ul class="kit-list">${items.map(i => equipmentCard(i, plan, self)).join("")}</ul>`
-        : `<p>${plan.status === "dispatcher" ? "The dispatcher will tell you what to use." : "Nothing is needed to start. Stay with them and follow the dispatcher."}</p>
+        : `<p>${plan.status === "dispatcher" || plan.status === "unavailable" ? "The dispatcher will tell you what to use." : "Nothing is needed to start. Stay with them and follow the dispatcher."}</p>
            <p class="small"><a href="find.html?item=aed&amp;near=1&amp;from=help">Find equipment nearby</a> · <a href="tutorial.html?${query()}">How to use equipment</a></p>`}
     </div>
     <button type="button" class="btn ghost jr-restart" id="start-over">Describe something else</button>`;

@@ -623,3 +623,11 @@ header.nav nav[aria-label="Main"] a{justify-content:center}
 
 #facility-results:not(:empty){margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
 #facility-results h3{margin:14px 0 8px}
+
+/* Very narrow screens, such as a phone at 200% zoom: let nav labels wrap instead of overlapping, and keep the brand inside the screen. */
+@media(max-width:360px){
+  header.nav nav[aria-label="Main"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  header.nav nav[aria-label="Main"] a{white-space:normal;text-align:center;line-height:1.15;font-size:13px}
+  .brand{font-size:17px;gap:6px;min-width:0;white-space:normal}
+  .brand .mark{width:26px;height:26px;flex:none}
+}
