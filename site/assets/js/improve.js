@@ -42,11 +42,17 @@ function draw(){
   if (!state) return;
   const { devices, times, inside } = state;
   pins?.clearLayers();
-  const thin = inside < 10 ? `<p class="small"><b>Only ${inside} defibrillator${inside === 1 ? " is" : "s are"} mapped in this box.</b> The first job here is to find and map what exists. <a href="field.html">Record them.</a></p>` : "";
+  if (inside < 10){
+    // With so little mapped, any percentage would describe the map and not the street.
+    heat?.clearLayers();
+    out.innerHTML = `<div class="verdict"><div class="big">${inside}</div><p>defibrillator${inside === 1 ? " is" : "s are"} on the public map in this box. That is too few to say where help is slow.</p><p class="small">The first job here is to find what really exists and record it on the <a href="field.html">Field check</a> page.</p></div>`;
+    if (map) for (const d of devices) L.circleMarker(d.pos, {radius:6, color:"#15181B", weight:2, fillOpacity:1, fillColor:"#fff"}).bindTooltip(where(d)).addTo(pins);
+    return;
+  }
   if (layer === "now"){
     const slow = times.filter(t => t >= 480).length / times.length;
     const mid = [...times].sort((a,b) => a-b)[times.length >> 1];
-    out.innerHTML = thin + `<div class="verdict"><div class="big">${Math.round(slow*100)}%</div><p>of spots here expect more than 8 minutes to get a defibrillator and bring it back at night.</p><p class="small">Typical spot: ${mid >= 719 ? "12+ minutes" : mins(mid)}. ${inside} devices mapped in the box.</p></div>`;
+    out.innerHTML = `<div class="verdict"><div class="big">${Math.round(slow*100)}%</div><p>of spots here expect more than 8 minutes to get a defibrillator and bring it back at night.</p><p class="small">Typical spot: ${mid >= 719 ? "12+ minutes" : mins(mid)}. ${inside} devices mapped in the box.</p></div>`;
     if (map) for (const d of devices) L.circleMarker(d.pos, {radius:5, color:"#fff", weight:1.5, fillOpacity:1, fillColor:d.p >= .9 ? "#15181B" : d.shut ? "#7D838A" : "#fff"}).bindTooltip(`${d.hours ? esc(d.hours) : "No hours listed"}<br>${where(d)}`).addTo(pins);
     return;
   }
@@ -54,7 +60,7 @@ function draw(){
   const intro = checking
     ? `<p><b>Nobody has recorded whether these can be reached.</b> They are ranked by how much knowing the answer would change where you run. Go and look at number 1 first.</p>`
     : `<p><b>These are listed as closed at night.</b> They are ranked by how much sooner help would arrive if one could be reached all the time, for example from an outdoor cabinet.</p>`;
-  out.innerHTML = thin + intro + (list.length ? `<ol class="route">${list.map((v,r) => {
+  out.innerHTML = intro + (list.length ? `<ol class="route">${list.map((v,r) => {
     const d = devices[v.i];
     return `<li style="--c:${checking ? "#2456C9" : "#B92F1D"}"><h4>${r+1}. ${Math.max(1, Math.round(v.total / v.n))} s sooner, for ${v.n} spots</h4>${where(d)}<br><span class="small">${checking ? `Current guess: ${Math.round(d.p*100)}% reachable. Gain is the average over both answers.` : "Listed hours: " + esc(d.hours || "none")}</span>
       <br><a class="link" href="field.html#${d.lat},${d.lon}">Record what you find</a></li>`;
