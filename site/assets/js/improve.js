@@ -108,7 +108,7 @@ async function open(){
   if (regional){
     $("people").hidden = true;
     try {
-      const snapshot = await load(`regions/${key}`);
+      const snapshot = await load(`regions/${regional.path ?? key}`);
       if (ticket !== request) return;
       const records = snapshot.records.filter(row => row.kind === "aed");
       state = { key, regional, records, source: snapshot.source };
@@ -144,6 +144,7 @@ function drawState(){
   out.innerHTML = `<div class="verdict"><div class="big">${records.length.toLocaleString()}</div><p>AED records in the state's OpenStreetMap snapshot.</p></div>
     ${records.length ? `<div class="kv"><div><span>No hours listed</span><b class="num">${noHours.length.toLocaleString()}</b><small>${share}% of records</small></div><div><span>Listed 24/7</span><b class="num">${always.toLocaleString()}</b><small>as the source says</small></div></div>` : "<p>No AED rows in this snapshot. The underlying map may be incomplete.</p>"}
     <p class="small">Schedules describe the source. Physical access and opening times still need field checks.</p>
+    ${regional.refresh?.status === "stale" ? '<p class="small">The latest refresh could not replace this snapshot with current data.</p>' : ""}
     ${layer !== "now" ? `<p class="small" style="margin-top:12px">Up to 10 example records near the state's centre.</p><ol class="route">${state.shown.slice(0, 10).map(row =>
       `<li style="--c:${row.hours === "24/7" ? GREEN : row.hours ? GREY : AMBER}"><h4>${esc(row.name || row.where || "Mapped AED")}</h4>${esc(row.hours || "No hours listed")}<br><a class="link" href="field.html#${row.lat},${row.lon}">Record an observation</a></li>`).join("")}</ol>` : ""}
     <p class="small">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ${esc(date ?? "")} · <a href="find.html?area=${encodeURIComponent(key)}&amp;item=aed">Explore this state's AED records</a></p>`;

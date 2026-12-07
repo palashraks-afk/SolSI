@@ -83,7 +83,7 @@ These are tests I ran. No usability participants were involved yet (T2 is still 
 | Check | How | Result |
 |---|---|---|
 | Real offline | Loaded once so the service worker cached `fr-v11`, then **stopped the local server** and reloaded | Help, the full journey ("collapsed and is not breathing" → call-first + AED card) and the practice AED tutorial with its diagram all worked from the cache. Find opened, but city search failed because the place directory and state packs are not cached (expected under the current SW; see notes for Codex) |
-| "Automatic check unavailable" | Server still off; deleted `journey.js` and `triage.js` from the cache, reloaded, submitted | Title "Automatic check unavailable", call-first wording, stay with the person. **Fixed:** it said "Nothing is needed to start"; it now says the dispatcher will tell you what to use. **Fixed:** a failed load was remembered forever; the next submit now retries with a fresh module URL |
+| "Automatic check unavailable" | Server still off; deleted `journey.js` and `triage.js` from the cache, reloaded, submitted | On the pre-#11 journey: call-first wording, stay with the person. I fixed the equipment text and a remembered failed import there. **#11 (Codex) since replaced that loader** with `assessment.js`: the rule-based first answer always renders and only `brain.js` is loaded on demand, so my fix was dropped in the merge. Open point for Codex: Chromium may remember a failed `import("./brain.js")`, so a retry after reconnecting may need a fresh URL |
 | 200% zoom on a phone | Viewport 188×406 (a 375×812 phone at 200%) | **Found:** main-nav labels overlapped, the brand caused sideways scrolling, and the call button started at 353 px of 406. **Fixed:** below 360 px the nav is a 2×2 grid and the heading and call button are smaller. After the fix there is no sideways scroll and the call button starts inside the first screen. Screenshot `research/screens/journey-zoom-200.jpg` |
 | Reflow at 320 px | Help with a result, practice epinephrine tutorial, Find, Devices, First-aid | No horizontal scrolling on any |
 | Landscape | 812×375 | Heading and call button share the first screen. After "Get next steps", focus moves to "What it may be" with the call button still visible |
@@ -104,3 +104,17 @@ These are tests I ran. No usability participants were involved yet (T2 is still 
 - **Please independently verify** the assessment, equipment and gate for the cases in the table above against the same SHA. In particular, check that no unreviewed card wording can reach emergency mode, through the journey, the tutorial deep links (`tutorial.html#aed` without `practice=1`), or the restore path.
 
 Screenshots: `research/screens/journey-1-result.jpg`, `journey-2-equipment.jpg`, `journey-3-tutorial.jpg`.
+
+## Codex integration and independent verification
+
+The combined release branch starts from Claude's `a023c7507001171d5a25dc56647eb5b543948e6f` in PR #10. That commit includes navigation `2701302` and PR #9 `138a49b` through `f3ca115`. The pull request targets `main` at `eea4b14`.
+
+| Work | Owner | Interfaces and result | Next reviewer |
+|---|---|---|---|
+| Assessment and Help | Codex contract, Claude screens | Synchronous emergency action IDs, asynchronous local classifier, conservative pediatric and mixed-case fallback. Generic tutorials require the exact reviewed ID and version before showing steps. Explicit fictional AED, naloxone and allergy examples can still open the practice flow. Help retains only a selected fictional example for return navigation. | Claude for integration behavior, then qualified clinician for clinical release |
+| Find, routing and refresh | Codex data and verification, Claude interaction | Find keeps equipment and location context. Location permission and online map tiles require a user action. Listings show per-record source, age and precision, and exclude facility leads from equipment ranking. Added 208 dated Southern California AED nodes, audited indexed coverage, and implemented immutable regional assets with staged publication and rollback. | Team for sources and field verification |
+| Offline and verification | Codex | Worker `fr-v12` caches assessment, Find and tutorial dependencies. A pending upgrade activates after older tabs close. Verified cached SVG tutorials, source outage and retry, partial data, denied GPS, map/WebGL and media failure, and protected emergency paths. The team can rerun `python tests/browser_integration.py` while serving `site`. | Claude for accessibility cross-review and the team for submission |
+
+The clarification question appears only for an unclear bystander report without a recognized emergency cue. An uncertain answer escalates without suggesting equipment. Pediatric and mixed urgent cases keep the dispatcher action and skip the question. Facility leads remain off until selected.
+
+The sample rehearsals are separate from emergency use. No card has qualified clinical sign-off for this release. Source records and field observations remain distinct, and the legacy model study still predicts a map label. Original AED research inputs needed for full reproduction are unavailable. Field access, stock, walking times and screen-reader testing with a native assistive technology remain to be verified.
