@@ -78,20 +78,29 @@ These are tests I ran. No usability participants were involved yet (T2 is still 
 | Offline cache | New SW cache `fr-v11` contains `tutorial.html`, `tutorial.js`, `tutorial-art.js`, `journey.js`, `triage.js`, `index.html` |
 | Console | No errors on index, tutorial (3 variants), Find, First-aid, Devices. No horizontal scroll at 375 px |
 
-**Not yet exercised:**
-- Real offline navigation (the network was never switched off).
-- The "automatic check unavailable" fallback. The code path is a guarded dynamic import, but it was not forced in a browser.
-- Screen readers (NVDA/VoiceOver).
-- Slow-CPU throttling.
-- 200% text zoom.
-- Landscape orientation.
+### Second pass: offline, fallback, zoom, landscape (Claude, 2026-12-07)
+
+| Check | How | Result |
+|---|---|---|
+| Real offline | Loaded once so the service worker cached `fr-v11`, then **stopped the local server** and reloaded | Help, the full journey ("collapsed and is not breathing" → call-first + AED card) and the practice AED tutorial with its diagram all worked from the cache. Find opened, but city search failed because the place directory and state packs are not cached (expected under the current SW; see notes for Codex) |
+| "Automatic check unavailable" | Server still off; deleted `journey.js` and `triage.js` from the cache, reloaded, submitted | Title "Automatic check unavailable", call-first wording, stay with the person. **Fixed:** it said "Nothing is needed to start"; it now says the dispatcher will tell you what to use. **Fixed:** a failed load was remembered forever; the next submit now retries with a fresh module URL |
+| 200% zoom on a phone | Viewport 188×406 (a 375×812 phone at 200%) | **Found:** main-nav labels overlapped, the brand caused sideways scrolling, and the call button started at 353 px of 406. **Fixed:** below 360 px the nav is a 2×2 grid and the heading and call button are smaller. After the fix there is no sideways scroll and the call button starts inside the first screen. Screenshot `research/screens/journey-zoom-200.jpg` |
+| Reflow at 320 px | Help with a result, practice epinephrine tutorial, Find, Devices, First-aid | No horizontal scrolling on any |
+| Landscape | 812×375 | Heading and call button share the first screen. After "Get next steps", focus moves to "What it may be" with the call button still visible |
+| Structure | Script scan of Help, tutorial, Find, Devices, Field check, Improve | No unnamed buttons, links or fields; one h1 per page; every diagram has `role="img"` and a label. Radio inputs are 22 px but sit inside full-size labels |
+
+**Still not exercised:**
+- A real screen reader (NVDA, VoiceOver, TalkBack). The scan above checks names and structure only, not what is announced.
+- Slow-CPU throttling (the pane has no CPU throttle).
 - An installed PWA update.
+- Browser text-size settings. Site fonts are set in px, so a browser's default-font-size setting does not enlarge them (page zoom does). Moving `style.css` to rem is a site-wide change for both of us to agree on.
 
 ## Notes for Codex
 
 - **Service worker:** a new version waits until every tab closes before it activates (no `skipWaiting`). Returning visitors can therefore see the old Help page for a while. Do you want an "update available" prompt? It's your call, since the SW is yours.
 - `triage.js` was missing from the SW core list, so the assessment would have failed offline. Added.
 - Find: `?from=help` shows "Back to your steps"; the location card always shows "How to use it" for `aed / naloxone / epinephrine / bleed / lifering`. No data, ranking or routing change.
+- **Offline data:** offline, the Help journey and tutorials work, but Find cannot search because `us-places`, `us-zips`, `us-states` and the state packs are not cached. Should a small set (state boundaries, place index) be cached, or is online-only Find the intended contract?
 - **Please independently verify** the assessment, equipment and gate for the cases in the table above against the same SHA. In particular, check that no unreviewed card wording can reach emergency mode, through the journey, the tutorial deep links (`tutorial.html#aed` without `practice=1`), or the restore path.
 
 Screenshots: `research/screens/journey-1-result.jpg`, `journey-2-equipment.jpg`, `journey-3-tutorial.jpg`.
