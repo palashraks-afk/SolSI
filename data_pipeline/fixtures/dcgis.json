@@ -1,0 +1,14 @@
+{
+  "spatialReference": {"wkid": 4326},
+  "features": [
+    {
+      "attributes": {"OBJECTID": 101, "LOCATIONNAME": "Synthetic site", "PLACEMENTDETAILS": "Example cabinet", "LONGITUDE": -77, "LATITUDE": 39},
+      "geometry": {"x": -77.02, "y": 38.91}
+    },
+    {
+      "attributes": {"OBJECTID": 102, "LOCATIONNAME": "Synthetic site", "PLACEMENTDETAILS": "Example cabinet"},
+      "geometry": {"x": -77.02, "y": 38.91}
+    },
+    {"attributes": {"OBJECTID": 103}, "geometry": null}
+  ]
+}

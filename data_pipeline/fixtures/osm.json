@@ -1,0 +1,11 @@
+{
+  "elements": [
+    {"type": "node", "id": 1, "lat": 38.9, "lon": -77.0, "tags": {"emergency": "defibrillator", "name": "Synthetic example"}},
+    {"type": "node", "id": 1, "lat": 38.9, "lon": -77.0, "tags": {"emergency": "defibrillator", "name": "Synthetic example"}},
+    {"type": "node", "id": 2, "lat": 38.9, "lon": -77.0, "tags": {"emergency": "defibrillator", "opening_hours": "24/7", "access": "private"}},
+    {"type": "node", "id": 2, "lat": 38.9, "lon": -77.0, "tags": {"emergency": "defibrillator", "opening_hours": "24/7", "access": "yes"}},
+    {"type": "way", "id": 1, "center": {"lat": 38.9, "lon": -77.0}, "tags": {"emergency": "defibrillator", "opening_hours": "Mo-Fr 09:00-17:00"}},
+    {"type": "node", "id": 3, "lat": 91, "lon": -77.0, "tags": {"emergency": "defibrillator"}},
+    {"type": "node", "id": 4, "tags": {"amenity": "pharmacy"}}
+  ]
+}
