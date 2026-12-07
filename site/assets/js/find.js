@@ -433,7 +433,7 @@ const boxes = [$("item"), $("places")];
 const label = k => k === "aed" ? "AED (defibrillator)" : ITEMS[k].label || ITEMS[k].name;
 boxes[0].innerHTML = Object.keys(CORE).map(k => `<button data-k="${k}" aria-pressed="${k === state.item}">${icon(k, 24)}<span>${label(k)}</span></button>`).join("");
 boxes[1].innerHTML = Object.keys(PLACES).map(k => `<button data-k="${k}" aria-pressed="${k === state.item}" title="${ITEMS[k].name}">${icon(k, 20)}<span>${label(k)}</span></button>`).join("");
-if (PLACES[state.item]) boxes[1].closest("details").open = true;
+if (state.item !== "aed") $("equipment-options").open = true;
 function markItem() { for (const x of document.querySelectorAll("#item button, #places button")) x.setAttribute("aria-pressed", String(x.dataset.k === state.item)); }
 for (const box of boxes) box.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -448,6 +448,8 @@ for (const box of boxes) box.addEventListener("click", e => {
   fillAreas(); open();
 });
 select.addEventListener("change", () => { locationsRequest += 1; state.area = select.value; state.pinned = null; choiceBox.hidden = true; locationStatus.textContent = ""; open(); });
+$("go").hidden = true;
+ready.then(activeMap => { $("go").hidden = !activeMap; });
 $("go").addEventListener("click", () => { if (!map) return; const c = map.getCenter(); place([c.lat, c.lng]); });
 
 $("us-location").addEventListener("submit", async event => {

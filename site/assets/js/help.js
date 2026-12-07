@@ -1,8 +1,8 @@
 import { shell } from "./shell.js";
-import { ITEMS } from "./icons.js";
 import { matchCardNames } from "./match.js";
-import { DEVICES, FIRST_AID, canShowCard, isApproved } from "./help-cards.js";
+import { DEVICES, FIRST_AID, isApproved } from "./help-cards.js";
 import { bindDictation } from "./help-speech.js";
+import { createCardView } from "./card-view.js";
 
 shell("index.html");
 
@@ -12,7 +12,7 @@ const device = $("device-title").querySelector("button");
 const note = $("observations");
 const locationField = $("landmark");
 const request = $("card-request");
-const result = $("card-result");
+const cardView = createCardView($("card-result"));
 const picker = $("device-picker");
 const modelGroup = $("models");
 const choices = $("card-choices");
@@ -21,29 +21,8 @@ const matchStatus = $("match-status");
 const practiceToggle = $("toggle-practice");
 
 let practice = false;
-let beat = null;
-let audio = null;
-let reading = null;
-
-function stopAudio() {
-  clearInterval(beat);
-  beat = null;
-  if (reading) {
-    reading = null;
-    window.speechSynthesis?.cancel();
-  }
-  const beatButton = $("practice-beat");
-  if (beatButton) {
-    beatButton.textContent = "Start 110 beat";
-    $("practice-pulse").hidden = true;
-  }
-  const readButton = $("read-card");
-  if (readButton) readButton.textContent = "Read aloud";
-}
-
 function resetCard() {
-  stopAudio();
-  result.replaceChildren();
+  cardView.clear();
   picker.hidden = true;
   for (const button of document.querySelectorAll("#card-choices button, #models button, #legacy-cards button")) {
     button.setAttribute("aria-pressed", "false");
@@ -70,98 +49,17 @@ function choice(box, title, action, subtitle) {
   return button;
 }
 
-function showMessage(title, description, moveFocus = true) {
-  result.innerHTML = `<article class="steps" style="--c:#0F172A"><h3 tabindex="-1"></h3><p></p></article>`;
-  const heading = result.querySelector("h3");
-  heading.textContent = title;
-  result.querySelector("p").textContent = description;
-  if (moveFocus) heading.focus();
-}
-
-function readCard(card) {
-  const speech = window.speechSynthesis;
-  const status = $("read-status");
-  if (reading) {
-    stopAudio();
-    return;
-  }
-  const voice = speech?.getVoices().find(candidate => candidate.localService && /^en\b/i.test(candidate.lang));
-  if (!voice || !window.SpeechSynthesisUtterance) {
-    status.textContent = "An on-device read-aloud voice is unavailable. The card text is above.";
-    return;
-  }
-  stopAudio();
-  status.textContent = "";
-  const prefix = practice ? "Practice only. Awaiting clinical review where marked. " : "Follow the dispatcher’s instructions first. ";
-  const utterance = new SpeechSynthesisUtterance(prefix + card.title + ". " + card.steps.join(" "));
-  utterance.voice = voice;
-  reading = utterance;
-  $("read-card").textContent = "Stop reading";
-  utterance.onend = utterance.onerror = () => {
-    if (reading !== utterance) return;
-    reading = null;
-    $("read-card").textContent = "Read aloud";
-  };
-  speech.speak(utterance);
-}
-
-function toggleBeat(button, pulse) {
-  if (beat) {
-    stopAudio();
-    return;
-  }
-  stopAudio();
-  audio ??= new AudioContext();
-  button.textContent = "Stop beat";
-  pulse.hidden = false;
-  beat = setInterval(() => {
-    const oscillator = audio.createOscillator(), gain = audio.createGain();
-    oscillator.frequency.value = 880;
-    gain.gain.setValueAtTime(.25, audio.currentTime);
-    gain.gain.exponentialRampToValueAtTime(.001, audio.currentTime + .08);
-    oscillator.connect(gain).connect(audio.destination);
-    oscillator.start();
-    oscillator.stop(audio.currentTime + .09);
-  }, 60000 / 110);
-}
-
 function showCard(key, card, selection) {
-  stopAudio();
   for (const button of document.querySelectorAll("#models button, #legacy-cards button")) {
     button.setAttribute("aria-pressed", String(button === selection));
   }
-  if (!canShowCard(card, practice)) {
-    showMessage(card.title, "This card is awaiting clinical review and is available in the practice demo. In an emergency, follow the dispatcher and check the instructions printed on the device.");
-    return;
-  }
-
-  const review = isApproved(card)
-    ? `Clinically reviewed on ${card.review.date}.`
-    : "Awaiting clinical review. Practice only.";
-  const illustration = card.illustration ? `<figure class="device-figure">
-    <span class="outer-thigh" aria-hidden="true"></span><figcaption>${card.illustration}</figcaption>
-    </figure>` : "";
-  const beatControls = practice && card.beat ? `<button type="button" class="btn" id="practice-beat">Start 110 beat</button>
-    <span id="practice-pulse" class="pulse" hidden aria-hidden="true"></span>` : "";
-  result.innerHTML = `<article class="steps" style="--c:${ITEMS[key]?.color ?? "#0F766E"}">
-    <h3 tabindex="-1">${card.title}</h3>
-    ${card.model ? `<p>${card.model}</p>` : ""}
-    <p class="small">${review}</p>
-    ${illustration}
-    <ol>${card.steps.map(step => `<li>${step}</li>`).join("")}</ol>
-    <div class="row"><button type="button" class="btn" id="read-card">Read aloud</button>${beatControls}</div>
-    <p id="read-status" class="read-status" role="status"></p>
-    <p class="small">Source ${card.sources.map(([name, url]) => `<a href="${url}">${name}</a>`).join(" · ")}</p>
-    </article>`;
-  $("read-card").addEventListener("click", () => readCard(card));
-  $("practice-beat")?.addEventListener("click", event => toggleBeat(event.currentTarget, $("practice-pulse")));
-  result.querySelector("h3").focus();
+  cardView.show(key, card, practice);
 }
 
 function unknownDevice(selection) {
   resetCard();
   selection.setAttribute("aria-pressed", "true");
-  showMessage("No exact device match", "Check the name and instructions printed on the device. Tell the dispatcher what the label says and follow their instructions.");
+  cardView.message("No exact device match", "Check the name and instructions printed on the device. Tell the dispatcher what the label says and follow their instructions.");
 }
 
 function openPicker(moveFocus) {
@@ -178,7 +76,7 @@ for (const [key, card] of Object.entries(DEVICES)) {
 }
 choice(modelGroup, "Different model, trainer, or unsure", button => {
   for (const model of modelGroup.children) model.setAttribute("aria-pressed", String(model === button));
-  showMessage("No exact device match", "Check the name and instructions printed on the device. Tell the dispatcher what the label says and follow their instructions.");
+  cardView.message("No exact device match", "Check the name and instructions printed on the device. Tell the dispatcher what the label says and follow their instructions.");
 });
 const firstAidChoices = new Map();
 for (const [key, card] of Object.entries(FIRST_AID)) {
@@ -229,7 +127,7 @@ function cancelSpeech() {
     const status = $(id);
     if (status.textContent.startsWith("Listening")) status.textContent = "";
   }
-  stopAudio();
+  cardView.stopAudio();
 }
 
 function setPath(active) {
@@ -262,7 +160,6 @@ function setPractice(enabled) {
   library.hidden = !practice;
   library.open = false;
   practiceToggle.textContent = practice ? "Exit practice demo" : "Try the practice demo";
-  $("practice-guide").hidden = !practice;
   $("help-title").textContent = practice ? "Practice demo" : "Help someone";
   setPath(null);
   $("help-title").focus();

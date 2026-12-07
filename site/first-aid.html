@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>First-aid cards | Fastest Reach</title>
+<meta name="description" content="Browse sourced first-aid practice cards and interactive 3D equipment views.">
+<link rel="icon" href="assets/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/help.css">
+</head>
+<body class="help-page first-aid-page">
+<main class="helper help first-aid">
+  <h1>First-aid cards</h1>
+  <p class="first-aid-notice"><strong>Practice only.</strong> These cards are awaiting clinical review. In an emergency, call your local emergency number and follow the dispatcher.</p>
+  <div id="card-list">
+    <p class="first-aid-intro">Choose a situation to see its steps, or choose an auto-injector by its label.</p>
+    <section aria-labelledby="situation-heading">
+      <h2 id="situation-heading" tabindex="-1">Choose a situation</h2>
+      <div id="situations" class="situation-grid"></div>
+    </section>
+    <section aria-labelledby="equipment-heading">
+      <h2 id="equipment-heading">Auto-injector</h2>
+      <a class="situation-link" href="#epinephrine">EpiPen or EpiPen Jr <span aria-hidden="true">→</span></a>
+    </section>
+  </div>
+  <div id="card-detail" hidden>
+    <a class="back-to-cards" href="#cards">← All cards</a>
+    <section id="exact-models" class="help-picker" aria-labelledby="model-title" hidden>
+      <h2 id="model-title" tabindex="-1">Choose the exact auto-injector</h2>
+      <p>Match the name and cap wording printed on the device.</p>
+      <div id="library-models" class="help-choices" role="group" aria-label="Auto-injector models"></div>
+    </section>
+    <div id="library-card"></div>
+  </div>
+  <noscript><p>Turn on JavaScript to browse the practice cards.</p></noscript>
+</main>
+<script type="module" src="assets/js/first-aid.js"></script>
+</body>
+</html>

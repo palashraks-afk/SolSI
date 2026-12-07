@@ -35,9 +35,9 @@
     <h2 id="report-title"><button type="button" aria-expanded="false" aria-controls="report-panel">Tell 911 what you see</button></h2>
     <div id="report-panel" class="help-panel" hidden>
       <fieldset>
-        <legend>Who is describing what happened?</legend>
+        <legend>Who needs help?</legend>
         <label><input type="radio" name="speaker" value="bystander" checked> I’m helping someone</label>
-        <label><input type="radio" name="speaker" value="self"> I’m the one feeling symptoms</label>
+        <label><input type="radio" name="speaker" value="self"> I need help</label>
       </fieldset>
       <label for="observations">Note to read to the dispatcher</label>
       <p id="note-prompt">Describe what you see or hear in your own words. Leave unknown details blank.</p>
@@ -75,12 +75,14 @@
     </div>
   </section>
 
-  <div class="help-links">
-    <button type="button" class="btn ghost" id="toggle-practice">Try the practice demo</button>
-    <a href="guide.html" id="practice-guide" hidden>Practise with the talking guide</a>
-    <a href="find.html?item=aed">Find an AED</a>
-    <a href="improve.html">Check first</a>
-  </div>
+  <section class="help-explore" aria-labelledby="practice-heading">
+    <h2 id="practice-heading">Learn and practice</h2>
+    <a class="situation-link" href="first-aid.html">Browse first-aid practice cards <span aria-hidden="true">→</span></a>
+    <div class="help-links">
+      <button type="button" class="btn ghost" id="toggle-practice">Try the practice demo</button>
+      
+    </div>
+  </section>
 </main>
 <script type="module" src="assets/js/help.js"></script>
 </body>

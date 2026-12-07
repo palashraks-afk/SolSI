@@ -18,18 +18,23 @@ An entry in progress for the Presidential Super Intelligence (SI) Challenge. SI 
 python -m http.server 5178 --directory site
 ```
 
-Open http://localhost:5178. The pages load MapLibre GL, the 3D library, fonts and map tiles from the internet. The maps need WebGL; without it they show a notice and the panels still work.
+Open http://localhost:5178. The AED Map loads MapLibre GL and map tiles from the internet. When the map is unavailable, the equipment list still works. The 3D practice cards use the browser’s canvas and have no external model downloads.
 
 | Page | What it does |
 |---|---|
 | Help (front page) | U.S. 911 shortcut, editable dispatcher notes, exact device-label matching, and a separate practice demo |
-| Find equipment | Ten item and place types on real map records, on a tilting 3D map. Planned search order for things you fetch; numbered nearest list for ER, pharmacy and emergency phone. A walking-directions link (OpenStreetMap) is offered for a second person |
+| AED Map | Search mapped defibrillators by location or browse by area. Other equipment and places are available under a disclosure. |
+| First-aid Cards | Choose a situation such as seizure to read the fixed steps. Practice cards for AEDs, nasal naloxone, tourniquets, life rings and supported EpiPen models include rotatable 3D illustrations. |
 | Community impact | Three layers for defibrillators at night: where help is slow, what to check first, what to open. Counts the people living in slow areas (WorldPop) and can show them as 3D bars |
 | How it works | The idea as a scroll-through street |
 | The kit | The four main items |
 | Research & results | A dashboard (performance, calibration, simulation, field check) and the pre-written tests, passes and failures, and what was checked afterwards |
 | Field check | Record what a team can really reach, and export it |
 | About | The pitch, links to the pages below, limits, related work, SI disclosure |
+
+### First-aid Cards
+
+Open **First-aid Cards** and choose a situation. For **EpiPen or EpiPen Jr**, match both the name and the cap wording, then choose **Full body** in the 3D viewer to see the outer thighs marked on a complete figure. Drag the object to turn it, or use the arrow buttons or keyboard arrow keys. The models and steps are for practice while they await clinical review.
 
 ### Help someone practice demo
 

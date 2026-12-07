@@ -1,8 +1,13 @@
 // Offline copy of the core pages: network first, last good copy when offline.
 // Only this site's own files are stored; map tiles and libraries from other hosts are not.
-const CACHE = "fr-v5";
+const CACHE = "fr-v6";
 const CORE = [
   "./find.html",
+  "./first-aid.html",
+  "./assets/js/first-aid.js",
+  "./assets/js/card-view.js",
+  "./assets/js/equipment-viewer.js",
+  "./assets/js/equipment-models.js",
   "./",
   "./index.html",
   "./assets/js/help.js",
@@ -50,7 +55,7 @@ async function networkFirst(request, url) {
     if (request.mode === "navigate") {
       const scope = new URL(self.registration.scope);
       const page = url.pathname === scope.pathname ? "index.html" : url.pathname.slice(scope.pathname.length);
-      if (page === "index.html" || page === "find.html") {
+      if (page === "index.html" || page === "find.html" || page === "first-aid.html") {
         const fallback = await cache.match(new URL(page, scope));
         if (fallback) return fallback;
       }

@@ -1,6 +1,7 @@
 // Shared header, footer and small helpers used by every page.
 export const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const PAGES = [["find.html","Find equipment"],["index.html","Help someone"],["results.html","Research & results"],["improve.html","Community impact"],["about.html","About"]];
+const PAGES = [["index.html","Help"],["find.html","AED Map"],["first-aid.html","First-aid Cards"]];
+const PROJECT_PAGES = [["improve.html","Community impact"],["results.html","Research & results"],["about.html","About"]];
 
 export const MARK = `<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path fill="#DC2626" d="M24 5h16a4 4 0 0 1 4 4v11h11a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H44v11a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4V44H9a4 4 0 0 1-4-4V24a4 4 0 0 1 4-4h11V9a4 4 0 0 1 4-4z"/><path fill="#fff" d="M32 45c-9-5.6-12.5-11-12.5-15.4A6.2 6.2 0 0 1 32 26.8a6.2 6.2 0 0 1 12.5 2.8C44.5 34 41 39.4 32 45z"/></svg>`;
 
@@ -12,13 +13,14 @@ export function shell(current){
   if (document.querySelector("header.nav")) return;
   const top = document.createElement("div");
   // Find covers places outside the United States, so it names no single number there.
-  const emergency = current === "find.html" ? "Call your local emergency number now." : "Call 911 now.";
+  const emergency = current === "find.html" || current === "first-aid.html"
+    ? "Call your local emergency number now." : "Call 911 now.";
   top.innerHTML = `<div class="alarm"><b>Emergency? ${emergency}</b><span>Fastest Reach is a research prototype, not a medical or dispatch service.</span>${KIND[current] ? `<span class="kind">${KIND[current]}</span>` : ""}</div>`;
   const head = document.createElement("header");
   head.className = "nav";
   head.innerHTML = `<a class="brand" href="index.html">${MARK}Fastest Reach</a>
     <nav aria-label="Main">${PAGES.map(([h,t])=>`<a href="${h}"${h===current?' aria-current="page"':""}>${t}</a>`).join("")}</nav>
-    <a class="proto" href="about.html#limits">${WARN}Research prototype</a>`;
+    <a class="proto" href="about.html">${WARN}About</a>`;
   const main = document.querySelector("main");
   if (main){ main.id ||= "main"; main.tabIndex = -1; }
   const skip = Object.assign(document.createElement("a"), {className:"skip", href:"#" + (main?.id || "main"), textContent:"Skip to content"});
@@ -26,7 +28,7 @@ export function shell(current){
   const foot = document.createElement("footer");
   foot.innerHTML = `<div class="foot">
       <div><a class="brand" href="index.html">${MARK}Fastest Reach</a><p>Which lifesaving item can you actually reach? A research prototype for the Presidential Super Intelligence (SI) Challenge. In an emergency, call 911.</p></div>
-      <div><h4>Product</h4>${PAGES.map(([h,t]) => `<a href="${h}">${t}</a>`).join("")}<a href="guide.html">Guide</a><a href="field.html">Field check</a></div>
+      <div><h4>Product</h4>${[...PAGES, ...PROJECT_PAGES].map(([h,t]) => `<a href="${h}">${t}</a>`).join("")}<a href="guide.html">Guide</a><a href="field.html">Field check</a></div>
       <div><h4>Data</h4><a href="https://www.openstreetmap.org/copyright">Device records © OpenStreetMap contributors, ODbL</a><a href="https://openfreemap.org">Map tiles: OpenFreeMap, © OpenMapTiles</a><a href="https://doi.org/10.5258/SOTON/WP00685">Population: WorldPop 2020, CC BY 4.0</a></div>
       <div><h4>Honesty</h4><p>Records can be wrong, old or missing. Nothing here is live. Claude (Anthropic), an SI tool, helped build it: see <a href="about.html">About</a>.</p></div>
     </div>`;
