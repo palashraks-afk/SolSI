@@ -1,11 +1,11 @@
 // Shared header, footer and small helpers used by every page.
 export const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const PAGES = [["find.html","Find equipment"],["index.html","Learn & take action"],["results.html","Research & results"],["improve.html","Community impact"],["about.html","About"]];
+const PAGES = [["find.html","Find equipment"],["index.html","Help someone"],["results.html","Research & results"],["improve.html","Community impact"],["about.html","About"]];
 
 export const MARK = `<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path fill="#DC2626" d="M24 5h16a4 4 0 0 1 4 4v11h11a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H44v11a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4V44H9a4 4 0 0 1-4-4V24a4 4 0 0 1 4-4h11V9a4 4 0 0 1 4-4z"/><path fill="#fff" d="M32 45c-9-5.6-12.5-11-12.5-15.4A6.2 6.2 0 0 1 32 26.8a6.2 6.2 0 0 1 12.5 2.8C44.5 34 41 39.4 32 45z"/></svg>`;
 
 export const WARN = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>`;
-const KIND = {"find.html":"Demo","improve.html":"Demo","field.html":"Team tool","results.html":"Research"};
+const KIND = {"guide.html":"Practice","find.html":"Demo","improve.html":"Demo","field.html":"Team tool","results.html":"Research"};
 
 /** Safe to call twice: pages with 3D call it early so the header survives a library failure. */
 export function shell(current){

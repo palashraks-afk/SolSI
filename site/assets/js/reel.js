@@ -544,7 +544,7 @@ function burst(from){
 }
 
 // About, How it works and The kit keep the merged site's own 3D and motion; their reel effects stay in this file, unused.
-const PAGES = {"index.html":help, "find.html":find, "improve.html":improve, "results.html":results, "field.html":field};
+const PAGES = {"find.html":find, "improve.html":improve, "results.html":results, "field.html":field};
 export async function reel(page){
   document.body.dataset.page = page.replace(".html","");
   everywhere(page);

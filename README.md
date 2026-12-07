@@ -22,7 +22,7 @@ Open http://localhost:5178. The pages load MapLibre GL, the 3D library, fonts an
 
 | Page | What it does |
 |---|---|
-| Help (front page) | Call 911, then fixed first-aid cards with sources for 11 situations, read aloud and a compression beat |
+| Help (front page) | U.S. 911 shortcut, editable dispatcher notes, exact device-label matching, and a separate practice demo |
 | Find equipment | Ten item and place types on real map records, on a tilting 3D map. Planned search order for things you fetch; numbered nearest list for ER, pharmacy and emergency phone. A walking-directions link (OpenStreetMap) is offered for a second person |
 | Community impact | Three layers for defibrillators at night: where help is slow, what to check first, what to open. Counts the people living in slow areas (WorldPop) and can show them as 3D bars |
 | How it works | The idea as a scroll-through street |
@@ -30,6 +30,15 @@ Open http://localhost:5178. The pages load MapLibre GL, the 3D library, fonts an
 | Research & results | A dashboard (performance, calibration, simulation, field check) and the pre-written tests, passes and failures, and what was checked afterwards |
 | Field check | Record what a team can really reach, and export it |
 | About | The pitch, links to the pages below, limits, related work, SI disclosure |
+
+### Help someone practice demo
+
+From Help, select **Try the practice demo**. Use **Tell 911 what you see** to write observations from the fictional allergy scenario. **Simulate 911 call** opens a practice dispatcher prompt and cannot dial. Use **Show me how to use this** to request an EpiPen card, then choose the exact name and cap wording on the label. The fictional device is **EpiPen Jr** with the clear cap marked **TWIST TO REMOVE CAP**.
+
+- Voice input requires a browser with on-device Web Speech recognition and an installed U.S. English language pack. Use the text fields and buttons if local speech or microphone access is unavailable. Card read-aloud needs an on-device English voice.
+- Notes, addresses and transcripts stay in the page. They clear when entering or leaving practice or navigating away. The Help page has no field submission, audio recording, or analytics.
+- Each new EpiPen card records its exact label match, official Instructions for Use, version, and review status in [help-cards.js](site/assets/js/help-cards.js). Both clear twist-cap cards and all existing first-aid cards are practice-only pending qualified clinical review. Other versions, trainers, and other auto-injectors have no matching device card in this build. Before enabling a card in the emergency flow, a qualified reviewer must check the specific version’s label match, steps, illustration, and spoken wording, and record their name, qualification, date, and approved version in the card data.
+- In a U.S. emergency, use **Call 911** and follow the dispatcher’s instructions first. [National 911 Program](https://www.911.gov/calling-911/)
 
 ## Three layers
 
@@ -54,9 +63,9 @@ Existing maps and registries, such as PulsePoint, show where devices are. This p
 
 ## Equipment directory
 
-Find covers the 50 states, DC, and all five inhabited U.S. territories. Use browser location, a city or a ZIP area. The nationwide directory adds 98,701 source rows for emergency equipment, pharmacies, hospitals and fire/EMS facilities. [Nationwide data sources and methods](research/us-data-release.md)
-
 Find includes a dated directory of 58,434 source records across 43 snapshots, plus the earlier model demos. It displays reported access and source attribution. Pedestrian-network estimates are available in parts of Redlands and Washington, DC. [Data coverage and limitations](research/data-release.md) · [Rebuild or refresh the data](data_pipeline/README.md)
+
+Find covers the 50 states, DC, and all five inhabited U.S. territories. Use browser location, a city or a ZIP area. The nationwide directory adds 98,701 source rows for emergency equipment, pharmacies, hospitals and fire/EMS facilities. [Nationwide data sources and methods](research/us-data-release.md)
 
 ## Results
 
@@ -92,8 +101,8 @@ The site covers all 181,327 defibrillators downloaded on 2026-12-06 (68,153 list
 ## Safety choices
 
 - Every page says to call 911 and that this is a prototype.
-- First-aid steps are fixed text with sources. No chatbot writes them. They have **not yet been reviewed by a certified instructor**. The seven added situations cite MedlinePlus (US National Library of Medicine).
-- Free-text matching refuses to guess when words fit more than one card.
+- First-aid and device cards use fixed, sourced text. The current cards await qualified clinical review and appear only in the practice demo.
+- Card search matches existing names locally, leaves multiple matches for the user to choose from, and requires an exact label selection for auto-injectors. Dispatcher notes never enter card search.
 - An unlisted device is never shown above 75% on the Find page.
 - A lone rescuer is told to start CPR and follow the dispatcher, not go searching.
 - Field records stay in the browser unless exported.
