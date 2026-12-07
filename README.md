@@ -73,6 +73,8 @@ Find includes a dated directory of 58,434 source records across 43 snapshots, pl
 
 Find covers the 50 states, DC, and all five inhabited U.S. territories. Use browser location, a city or a ZIP area. The nationwide directory adds 98,701 source rows for emergency equipment, pharmacies, hospitals and fire/EMS facilities. [Nationwide data sources and methods](research/us-data-release.md)
 
+Find also includes city equipment and naloxone inventories and an optional facility-lead layer with published hours where available. [Facility eligibility, sources, and map options](research/equipment-evidence.md)
+
 ## Results
 
 The rules in [model/PROTOCOL.md](model/PROTOCOL.md) and the model were committed before the confirmation run, which was made once: trained on 1,559 records in five European cities, scored on 66,431 others.
