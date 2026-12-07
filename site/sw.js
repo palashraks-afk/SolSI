@@ -1,4 +1,6 @@
-const CACHE = "fr-v3";
+// Offline copy of the core pages: network first, last good copy when offline.
+// Only this site's own files are stored; map tiles and libraries from other hosts are not.
+const CACHE = "fr-v4";
 const CORE = [
   "./find.html",
   "./",
@@ -9,6 +11,7 @@ const CORE = [
   "./data/areas.json",
   "./assets/css/style.css",
   "./assets/js/find.js",
+  "./assets/js/map.js",
   "./assets/js/shell.js",
   "./assets/js/icons.js",
   "./assets/js/store.js",
@@ -23,7 +26,9 @@ self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)));
 });
 
-self.addEventListener("activate", event => event.waitUntil(self.clients.claim()));
+self.addEventListener("activate", event => event.waitUntil(
+  caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()),
+));
 
 async function networkFirst(request, url) {
   const cache = await caches.open(CACHE);

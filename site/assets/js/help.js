@@ -1,4 +1,4 @@
-import { shell } from "./shell.js";
+import { shell, still } from "./shell.js";
 import { ITEMS, icon } from "./icons.js";
 import { triage } from "./triage.js";
 shell("index.html");
@@ -33,7 +33,7 @@ function show(k, note = ""){
   stop();
   mark([k]);
   const c = CARDS[k] || MORE[k], find = CARDS[k] ? k : c.find;
-  card.innerHTML = `<article class="steps" style="--c:${ITEMS[k]?.color || "#15181B"}">${note ? `<p class="small">${note}</p>` : ""}<a class="call" href="tel:911">Call 911</a>${c.poison ? `<a class="btn" href="tel:18002221222">Call Poison Help</a>` : ""}<h2>${c.title}</h2>
+  card.innerHTML = `<article class="steps" style="--c:${ITEMS[k]?.color || "#0F172A"}">${note ? `<p class="small">${note}</p>` : ""}<a class="call" href="tel:911">Call 911</a>${c.poison ? `<a class="btn" href="tel:18002221222">Call Poison Help</a>` : ""}<h2>${c.title}</h2>
     <ol>${c.steps.map(s => `<li>${s}</li>`).join("")}</ol>
     <div class="row"><button class="btn" id="read">Read aloud</button>${c.beat ? `<button class="btn red" id="beat">Start 110 beat</button><span id="pulse" class="pulse" hidden></span>` : ""}${find ? `<a class="btn ghost" href="find.html?item=${find}">Find one nearby</a>` : ""}</div>
     <p class="small">Sources: ${c.sources.map(([n,u]) => `<a href="${u}">${n}</a>`).join(" · ")}. Not yet reviewed by an instructor.</p></article>`;
@@ -44,7 +44,7 @@ function show(k, note = ""){
     audio ||= new AudioContext(); const p = document.getElementById("pulse"); p.hidden = false; b.textContent = "Stop beat";
     beat = setInterval(() => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.25, audio.currentTime); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime+.08); o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime+.09); p.animate([{transform:"scale(1.5)"},{transform:"scale(1)"}], {duration:250}); }, 60000/110);
   };
-  card.scrollIntoView({behavior:"smooth", block:"start"});
+  card.scrollIntoView({behavior: still ? "auto" : "smooth", block:"start"});
 }
 const initialCard = location.hash.slice(1);
 if (Object.hasOwn(CARDS, initialCard) || Object.hasOwn(MORE, initialCard)) show(initialCard);
@@ -64,6 +64,6 @@ document.getElementById("say").addEventListener("submit", event => {
     unclear: ["No clear first-aid match", "If someone is in immediate danger or may have a serious medical emergency, call 911 and describe what you see."],
   };
   const [title, detail] = messages[result.status];
-  card.innerHTML = `<article class="steps" style="--c:#15181B"><a class="call" href="tel:911">Call 911</a><h2>${title}</h2><p>${detail}</p></article>`;
-  card.scrollIntoView({ behavior: "smooth", block: "start" });
+  card.innerHTML = `<article class="steps" style="--c:#0F172A"><a class="call" href="tel:911">Call 911</a><h2>${title}</h2><p>${detail}</p></article>`;
+  card.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
 });

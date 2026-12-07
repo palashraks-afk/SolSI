@@ -11,7 +11,7 @@ if (s){
   const home = new Float32Array(N*3), pos = new Float32Array(N*3), vel = new Float32Array(N*3), col = new Float32Array(N*3);
   const heart = (x,y) => { const X = x/1.05, Y = (y+.15)/1.05 ; const a = X*X + Y*Y - 1; return a*a*a - X*X*Y*Y*Y <= 0; };
   const bolt = (x,y) => { const pts = [[.22,.72],[-.34,-.02],[0,-.02],[-.2,-.66],[.36,.14],[.02,.14]]; let inside = false; for (let i=0,j=pts.length-1;i<pts.length;j=i++){ const [xi,yi]=pts[i],[xj,yj]=pts[j]; if ((yi>y)!==(yj>y) && x < (xj-xi)*(y-yi)/(yj-yi)+xi) inside=!inside; } return inside; };
-  const white = new THREE.Color("#F6F2E9"), red = new THREE.Color("#E4432D"), grey = new THREE.Color("#8C95A0");
+  const white = new THREE.Color("#FAF7F2"), red = new THREE.Color("#DC2626"), grey = new THREE.Color("#8C95A0");
   let i = 0;
   const put = (x,y,z,c) => { home.set([x,y,z], i*3); col.set([c.r,c.g,c.b], i*3); i++; };
   while (i < N){
@@ -33,7 +33,7 @@ if (s){
   if (!still) for (let k = 0; k < N*3; k++) pos[k] = home[k] + (Math.random()-.5)*1.6;
   const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos,3)); geo.setAttribute("color", new THREE.BufferAttribute(col,3));
   const cloud = new THREE.Points(geo, new THREE.PointsMaterial({size:.036, vertexColors:true, transparent:true, opacity:.92})); scene.add(cloud);
-  scene.background = new THREE.Color("#15181B");
+  scene.background = new THREE.Color("#0F172A");
   const plane = new THREE.Plane(new THREE.Vector3(0,0,1), -.5), ray = new THREE.Raycaster(), hit = new THREE.Vector3(), local = new THREE.Vector3();
   s.onSize = (w,h) => { camera.position.z = w/h < .9 ? 19 : 12; };
   s.run((t, dt) => {
@@ -62,14 +62,14 @@ const rows = model?.labelled ? model.labelled.toLocaleString("en-US") : "–";
 // owner, colour, x, y, width, height (percent of the board), style, contents
 const PARTS = [
   ["Data","#2456C9",0,0,100,13,"bar",`${MARK}<b>Fastest Reach</b><span>Find</span><span>Steps</span><span>Field check</span>`],
-  ["Route","#0F7A55",34,16,66,84,"mapbox",`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><path d="M0 70H400M0 190H400M90 0V300M260 0V300" stroke="#fff" stroke-width="12" fill="none"/><path d="M200 150L120 120" stroke="#E4432D" stroke-width="6"/><path d="M200 150L300 215" stroke="#2456C9" stroke-width="6" stroke-dasharray="3 12" stroke-linecap="round"/><circle cx="200" cy="150" r="13" fill="#15181B"/><circle cx="120" cy="120" r="10" fill="#C98A0B"/><circle cx="300" cy="215" r="10" fill="#0F7A55"/><circle cx="170" cy="230" r="8" fill="#7D838A"/><circle cx="320" cy="70" r="8" fill="#7D838A"/></svg>`],
-  ["Model","#E4432D",0,16,32,24,"tile",`<small>records learned from</small><b>${rows}</b>`],
+  ["Route","#15803D",34,16,66,84,"mapbox",`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><path d="M0 70H400M0 190H400M90 0V300M260 0V300" stroke="#fff" stroke-width="12" fill="none"/><path d="M200 150L120 120" stroke="#DC2626" stroke-width="6"/><path d="M200 150L300 215" stroke="#2456C9" stroke-width="6" stroke-dasharray="3 12" stroke-linecap="round"/><circle cx="200" cy="150" r="13" fill="#0F172A"/><circle cx="120" cy="120" r="10" fill="#C98A0B"/><circle cx="300" cy="215" r="10" fill="#15803D"/><circle cx="170" cy="230" r="8" fill="#7D838A"/><circle cx="320" cy="70" r="8" fill="#7D838A"/></svg>`],
+  ["Model","#DC2626",0,16,32,24,"tile",`<small>records learned from</small><b>${rows}</b>`],
   ["Check","#8A4FBF",0,43,32,24,"tile",`<small>model on unseen places</small><b>${acc}</b>`],
   ["Data","#2456C9",0,70,32,13,"pill",`<i style="background:#C98A0B"></i>Helper 1: near, no hours`],
-  ["Route","#0F7A55",0,86,32,14,"pill",`<i style="background:#0F7A55"></i>Helper 2: listed 24/7`]
+  ["Route","#15803D",0,86,32,14,"pill",`<i style="background:#15803D"></i>Helper 2: listed 24/7`]
 ];
 const els = PARTS.map(([, , x,y,w,h,cls,html]) => { const d = document.createElement("div"); d.className = "part " + cls; d.style.cssText = `left:${x}%;top:${y}%;width:${w}%;height:${h}%`; d.innerHTML = html; board.append(d); return d; });
-const JOBS = [["Data","#2456C9"],["Model","#E4432D"],["Route","#0F7A55"],["Check","#8A4FBF"]];
+const JOBS = [["Data","#2456C9"],["Model","#DC2626"],["Route","#15803D"],["Check","#8A4FBF"]];
 const cursors = JOBS.map(([name,c]) => { const d = document.createElement("div"); d.className = "cursor"; d.innerHTML = `<svg viewBox="0 0 22 22"><path d="M2 2l7 18 3-7 7-3z" fill="${c}" stroke="#fff" stroke-width="1.5"/></svg><span style="background:${c}">${name}</span>`; board.append(d); return {d, name, x:50, y:110}; });
 loop(section, (t, dt) => {
   const p = still ? 1 : Math.min(1, progress(section)*1.1 + .03), at = p*PARTS.length;

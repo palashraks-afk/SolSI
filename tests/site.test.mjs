@@ -79,3 +79,26 @@ test("other emergencies match their own card, and heat stroke is not a stroke", 
   assert.deepEqual(match("my brother swallowed bleach"), ["poison"]);
   assert.deepEqual(match("bad burn on my arm"), ["burn"]);
 });
+
+import { peopleAt } from "../site/assets/js/value.js";
+test("population is shared out to spots without losing or inventing people", () => {
+  const box = [47.36, 8.52, 47.384, 8.556], grid = spots(box);
+  const pop = { north: 47.39, west: 8.51, dlat: 1/1200, dlon: 1/1200, rows: 40, cols: 60, people: Array.from({ length: 2400 }, (_, k) => k % 7) };
+  const got = peopleAt(pop, box, grid);
+  let inside = 0;
+  for (let r = 0; r < pop.rows; r++) for (let c = 0; c < pop.cols; c++){
+    const lat = pop.north - (r + .5)*pop.dlat, lon = pop.west + (c + .5)*pop.dlon;
+    if (lat >= box[0] && lat < box[0] + Math.round((box[2]-box[0])/grid.dy)*grid.dy && lon >= box[1] && lon < box[1] + grid.points.filter(p => p[0] === grid.points[0][0]).length*grid.dx) inside += pop.people[r*pop.cols + c];
+  }
+  assert.equal(got.length, grid.points.length);
+  assert.ok(got.every(v => v >= 0));
+  assert.ok(Math.abs(got.reduce((a, b) => a + b, 0) - inside) < 1e-6);
+});
+
+test("the both-to-nearest baseline is never better than one helper going alone", () => {
+  for (let i = 0; i < 40; i++){
+    const { home, devices } = world(), usual = nearest(home, devices, 3);
+    // The Find page compares a split plan with this one-route baseline.
+    assert.ok(score(home, plan(home, devices, 2)) <= score(home, [usual]) + 1e-6);
+  }
+});

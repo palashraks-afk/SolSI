@@ -58,3 +58,18 @@ export function layers(devices, points){
   const rank = list => list.map((v,i) => ({...v, i})).filter(v => v.n > 0).sort((a,b) => b.total - a.total);
   return { times, check: rank(check), open: rank(open) };
 }
+
+/**
+ * People in each spot's square, from a population grid {north, west, dlat, dlon, rows, cols, people}.
+ * Each grid cell goes to the spot square its centre falls in; cells outside the box are left out.
+ */
+export function peopleAt(pop, [s, w], grid){
+  const cols = grid.points.filter(p => p[0] === grid.points[0][0]).length, rows = grid.points.length / cols;
+  const out = new Array(grid.points.length).fill(0);
+  for (let r = 0; r < pop.rows; r++) for (let c = 0; c < pop.cols; c++){
+    const v = pop.people[r*pop.cols + c]; if (!v) continue;
+    const i = Math.floor((pop.north - (r + .5)*pop.dlat - s) / grid.dy), j = Math.floor((pop.west + (c + .5)*pop.dlon - w) / grid.dx);
+    if (i >= 0 && i < rows && j >= 0 && j < cols) out[i*cols + j] += v;
+  }
+  return out;
+}

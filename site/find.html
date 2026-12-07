@@ -2,37 +2,48 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Find: Fastest Reach</title>
+<title>Find equipment: Fastest Reach</title>
 <link rel="icon" href="assets/logo.svg">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-<main class="finder">
+<main class="finder three">
   <div class="panel">
-    <h1>Which one would you try?</h1>
-    <p class="small">Choose an item and area. Click the map to change the practice starting point.</p>
-    <div class="itembar" id="item" role="group" aria-label="Item"></div>
+    <h1>Find emergency equipment</h1>
+    <p class="sub">Plans which one to try first when you can't be sure it can be reached. A practice tool.</p>
+    <div><p class="f" id="type-l">Equipment type</p>
+      <div class="typelist" id="item" role="group" aria-labelledby="type-l"></div>
+      <details style="margin-top:10px"><summary class="small">Other places</summary><div class="placelist" id="places" role="group" aria-label="Other places" style="margin-top:10px"></div></details></div>
+    <div><p class="f">Where help is needed</p>
+      <form id="us-location" class="locate" role="search">
+        <label class="sr" for="us-place">U.S. city, ZIP code or coordinates</label>
+        <div class="searchbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="us-place" maxlength="90" autocomplete="off" placeholder="U.S. city, state or ZIP"><button class="btn" type="submit">Search</button></div>
+        <button class="btn ghost wide" id="use-location" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Use my location</button>
+      </form>
+      <p id="location-status" class="small" role="status"></p>
+      <div id="location-options" hidden><label class="f" for="location-choices">Choose a place</label><select id="location-choices"></select></div>
+      <button class="btn ghost wide" id="go" type="button" style="margin-top:8px">Plan from map centre <span aria-hidden="true">→</span></button>
+      <p class="small" style="margin-top:6px">Or click the map.</p></div>
     <div><label class="f" for="area">Area</label><select id="area"></select></div>
-    <form id="us-location" class="say">
-      <div><label class="f" for="us-place">U.S. city or ZIP code</label>
-        <input id="us-place" maxlength="90" autocomplete="off" placeholder="City, state or ZIP"></div>
-      <button class="btn" type="submit">Search</button>
-      <button class="btn" id="use-location" type="button">Use my location</button>
-    </form>
-    <p id="location-status" class="small" role="status"></p>
-    <div id="location-options" hidden><label class="f" for="location-choices">Choose a place</label><select id="location-choices"></select></div>
-    <div class="fetching"><label class="f">Time</label><div class="seg" id="time"><button data-v="night" aria-pressed="true">Night</button><button data-v="day" aria-pressed="false">Weekday daytime</button></div></div>
-    <div class="fetching"><label class="f">People free to fetch</label><div class="seg" id="helpers"><button data-v="1" aria-pressed="true">One</button><button data-v="2" aria-pressed="false">Two</button></div></div>
-    <div id="out" aria-live="polite"></div>
-    <details id="route-assumptions" class="small"><summary>What the model demo assumes</summary>
-      <p style="margin-top:10px">Historical simulation times use straight-line distance × 1.3 at 2.5 m/s, there and back, capped at 12 minutes. Records with no listed hours have a maximum simulation input of 75%. Inputs and team observations are not measured chances of current access. Follow the dispatcher in a real emergency. A lone rescuer should stay with the person.</p>
+    <div class="fetching"><p class="f" id="time-l">Time</p><div class="seg" id="time" role="group" aria-labelledby="time-l"><button data-v="night" aria-pressed="true">Night</button><button data-v="day" aria-pressed="false">Weekday daytime</button></div></div>
+    <div class="fetching"><p class="f" id="help-l">People free to fetch</p><div class="seg" id="helpers" role="group" aria-labelledby="help-l"><button data-v="1" aria-pressed="true">One</button><button data-v="2" aria-pressed="false">Two</button></div></div>
+    <details id="route-assumptions" class="small"><summary>What the numbers assume</summary>
+      <p style="margin-top:10px">Times are estimates from straight-line distance × 1.3 at 2.5 m/s, there and back, capped at 12 minutes. At night a device listed 24/7 is given a 97% chance, limited hours 5%, and no listed hours gets the model's estimate, held at 75% or below because the model was too sure of itself in testing. In weekday daytime we assume 97%, 85% and 85%. Everything other than defibrillators gets no model estimate: listed 24/7 counts as 95%, limited hours as 5% at night and 80% by day, no hours as 50%. A place your team checked uses what you saw: reachable 95%, ask staff 75% by day and 15% at night, locked 20% and 5%, not there 2%. These are our choices, not measurements. One rescuer alone should start CPR and follow the 911 dispatcher, not go searching.</p>
     </details>
   </div>
-  <div id="map" aria-label="Map"></div>
+  <div class="mapwrap">
+    <div id="map" aria-label="Map. Click to set where help is needed."></div>
+    <div class="cmp" id="compare" hidden aria-live="polite"></div>
+  </div>
+  <aside class="side" aria-label="Selected equipment and plan">
+    <div id="sel"><h2>Selected equipment</h2><p class="empty" style="margin-top:10px">Loading…</p></div>
+    <div id="out" aria-live="polite"></div>
+  </aside>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script type="module" src="assets/js/find.js"></script>
 </body>
 </html>
