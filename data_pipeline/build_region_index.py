@@ -20,6 +20,8 @@ def main():
             raise ValueError(f"Inconsistent record counts in {path.name}")
         entry = {key: region[key] for key in ("title", "center", "counts")}
         entry.update(key=path.stem, source_id=region["source"]["id"])
+        if "jurisdiction" in region:
+            entry["jurisdiction"] = region["jurisdiction"]
         pilot = PILOTS.get(path.stem)
         if pilot and (ROOT / f"walk-{pilot}.json").exists():
             entry["walk"] = pilot

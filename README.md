@@ -54,6 +54,8 @@ Existing maps and registries, such as PulsePoint, show where devices are. This p
 
 ## Equipment directory
 
+Find covers the 50 states, DC, and all five inhabited U.S. territories. Use browser location, a city or a ZIP area. The nationwide directory adds 98,701 source rows for emergency equipment, pharmacies, hospitals and fire/EMS facilities. [Nationwide data sources and methods](research/us-data-release.md)
+
 Find includes a dated directory of 58,434 source records across 43 snapshots, plus the earlier model demos. It displays reported access and source attribution. Pedestrian-network estimates are available in parts of Redlands and Washington, DC. [Data coverage and limitations](research/data-release.md) · [Rebuild or refresh the data](data_pipeline/README.md)
 
 ## Results

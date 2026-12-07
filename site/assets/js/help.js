@@ -1,6 +1,6 @@
 import { shell } from "./shell.js";
 import { ITEMS, icon } from "./icons.js";
-import { match } from "./match.js";
+import { triage } from "./triage.js";
 shell("index.html");
 
 const CARDS = {
@@ -46,12 +46,24 @@ function show(k, note = ""){
   };
   card.scrollIntoView({behavior:"smooth", block:"start"});
 }
-if (CARDS[location.hash.slice(1)] || MORE[location.hash.slice(1)]) show(location.hash.slice(1));
+const initialCard = location.hash.slice(1);
+if (Object.hasOwn(CARDS, initialCard) || Object.hasOwn(MORE, initialCard)) show(initialCard);
 for (const box of [picks, more]) box.addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.k); });
-document.getElementById("say").addEventListener("submit", e => {
-  e.preventDefault();
-  const found = match(document.getElementById("words").value);
-  if (found.length === 1) return show(found[0], "Matched from your words. Wrong card? Pick another above.");
-  stop(); mark(found);
-  card.innerHTML = `<article class="steps" style="--c:#15181B"><a class="call" href="tel:911">Call 911</a><h2>${found.length ? "More than one could fit." : "I can't tell from that."}</h2><p>${found.length ? "The matching cards are highlighted above. Pick one." : "Pick a card above, and tell the 911 dispatcher what you see."}</p></article>`;
+document.getElementById("say").addEventListener("submit", event => {
+  event.preventDefault();
+  const result = triage(document.getElementById("words").value);
+  if (result.status === "possible") {
+    return show(result.cards[0], "This first-aid card may fit your description. Follow the 911 dispatcher's instructions.");
+  }
+  stop();
+  mark(result.cards);
+  const messages = {
+    empty: ["Describe what you see", "For example, tell the dispatcher whether the person is awake and breathing normally."],
+    ambiguous: ["Several situations may fit", "Tell the dispatcher what you see. The related first-aid cards are highlighted."],
+    dispatcher: ["Get emergency help now", "Call 911. Tell the dispatcher the person's age, whether they respond, and how they are breathing. Follow the dispatcher's instructions."],
+    unclear: ["No clear first-aid match", "If someone is in immediate danger or may have a serious medical emergency, call 911 and describe what you see."],
+  };
+  const [title, detail] = messages[result.status];
+  card.innerHTML = `<article class="steps" style="--c:#15181B"><a class="call" href="tel:911">Call 911</a><h2>${title}</h2><p>${detail}</p></article>`;
+  card.scrollIntoView({ behavior: "smooth", block: "start" });
 });

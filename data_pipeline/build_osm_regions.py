@@ -61,7 +61,7 @@ def positions(entity):
     return None
 
 
-def build(file, spec, fetched_on):
+def build(file, spec, fetched_on, extract_url=None):
     title, extract, center, *clip = spec
     timestamp, extract_bounds = read_header(file)
     bounds = clip[0] if clip else extract_bounds
@@ -70,7 +70,7 @@ def build(file, spec, fetched_on):
     source = {
         "id": "osm",
         **SOURCES["osm"],
-        "extract_url": snapshot_url(extract),
+        "extract_url": extract_url or snapshot_url(extract),
         "fetched_on": fetched_on,
         "extract_timestamp": timestamp,
         "extract_sha256": file_digest(file),

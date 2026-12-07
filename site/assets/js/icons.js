@@ -16,6 +16,8 @@ export const PLACES = {
   lifering:{name:"Life ring", label:"Life ring", color:"#D2601A", icon:`<path d="M32 4a28 28 0 1 0 0 56 28 28 0 0 0 0-56zm0 16a12 12 0 1 1 0 24 12 12 0 0 1 0-24z"/><path fill="var(--hole,#fff)" d="M28 6h8v13h-8zM28 45h8v13h-8zM6 28h13v8H6zM45 28h13v8H45z"/>`},
   phone:{name:"Emergency phone", label:"SOS phone", color:"#6B4FA3", icon:`<path d="M14 6h12l5 15-7 5c4 8 10 14 18 18l5-7 11 5v12c0 3-3 6-6 6C26 58 6 38 6 12c0-3 3-6 8-6z"/>`},
   er:{name:"Emergency room entrance", label:"ER", color:"#8E1B13", list:true, icon:`<rect x="8" y="8" width="48" height="50" rx="8"/><path fill="var(--hole,#fff)" d="M28 16h8v8h8v8h-8v8h-8v-8h-8v-8h8zM26 46h12v12H26z"/>`},
+  station:{name:"Fire and EMS facility", label:"Fire / EMS", color:"#9A3324", list:true, icon:`<path d="M32 5 4 23v34h56V23L32 5z"/><path fill="var(--hole,#fff)" d="M18 29h28v28H18z"/><path d="M24 35h16v4H24zm0 8h16v4H24z"/>`},
+  hospital:{name:"Hospital with emergency services", label:"Hospital", color:"#8E1B13", list:true, icon:`<rect x="8" y="8" width="48" height="48" rx="8"/><path fill="var(--hole,#fff)" d="M21 16h8v12h6V16h8v32h-8V36h-6v12h-8z"/>`},
   pharmacy:{name:"Pharmacy", label:"Pharmacy", color:"#2F7D32", list:true, icon:`<path d="M24 6h16v18h18v16H40v18H24V40H6V24h18z"/>`}
 };
 PLACES.phone.list = true;

@@ -4,6 +4,7 @@ import { chance, merge } from "./chance.js";
 import { read, esc } from "./store.js";
 import { plan, nearest, score, seconds, DEPTH } from "./route.js";
 import { createWalkGraph, metres, WALK_SPEED } from "./walk.js";
+import { coordinateInput, findPlaces, nearbyResourceRows, statesNear } from "./us-location.js";
 
 shell("find.html");
 document.querySelector("footer").style.display = "none";
@@ -21,7 +22,8 @@ const params = new URLSearchParams(location.search);
 const requestedItem = params.get("item");
 const state = {
   time: "night", helpers: 1, home: null, data: null, graph: null,
-  area: params.get("area") ?? "inland_osm",
+  area: params.get("area") ?? "us",
+  pinned: null,
   item: Object.hasOwn(ITEMS, requestedItem) ? requestedItem : "aed",
 };
 const centres = {
@@ -34,10 +36,23 @@ const extraAreas = {
   naloxone: [{ key: "wa", title: "Seattle area · earlier map extract" }, { key: "il", title: "Central Illinois · earlier map extract" }],
 };
 const cached = new Map();
+const locationStatus = document.getElementById("location-status");
+const placeInput = document.getElementById("us-place");
+const choiceList = document.getElementById("location-choices");
+const choiceBox = document.getElementById("location-options");
+const country = { key: "us", label: "United States · choose a starting point", center: [39.5, -98.35] };
+const locationRadius = 40_000;
+let locationsRequest = 0;
+let stateAliases = new Map();
+let hospitalPacks = new Map();
+let stationPacks = new Map();
+let statePacks = new Map();
 const notes = {
   er: "In a serious emergency, call 911 or your local emergency number and follow the dispatcher.",
   pharmacy: "Map records do not establish which medicines a pharmacy stocks. Call ahead.",
   phone: "Phone records do not establish that the phone works.",
+  hospital: "Facility pins show hospitals reporting emergency services. They do not locate the emergency entrance.",
+  station: "For fire or medical response, call 911. A station point does not establish walk-in services.",
 };
 const fieldLabels = { yes: "reachable", staff: "staff needed", locked: "locked or closed", missing: "not found" };
 const limitedAccess = new Set(["no", "private", "customers", "permit", "delivery", "staff"]);
@@ -55,11 +70,27 @@ function getData(path) {
   return cached.get(path);
 }
 
+function statePack(code, item) {
+  if (item === "hospital") return hospitalPacks.get(code);
+  if (item === "station") return stationPacks.get(code);
+  return statePacks.get(code);
+}
+
 function fillAreas() {
+  const statewide = [...statePacks.values()].map(area => {
+    const pack = statePack(area.jurisdiction, state.item);
+    return {
+      ...area,
+      pack,
+      regional: true,
+      label: `${area.title} · ${(pack?.counts[state.item] ?? 0).toLocaleString()} records`,
+    };
+  });
   const global = regionalIndex
+    .filter(area => !area.key.startsWith("us-") && !area.key.startsWith("hospital-") && !area.key.startsWith("station-"))
     .filter(area => area.source_id === "osm" || (area.counts[state.item] ?? 0) > 0)
     .map(area => ({
-      ...area, regional: true,
+      ...area, pack: area, regional: true,
       label: `${area.title} (${area.counts[state.item] ?? 0} records)`,
     }));
   const world = ["bleed", "naloxone"].includes(state.item) ? [{
@@ -71,11 +102,17 @@ function fillAreas() {
     ...area, label: `${area.title}${state.item === "aed" ? " · model demo" : " · earlier map extract"}`,
     center: area.center ?? centres[area.key], regional: false,
   }));
-  options = new Map([...global, ...older].map(area => [area.key, area]));
-  if (!options.has(state.area)) {
-    state.area = global.find(area => area.counts[state.item] > 0)?.key ?? options.keys().next().value;
-  }
-  select.replaceChildren(...[...options].map(([key, area]) => new Option(area.label, key)));
+  options = new Map([country, ...statewide, ...global, ...older].map(area => [area.key, area]));
+  if (!options.has(state.area)) state.area = country.key;
+  const groups = [["U.S. states and territories", statewide], ["Source snapshots", global], ["Earlier extracts", older]];
+  select.replaceChildren(new Option(country.label, country.key), ...groups
+    .filter(([, entries]) => entries.length)
+    .map(([label, entries]) => {
+      const group = document.createElement("optgroup");
+      group.label = label;
+      group.append(...entries.map(area => new Option(area.label, area.key)));
+      return group;
+    }));
   select.value = state.area;
 }
 
@@ -95,7 +132,9 @@ function evidence(row) {
 
 function description(row) {
   const details = [row.name, row.where, row.coordinate_kind === "feature_center" ? "Approximate feature center" : "",
-    row.coordinate_kind === "registry_point" ? "Registry point; placement may be inside" : ""].filter(Boolean);
+    row.coordinate_kind === "registry_point" ? "Registry point; placement may be inside" : "",
+    row.coordinate_kind === "facility_point" ? "Facility point. Entrance not identified" : "",
+    row.coordinate_kind === "address_geocode" ? "Approximate address point. Entrance not identified" : ""].filter(Boolean);
   return details.map(esc).join("<br>");
 }
 
@@ -112,19 +151,56 @@ function sourceNote(source) {
   const asOf = source.extract_timestamp?.slice(0, 10) ?? source.fetched_on;
   return `<p class="small">${sourceLink(source.url, source.attribution)} · ${sourceLink(source.license_url, source.license)}
     ${asOf ? ` · Snapshot ${esc(asOf)}` : ""}
-    ${source.extract_url ? ` · ${sourceLink(source.extract_url, "Extract boundary")}` : ""}
+    ${source.extract_url ? ` · ${sourceLink(source.extract_url, "Source extract")}` : ""}
+    ${source.geometry_url ? ` · ${sourceLink(source.geometry_url, "Coordinate source")}` : ""}
+    ${source.geocoder_url ? ` · ${sourceLink(source.geocoder_url, "Address geocoder")}` : ""}
     ${source.note ? `<br>${esc(source.note)}` : ""}</p>`;
 }
 
-async function devicesFor(area, item) {
-  const close = row => Math.abs(row.lat - area.center[0]) < .35 && Math.abs(row.lon - area.center[1]) < .45;
+async function devicesFor(area, item, pinned) {
+  const center = pinned?.point ?? area.center;
+  const close = row => Math.abs(row.lat - center[0]) < .35 && Math.abs(row.lon - center[1]) < .45;
   const mine = read().filter(row => row.kind === item && close(row)).map((row, i) => ({
     ...row, id: `field-${i}`, field: row.reach,
   }));
   if (area.regional) {
-    const snapshot = await getData(`regions/${area.key}`);
+    if (!area.pack) return { rows: mine, sources: [], sourceCount: 0, model: false };
+    const snapshot = await getData(`regions/${area.pack.key}`);
     const records = snapshot.records.filter(row => row.kind === item);
-    return { rows: [...records, ...mine], source: snapshot.source, sourceCount: records.length, model: false };
+    const byIdentity = new Map(records.map(row => [resourceIdentity(snapshot, row), row]));
+    const sources = [snapshot.source];
+    const related = [];
+    if (pinned && area.jurisdiction) {
+      for (const code of pinned.neighbors) {
+        if (code === area.jurisdiction.toLowerCase()) continue;
+        const pack = statePack(code.toUpperCase(), item);
+        if (pack?.counts[item]) related.push({ key: pack.key, clip: true });
+      }
+    }
+    if (item === "aed" && (area.jurisdiction === "DC" || pinned?.neighbors.includes("dc")) &&
+      regionalIndex.some(region => region.key === "dc_registry")) {
+      related.push({ key: "dc_registry", clip: area.jurisdiction !== "DC" });
+    }
+    const nearby = await Promise.allSettled(related.map(pack => getData(`regions/${pack.key}`)));
+    let missing = false;
+    for (const [i, result] of nearby.entries()) {
+      if (result.status === "rejected") {
+        missing = true;
+        continue;
+      }
+      const other = result.value;
+      const candidates = other.records.filter(row => row.kind === item);
+      const rows = related[i].clip ? nearbyResourceRows(candidates, pinned.point, locationRadius) : candidates;
+      if (rows.length) sources.push(other.source);
+      for (const row of rows) {
+        const id = resourceIdentity(other, row);
+        if (!byIdentity.has(id)) byIdentity.set(id, row);
+      }
+    }
+    return {
+      rows: [...byIdentity.values(), ...mine], source: snapshot.source, sources,
+      sourceCount: byIdentity.size, coverage: snapshot.coverage, model: false, missing,
+    };
   }
 
   if (item === "aed") {
@@ -139,10 +215,19 @@ async function devicesFor(area, item) {
   return { rows: [...records, ...mine], sourceCount: records.length, model: false };
 }
 
+function resourceIdentity(snapshot, row) {
+  if (snapshot.source.id === "osm") {
+    if (/^(node|way)\/\d+$/.test(row.id)) return "osm:" + row.id;
+    return `archive:${row.kind}:${row.lat}:${row.lon}:${row.name}`;
+  }
+  return `${snapshot.source.id}:${row.id}`;
+}
+
 async function open() {
   const area = options.get(state.area);
   if (!area) return;
   const item = state.item;
+  const pinned = state.pinned;
   const ticket = ++request;
   state.graph = null;
   state.graphUnavailable = false;
@@ -151,22 +236,33 @@ async function open() {
   out.innerHTML = `<p class="small">Loading records…</p>`;
   dots?.clearLayers();
   lines?.clearLayers();
-  document.body.classList.toggle("listing", area.regional || item !== "aed");
-  document.getElementById("route-assumptions").hidden = area.regional || item !== "aed";
+  const listing = area.key === country.key || area.regional || item !== "aed";
+  document.body.classList.toggle("listing", listing);
+  document.getElementById("route-assumptions").hidden = listing;
+  if (area.key === country.key) {
+    out.innerHTML = `<p>Use your location, enter a U.S. city or ZIP code, or choose a state. You can also click a U.S. location on the map.</p>`;
+    map?.setView(country.center, 4);
+    return;
+  }
   try {
-    const data = await devicesFor(area, item);
+    const data = await devicesFor(area, item, pinned);
     if (ticket !== request) return;
     state.data = data;
-    state.home = area.center;
-    if (map) map.setView(area.center, area.regional ? 13 : 14);
+    state.home = pinned?.point ?? area.center;
+    if (map) map.setView(state.home, pinned ? 14 : area.jurisdiction ? (area.jurisdiction === "AK" ? 4 : 7) : area.regional ? 13 : 14);
     update();
   } catch {
     if (ticket === request) out.innerHTML = "<p>Records for this area could not be loaded. Try another area or reload.</p>";
     return;
   }
-  if (area.walk) {
+  const [lat, lon] = state.home;
+  const pilot = area.walk ?? (
+    lat >= 34.035 && lat <= 34.079 && lon >= -117.211 && lon <= -117.154 ? "redlands" :
+      lat >= 38.893 && lat <= 38.915 && lon >= -77.051 && lon <= -77.017 ? "dc" : null
+  );
+  if (pilot) {
     try {
-      const graph = await getData(`walk-${area.walk}`);
+      const graph = await getData(`walk-${pilot}`);
       if (ticket !== request) return;
       state.graph = createWalkGraph(graph);
       update();
@@ -192,6 +288,10 @@ function drawMarkers(rows) {
 }
 
 function place(point) {
+  if (state.area === country.key || options.get(state.area)?.jurisdiction) {
+    openAt(point);
+    return;
+  }
   if (!state.data) return;
   state.home = point;
   update();
@@ -202,7 +302,7 @@ function distanceText(m) {
 }
 
 function directory(rows) {
-  const { source, sourceCount } = state.data;
+  const { source, sourceCount, sources, coverage, missing } = state.data;
   const mapNetwork = state.graph?.from(state.home);
   const ranked = rows.map(row => {
     const point = position(row);
@@ -216,8 +316,10 @@ function directory(rows) {
     return aRestricted - bRestricted || sortDistance(a) - sortDistance(b);
   });
   const countLabel = sourceCount === 1 ? "source record" : "source records";
-  const counts = `<p class="small"><b>${sourceCount.toLocaleString()} ${countLabel}</b> in this snapshot.${rows.length > maxMarkers ? ` Map shows at most ${maxMarkers} nearby markers.` : ""}</p>`;
-  const zero = "<p>No records matched in this snapshot. Coverage can be incomplete.</p>";
+  const counts = `<p class="small"><b>${sourceCount.toLocaleString()} ${countLabel}</b> in scope.${rows.length > maxMarkers ? ` Map shows at most ${maxMarkers} nearby markers.` : ""}</p>`;
+  const support = state.item === "naloxone" ?
+    ` <a href="https://www.cdc.gov/overdose-prevention/reversing-overdose/about-naloxone.html">CDC information on finding naloxone</a>.` : "";
+  const zero = `<p>No records matched in this snapshot. Coverage can be incomplete.${support}</p>`;
   const graphNote = mapNetwork
     ? `<p class="small">Walk estimates use mapped outdoor paths at ${WALK_SPEED} m/s. Approach, entrances and access may differ.${outsideGraph ? " No mapped walk was found for these records." : ""}</p>`
     : `<p class="small">Distances are straight-line estimates.${state.graphUnavailable ? " The pedestrian pilot did not load." : ""}</p>`;
@@ -238,8 +340,12 @@ function directory(rows) {
     return `<li style="--c:${color}"><h4>${esc(travel)}</h4>${esc(label)}${details ? `<br>${details}` : ""}
       ${osmUrl ? `<br>${sourceLink(osmUrl, "Open map record")}` : ""}</li>`;
   }).join("");
+  const sourceText = sources?.length ? sources.map(sourceNote).join("") : (sources ? "" : sourceNote(source));
+  const unmatched = coverage?.without_unique_address_match;
+  const coverageText = unmatched ? `<p class="small">${unmatched} additional reporting hospitals in this jurisdiction could not be placed from the two sources.</p>` : "";
+  const neighborNote = missing ? "<p class='small'>Some nearby state data did not load.</p>" : "";
   out.innerHTML = counts + (notes[state.item] ? `<p class="small">${esc(notes[state.item])}</p>` : "") +
-    (list ? graphNote + `<ol class="route">${list}</ol>` : zero) + sourceNote(source);
+    (list ? graphNote + `<ol class="route">${list}</ol>` : zero) + coverageText + neighborNote + sourceText;
 }
 
 const mins = secondsValue => {
@@ -301,12 +407,117 @@ bar.addEventListener("click", e => {
   fillAreas();
   open();
 });
-select.addEventListener("change", () => { state.area = select.value; open(); });
+
+async function openAt(point, label = "", preferredState = null, existingTicket = null) {
+  const ticket = existingTicket ?? ++locationsRequest;
+  try {
+    const boundaries = await getData("us-states");
+    if (ticket !== locationsRequest) return;
+    const neighbors = statesNear(boundaries.features, point, locationRadius);
+    const code = preferredState ?? neighbors.find(entry => entry.distance <= 10_000)?.code;
+    if (!code || !options.has(`us-${code}`)) {
+      locationStatus.textContent = "No U.S. state or territory could be matched here. Choose an area manually.";
+      return;
+    }
+    choiceBox.hidden = true;
+    state.area = `us-${code}`;
+    state.pinned = { point, neighbors: neighbors.map(entry => entry.code) };
+    select.value = state.area;
+    locationStatus.textContent = label || `Showing nearby records around the selected point in ${options.get(state.area).title}.`;
+    open();
+  } catch {
+    if (ticket === locationsRequest) locationStatus.textContent = "State boundaries could not be loaded. Choose a state manually.";
+  }
+}
+
+document.getElementById("us-location").addEventListener("submit", async event => {
+  event.preventDefault();
+  const ticket = ++locationsRequest;
+  const input = placeInput.value.trim();
+  choiceBox.hidden = true;
+  if (!input) return;
+  const point = coordinateInput(input);
+  if (point) return openAt(point, "Showing nearby records around the coordinates you entered.", null, ticket);
+  try {
+    if (/^\d{5}$/.test(input)) {
+      const { zips } = await getData("us-zips");
+      if (ticket !== locationsRequest) return;
+      if (Object.hasOwn(zips, input)) return openAt(zips[input], `Starting at the approximate Census point for ZIP area ${input}.`, null, ticket);
+      locationStatus.textContent = "That ZIP code has no Census ZIP-area point. Search by city or use your location.";
+      return;
+    }
+    const { places } = await getData("us-places");
+    if (ticket !== locationsRequest) return;
+    const matches = findPlaces(places, input, stateAliases);
+    if (!matches.length) {
+      locationStatus.textContent = "No place matched. Try a city and two-letter state code.";
+      return;
+    }
+    if (matches.length === 1) {
+      const [name, code, lat, lon] = matches[0];
+      return openAt([lat, lon], `Starting in ${name}, ${code}.`, code.toLowerCase(), ticket);
+    }
+    choiceList.replaceChildren(new Option("Choose a matching place", ""), ...matches.map(([name, code, lat, lon]) =>
+      new Option(`${name}, ${code}`, JSON.stringify([name, code, lat, lon]))));
+    choiceBox.hidden = false;
+    locationStatus.textContent = "Several places match your search.";
+  } catch {
+    if (ticket === locationsRequest) locationStatus.textContent = "The location directory could not be loaded. Choose a state manually.";
+  }
+});
+
+choiceList.addEventListener("change", () => {
+  if (!choiceList.value) return;
+  const [name, code, lat, lon] = JSON.parse(choiceList.value);
+  openAt([lat, lon], `Starting in ${name}, ${code}.`, code.toLowerCase());
+});
+
+document.getElementById("use-location").addEventListener("click", () => {
+  const ticket = ++locationsRequest;
+  choiceBox.hidden = true;
+  if (!navigator.geolocation) {
+    locationStatus.textContent = "Location is unavailable in this browser. Enter a city or ZIP code.";
+    return;
+  }
+  locationStatus.textContent = "Waiting for your browser to share your location…";
+  navigator.geolocation.getCurrentPosition(
+    ({ coords }) => {
+      if (ticket === locationsRequest) {
+        const note = coords.accuracy > 1000
+          ? "Your device reported an approximate location. Click the map or enter a city to refine it."
+          : "Showing records near your current location.";
+        openAt([coords.latitude, coords.longitude], note, null, ticket);
+      }
+    },
+    error => {
+      if (ticket !== locationsRequest) return;
+      locationStatus.textContent = error.code === 1
+        ? "Location permission was denied. Enter a city or ZIP code."
+        : "Your location could not be found. Enter a city or ZIP code.";
+    },
+    { timeout: 10_000, maximumAge: 60_000 },
+  );
+});
+
+select.addEventListener("change", () => {
+  locationsRequest += 1;
+  state.area = select.value;
+  state.pinned = null;
+  choiceBox.hidden = true;
+  locationStatus.textContent = "";
+  open();
+});
 if (map) map.on("click", e => place([e.latlng.lat, e.latlng.lng]));
 
 Promise.allSettled([getData("region-index"), getData("areas")]).then(([index, older]) => {
   if (index.status === "fulfilled") regionalIndex = index.value.regions;
   if (older.status === "fulfilled") legacyAreas = older.value;
+  statePacks = new Map(regionalIndex.filter(area => area.key.startsWith("us-")).map(area => [area.jurisdiction, area]));
+  hospitalPacks = new Map(regionalIndex.filter(area => area.key.startsWith("hospital-")).map(area => [area.jurisdiction, area]));
+  stationPacks = new Map(regionalIndex.filter(area => area.key.startsWith("station-")).map(area => [area.jurisdiction, area]));
+  stateAliases = new Map([...statePacks].flatMap(([code, area]) => [
+    [code.toLowerCase(), code.toLowerCase()], [area.title.toLowerCase(), code.toLowerCase()],
+  ]));
   fillAreas();
   open();
 });

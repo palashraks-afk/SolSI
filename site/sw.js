@@ -1,6 +1,10 @@
-const CACHE = "fr-v2";
+const CACHE = "fr-v3";
 const CORE = [
   "./find.html",
+  "./",
+  "./index.html",
+  "./assets/js/help.js",
+  "./assets/js/triage.js",
   "./data/region-index.json",
   "./data/areas.json",
   "./assets/css/style.css",
@@ -11,6 +15,8 @@ const CORE = [
   "./assets/js/chance.js",
   "./assets/js/route.js",
   "./assets/js/walk.js",
+  "./assets/js/us-location.js",
+  "./data/us-states.json",
 ];
 
 self.addEventListener("install", event => {
