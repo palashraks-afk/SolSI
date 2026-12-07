@@ -16,7 +16,7 @@ export const TUTORIALS = {
 
 const params = new URLSearchParams(location.search);
 const practice = params.get("practice") === "1";
-const from = params.get("from");
+const from = ["find", "help"].find(source => source === params.get("from"));
 shell(practice ? "first-aid.html" : "index.html");
 document.body.classList.toggle("help-practice", practice);
 
@@ -24,12 +24,12 @@ const $ = id => document.getElementById(id);
 const view = $("tutorial-view");
 const host = location.hostname.toLowerCase();
 // Same rule as Help: a real tel: link only on a public HTTPS site, never in practice.
-const canDial = !practice && location.protocol === "https:" && !(host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host === "[::1]" || /^127\./.test(host));
+const canDial = !practice && location.protocol === "https:" && !/^(?:localhost|\[::1\])$|\.localhost$|\.local$|^127\.|\.preview\.chatgpt\.site$/i.test(host);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 function callBar() {
   $("tutorial-call").innerHTML = canDial
-    ? `<a class="call" href="tel:911">Call 911</a>`
+    ? `<a class="call" href="tel:911">Call 911</a><p class="small">Outside the U.S., call your local emergency number.</p>`
     : `<button type="button" class="call sim" id="sim-call">${practice ? "Simulate 911 call" : "Call 911 (demo: cannot dial)"}</button><p class="small" id="sim-note" role="status"></p>`;
   $("sim-call")?.addEventListener("click", () => { $("sim-note").textContent = practice ? "Practice only. No call was placed." : "This demo cannot dial. On a phone, dial 911 directly."; });
 }
@@ -39,7 +39,14 @@ function back() {
   if (from === "find") {
     a.textContent = "← Back to the map"; a.href = "find.html";
     // Going back keeps the map where it was; a fresh visit to find.html is the fallback.
-    a.addEventListener("click", e => { if (history.length > 1 && document.referrer.includes("/find.html")) { e.preventDefault(); history.back(); } });
+    a.addEventListener("click", e => {
+      if (!document.referrer || history.length <= 1) return;
+      const previous = new URL(document.referrer);
+      if (previous.origin === location.origin && previous.pathname.endsWith("/find.html")) {
+        e.preventDefault();
+        history.back();
+      }
+    });
   }
   else if (from === "help") { a.textContent = "← Back to your steps"; a.href = "index.html#journey"; }
   else if (from === "devices") { a.textContent = "← Devices"; a.href = "devices.html#" + (location.hash.slice(1) || "devices"); }
@@ -69,6 +76,14 @@ function message(title, body, links = []) {
 }
 
 const practiceHref = key => `tutorial.html?practice=1${from ? "&from=" + from : ""}#${key}`;
+const hasApprovedVersion = (card, key) => card && isApproved(card) && params.get("approved") === `${key}@${card.version}`;
+
+function awaitReview(key) {
+  message("Steps awaiting clinical review", [
+    "Emergency instructions require a clinically reviewed version that matches the device.",
+    "Follow the dispatcher and read the instructions printed on the device."],
+  [[practiceHref(key), "Open the practice version"]]);
+}
 
 /** A question asked before any steps, when the steps depend on the person's age or the exact device. */
 function ask(key, t) {
@@ -105,12 +120,7 @@ function ask(key, t) {
 /** One step per screen with large Back and Next buttons, or every step in a list. */
 function steps(key, t, card, artKey = t.card) {
   if (!card) return message("Not available", "This tutorial could not be found.");
-  if (!canShowCard(card, practice)) {
-    return message("Steps awaiting clinical review", [
-      "These steps have not been signed off by a clinician yet, so they are only shown in practice.",
-      "Right now: follow the dispatcher and the instructions printed on the device."],
-      [[practiceHref(key), "Open the practice version (not for emergencies)"]]);
-  }
+  if (!canShowCard(card, practice) || (!practice && !hasApprovedVersion(card, artKey))) return awaitReview(key);
   const art = ART[ART_FOR[artKey] ?? ART_FOR[key] ?? key] ?? [];
   const total = card.steps.length;
   let i = 0, list = false;
@@ -172,13 +182,18 @@ function open() {
   $("tutorial-mode").textContent = practice ? "Practice demo. Not for emergencies." : "Call first. Follow the dispatcher.";
   const findLink = $("tutorial-find");
   findLink.hidden = !t || from === "find";
-  if (t) findLink.href = `find.html?item=${t.find}&near=1&from=tutorial`;
+  if (t) findLink.href = `find.html?item=${t.find}&near=1&from=tutorial${practice ? "&practice=1" : ""}`;
   if (!t) {
     view.replaceChildren();
     const pick = document.createElement("div"); pick.className = "situation-grid";
     for (const [k, v] of Object.entries(TUTORIALS)) pick.append(Object.assign(document.createElement("a"), { className: "situation-link", href: (practice ? "?practice=1" : "") + "#" + k, textContent: v.name }));
     view.append(heading("Choose the equipment"), pick);
     return;
+  }
+  if (!practice) {
+    const available = t.card ? hasApprovedVersion(FIRST_AID[t.card], t.card)
+      : Object.entries(DEVICES).some(([id, card]) => hasApprovedVersion(card, id));
+    if (!available) return awaitReview(key);
   }
   if (t.ask) ask(key, t); else steps(key, t, FIRST_AID[t.card]);
 }

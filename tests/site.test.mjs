@@ -44,6 +44,8 @@ test("unclear or mixed words never force a single card", () => {
 test("imported field files cannot smuggle bad records", () => {
   assert.equal(clean({ kind: "rocket", reach: "yes", lat: 1, lon: 1 }), null);
   assert.equal(clean({ kind: "aed", reach: "yes", lat: "x", lon: 1 }), null);
+  assert.equal(clean({ kind: "aed", reach: "yes", lat: null, lon: "" }), null);
+  assert.equal(clean({ kind: "aed", reach: "yes", lat: "34", lon: "-117" }).lat, 34);
   assert.equal(clean({ kind: "aed", reach: "yes", lat: 34, lon: -117, where: "a".repeat(999) }).where.length, 120);
 });
 

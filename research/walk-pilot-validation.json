@@ -1,0 +1,32 @@
+{
+  "redlands": {
+    "region": "inland_osm",
+    "method": "mapped outdoor graph compared with 1.3 × straight-line distance",
+    "walkingMetresPerSecond": 1.4,
+    "coverage": "Graph and mapped AED coordinates only. Entrances and physical walk durations are unverified.",
+    "origins": 3,
+    "originsWithoutSnap": 0,
+    "candidateCoordinates": 0,
+    "pairsWithNetworkDistance": 0,
+    "outboundOnly": 0,
+    "noConnection": 0,
+    "medianNetworkMetres": null,
+    "medianHeuristicMetres": null,
+    "medianAbsoluteDifferenceMetres": null
+  },
+  "dc": {
+    "region": "dc_registry",
+    "method": "mapped outdoor graph compared with 1.3 × straight-line distance",
+    "walkingMetresPerSecond": 1.4,
+    "coverage": "Graph and mapped AED coordinates only. Entrances and physical walk durations are unverified.",
+    "origins": 3,
+    "originsWithoutSnap": 0,
+    "candidateCoordinates": 305,
+    "pairsWithNetworkDistance": 906,
+    "outboundOnly": 0,
+    "noConnection": 9,
+    "medianNetworkMetres": 1311,
+    "medianHeuristicMetres": 1360,
+    "medianAbsoluteDifferenceMetres": 80
+  }
+}
