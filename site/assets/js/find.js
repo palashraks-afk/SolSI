@@ -2,6 +2,7 @@ import { shell, load } from "./shell.js";
 import { ALL as ITEMS, PLACES, icon } from "./icons.js";
 import { chance as estimate, merge } from "./chance.js";
 import { CITIES, defibrillators, others } from "./world.js";
+import { route as draw, impact } from "./reel.js";
 import { read, esc } from "./store.js";
 import { plan, nearest, score, seconds, DEPTH } from "./route.js";
 shell("find.html");
@@ -13,6 +14,7 @@ const state = { time:"night", helpers:1, home:null, data:null, area:"zrh", item:
 const map = window.L ? L.map("map", {preferCanvas:true}) : null;
 if (map) L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"© OpenStreetMap contributors"}).addTo(map);
 const dots = map && L.layerGroup().addTo(map), lines = map && L.layerGroup().addTo(map);
+const ink = map && L.svg({padding:.5});   // routes are SVG so they can be drawn on
 const CENTRE = { ...Object.fromEntries(CITIES.map(([k,,lat,lon]) => [k, [lat,lon]])), bham:[52.4796,-1.9026], wa:[47.6540,-122.1535], il:[40.4842,-88.9937] };
 // Other items are mapped in different places from defibrillators, so they get their own area lists.
 const OTHER = { bleed:[["bham","Birmingham, England"],["london","London, England"]], naloxone:[["wa","Seattle area, Washington"],["il","Central Illinois"]] };
@@ -104,7 +106,8 @@ function update(){
   lines.clearLayers();
   L.circleMarker(state.home, {radius:10, color:"#15181B", weight:4, fillColor:"#E4432D", fillOpacity:1}).bindTooltip("Person needing help", {permanent:true, direction:"top"}).addTo(lines);
   ours.forEach((route, r) => {
-    L.polyline([state.home, ...route.map(d => d.pos)], {color:colors[r], weight:5, opacity:.85, dashArray:r ? "2 10" : null}).addTo(lines);
+    const line = L.polyline([state.home, ...route.map(d => d.pos)], {renderer:ink, color:colors[r], weight:5, opacity:.85, dashArray:r ? "2 10" : null}).addTo(lines);
+    draw(line.getElement(), colors[r], r*250);
     route.forEach((d,i) => L.marker(d.pos, {interactive:false, icon:L.divIcon({className:"", iconSize:[22,22], html:`<div style="width:22px;height:22px;border-radius:50%;background:${colors[r]};color:#fff;font:600 12px/22px monospace;text-align:center;border:2px solid #fff">${i+1}</div>`})}).addTo(lines));
   });
 }
@@ -124,4 +127,4 @@ document.getElementById("here").addEventListener("click", () => {
   CENTRE.here = [c.lat, c.lng]; state.area = "here"; fillAreas(); open();
 });
 select.addEventListener("change", () => { state.area = select.value; open(); });
-if (map) map.on("click", e => place([e.latlng.lat, e.latlng.lng]));
+if (map) map.on("click", e => { place([e.latlng.lat, e.latlng.lng]); impact(map, e.latlng); });

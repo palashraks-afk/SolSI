@@ -17,6 +17,8 @@ export function shell(current){
     <p>Device records © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL. Map records can be wrong, old or missing.</p>
     <p>Claude (Anthropic), an SI tool, helped design the idea, analysis and this website. See <a href="about.html">About</a>.</p>`;
   document.body.append(foot);
+  // the motion layer for this branch (its stylesheet is linked in each page)
+  import("./reel.js").then(m => m.reel(current)).catch(e => console.error("motion layer", e));
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
