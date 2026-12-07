@@ -4,16 +4,29 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Results: Fastest Reach</title>
 <link rel="icon" href="assets/logo.svg">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
 <main>
-  <section class="tunnel" id="tunnel"><div class="stick" id="tstage"><div class="words" id="words"><div><h1 id="thead">Every tile is a record.</h1><p class="lede" id="tsub">Scroll to fly through them.</p></div></div></div></section>
-  <section class="block"><h2>Three predictions, written down first.</h2>
+  <section class="dash" aria-labelledby="dash-h">
+    <div class="dash-head"><h1 id="dash-h">Research &amp; results</h1><p>Model performance, calibration and simulation, read from the saved result files. Failures are shown as they came out.</p></div>
+    <div class="panelbox">
+      <div class="tabs" id="dash-tabs" role="tablist" aria-label="Result views">
+        <button role="tab" id="tab-performance" data-k="performance" aria-controls="dash-panel">Performance</button>
+        <button role="tab" id="tab-calibration" data-k="calibration" aria-controls="dash-panel">Calibration</button>
+        <button role="tab" id="tab-simulation" data-k="simulation" aria-controls="dash-panel">Simulation</button>
+        <button role="tab" id="tab-field" data-k="field" aria-controls="dash-panel">Field check</button>
+      </div>
+      <div class="tabpanel" id="dash-panel" role="tabpanel" tabindex="0"></div>
+    </div>
+    <div class="panelbox kpis" id="dash-kpis"></div>
+  </section>
+  <section class="tunnel" id="tunnel"><div class="stick" id="tstage"><div class="words" id="words"><div><h2 id="thead">Every tile is a record.</h2><p class="lede" id="tsub">Scroll to fly through them.</p></div></div></div></section>
+  <section class="block" id="tests-block"><h2>Three predictions, written down first.</h2>
     <p class="lede" id="m-sum" style="margin-top:18px"></p>
-    <div class="tests" id="tests"></div><p class="verdict-line" id="m-verdict"></p>
+    <div class="tests" id="tests" style="scroll-margin-top:90px"></div><p class="verdict-line" id="m-verdict"></p>
     <p class="small" style="margin-top:14px">The rules for these tests are in model/PROTOCOL.md, saved in the project history before the new regions were used.</p></section>
   <section class="block" style="background:#fff"><h2>Guessing missing hours.</h2>
     <div class="chart" id="chart"></div><p class="small" style="margin-top:12px">Balanced accuracy: 50% is no better than guessing. "Exploratory" rows were not predicted in advance.</p>
@@ -43,6 +56,7 @@
     <p class="small" style="margin-top:14px">Volunteer map data leans heavily toward Europe. Treat results for places with few records, including much of the United States, as weak evidence.</p></section>
 </main>
 <script type="module">import { shell } from "./assets/js/shell.js"; shell("results.html");</script>
+<script type="module" src="assets/js/dash.js"></script>
 <script type="module" src="assets/js/results.js"></script>
 </body>
 </html>

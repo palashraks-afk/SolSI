@@ -20,7 +20,7 @@ if (s){
   const c = sun.shadow.camera; c.left = c.bottom = -40; c.right = c.top = 40; c.far = 90;
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 300), mat(0xD3CCBB, .95)); ground.rotation.x = -Math.PI/2; ground.position.z = -80; ground.receiveShadow = true; scene.add(ground);
   const road = new THREE.Mesh(new THREE.PlaneGeometry(9, 220), mat(0x2A3036, .9)); road.rotation.x = -Math.PI/2; road.position.set(0,.02,-80); road.receiveShadow = true; scene.add(road);
-  for (let i = 0; i < 60; i++){ const d = new THREE.Mesh(new THREE.PlaneGeometry(.25, 1.6), new THREE.MeshBasicMaterial({color:0xF6F2E9})); d.rotation.x = -Math.PI/2; d.position.set(0,.04,22-i*3.4); scene.add(d); }
+  for (let i = 0; i < 60; i++){ const d = new THREE.Mesh(new THREE.PlaneGeometry(.25, 1.6), new THREE.MeshBasicMaterial({color:0xFAF7F2})); d.rotation.x = -Math.PI/2; d.position.set(0,.04,22-i*3.4); scene.add(d); }
   // buildings with painted windows
   let seed = 4; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
   const wins = ["#CFC5B0","#BFB6A2","#E3D9C4","#A9B3B1"].map(col => paint(128, 256, (g,w,h) => { g.fillStyle = col; g.fillRect(0,0,w,h); g.fillStyle = "#31404d"; for (let y = 18; y < h-30; y += 34) for (let x = 14; x < w-20; x += 28) g.fillRect(x,y,16,20); }));
@@ -31,21 +31,21 @@ if (s){
   }
   const door = (x, z, open, title) => {
     const g = new THREE.Group();
-    const wall = new THREE.Mesh(rounded(2.6, 3.4, .5, .12), mat(0xF6F2E9)); wall.position.y = 1.8;
-    const leaf = new THREE.Mesh(rounded(1.5, 2.4, .2, .06), mat(open ? 0x0F7A55 : 0x7D838A, .5)); leaf.position.set(0,1.35,.38);
-    const sign = new THREE.Sprite(new THREE.SpriteMaterial({map:paint(512,128,(g,w,h)=>{ g.fillStyle = open ? "#0F7A55" : "#E4432D"; g.roundRect(0,0,w,h,26); g.fill(); g.fillStyle="#fff"; g.font="700 52px 'IBM Plex Mono', monospace"; g.textAlign="center"; g.fillText(title,w/2,82); })}));
+    const wall = new THREE.Mesh(rounded(2.6, 3.4, .5, .12), mat(0xFAF7F2)); wall.position.y = 1.8;
+    const leaf = new THREE.Mesh(rounded(1.5, 2.4, .2, .06), mat(open ? 0x15803D : 0x7D838A, .5)); leaf.position.set(0,1.35,.38);
+    const sign = new THREE.Sprite(new THREE.SpriteMaterial({map:paint(512,128,(g,w,h)=>{ g.fillStyle = open ? "#15803D" : "#DC2626"; g.roundRect(0,0,w,h,26); g.fill(); g.fillStyle="#fff"; g.font="700 52px 'IBM Plex Mono', monospace"; g.textAlign="center"; g.fillText(title,w/2,82); })}));
     sign.scale.set(3.8,.95,1); sign.position.set(0,4.4,.2);
     wall.castShadow = true; g.add(wall, leaf, sign); g.position.set(x,0,z); g.rotation.y = x < 0 ? .75 : -.75; scene.add(g); return {g, sign};
   };
   const near = door(-6.2, -14, false, "LOCKED"), far = door(6.2, -40, true, "24/7");
   const person = new THREE.Group();
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.1,.12,12,48), mat(0xE4432D)); ring.rotation.x = Math.PI/2; ring.position.y = .15;
-  const beacon = new THREE.Mesh(new THREE.ConeGeometry(.55,1.4,24), mat(0xE4432D)); beacon.rotation.x = Math.PI; beacon.position.y = 2.4; person.add(ring, beacon); person.position.set(0,0,2); scene.add(person);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.1,.12,12,48), mat(0xDC2626)); ring.rotation.x = Math.PI/2; ring.position.y = .15;
+  const beacon = new THREE.Mesh(new THREE.ConeGeometry(.55,1.4,24), mat(0xDC2626)); beacon.rotation.x = Math.PI; beacon.position.y = 2.4; person.add(ring, beacon); person.position.set(0,0,2); scene.add(person);
   const path = (pts, color) => { const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))); const geo = new THREE.TubeGeometry(curve, 120, .16, 8); const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({color})); scene.add(m); return {geo, total:geo.index.count}; };
-  const r1 = path([[0,.3,2],[-1,.3,-5],[-3,.3,-11],[-5.4,.3,-13.4]], 0xE4432D), r2 = path([[0,.3,2],[2,.3,-10],[1.5,.3,-28],[5.4,.3,-39]], 0x2456C9);
+  const r1 = path([[0,.3,2],[-1,.3,-5],[-3,.3,-11],[-5.4,.3,-13.4]], 0xDC2626), r2 = path([[0,.3,2],[2,.3,-10],[1.5,.3,-28],[5.4,.3,-39]], 0x2456C9);
   // floating note cards, as in the reference page that lifts into the world
   const notes = ["hours: not listed","indoor: yes","access: unknown","last checked: ?","hours: 24/7","two helpers"].map((text,i) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(3.4,1.05), new THREE.MeshBasicMaterial({transparent:true, map:paint(512,160,(g,w,h)=>{ g.fillStyle="#F6F2E9"; g.roundRect(4,4,w-8,h-8,24); g.fill(); g.strokeStyle="#15181B"; g.lineWidth=5; g.stroke(); g.fillStyle="#15181B"; g.font="600 40px 'IBM Plex Mono', monospace"; g.fillText(text,34,96); })}));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(3.4,1.05), new THREE.MeshBasicMaterial({transparent:true, map:paint(512,160,(g,w,h)=>{ g.fillStyle="#FAF7F2"; g.roundRect(4,4,w-8,h-8,24); g.fill(); g.strokeStyle="#0F172A"; g.lineWidth=5; g.stroke(); g.fillStyle="#0F172A"; g.font="600 40px 'IBM Plex Mono', monospace"; g.fillText(text,34,96); })}));
     m.position.set((i%2 ? 1:-1)*(3.4+i*.15), 4.6 + (i%3)*1.1, -6 - i*6.4); scene.add(m); return m;
   });
   s.run(t => {
@@ -70,7 +70,7 @@ const host = document.getElementById("genie");
 const g = stage(host, {fov:30, z:16});
 if (g){
   const {scene, camera} = g;
-  const STEPS = [["01","Read the record","#F6F2E9","#15181B"],["02","Estimate the doubt","#E4432D","#ffffff"],["03","Plan the order","#F6F2E9","#15181B"],["04","Split the helpers","#0F7A55","#ffffff"]];
+  const STEPS = [["01","Read the record","#FAF7F2","#0F172A"],["02","Estimate the doubt","#DC2626","#ffffff"],["03","Plan the order","#FAF7F2","#0F172A"],["04","Split the helpers","#15803D","#ffffff"]];
   const uniforms = {pinch:{value:0}, reach:{value:4.2}};
   const GAP = 3.7, cards = STEPS.map(([n,title,bg,fg], i) => {
     const tex = paint(1024, 512, (c,w,h) => { c.fillStyle = bg; c.roundRect(0,0,w,h,46); c.fill(); c.fillStyle = fg; c.globalAlpha=.65; c.font = "600 44px 'IBM Plex Mono', monospace"; c.fillText(n, 62, 108); c.globalAlpha=1; c.font = "800 92px 'Bricolage Grotesque', sans-serif"; c.fillText(title, 58, 400); c.lineWidth=10; c.strokeStyle=fg; c.globalAlpha=.25; for (let k=0;k<4;k++){ c.beginPath(); c.arc(w-170, 175, 34+k*30, 0, 7); c.stroke(); } });

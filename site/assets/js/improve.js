@@ -12,7 +12,7 @@ if (map) L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:
 const heat = map && L.layerGroup().addTo(map), pins = map && L.layerGroup().addTo(map);
 let layer = "now", state = null;
 
-const colour = s => s < 240 ? "#0F7A55" : s < 480 ? "#C98A0B" : "#E4432D";
+const colour = s => s < 240 ? "#16A34A" : s < 480 ? "#F59E0B" : "#DC2626";
 const mins = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
 const where = d => d.where ? esc(d.where) : "No description on the map";
 
@@ -46,14 +46,14 @@ function draw(){
     // With so little mapped, any percentage would describe the map and not the street.
     heat?.clearLayers();
     out.innerHTML = `<div class="verdict"><div class="big">${inside}</div><p>defibrillator${inside === 1 ? " is" : "s are"} on the public map in this box. That is too few to say where help is slow.</p><p class="small">The first job here is to find what really exists and record it on the <a href="field.html">Field check</a> page.</p></div>`;
-    if (map) for (const d of devices) L.circleMarker(d.pos, {radius:6, color:"#15181B", weight:2, fillOpacity:1, fillColor:"#fff"}).bindTooltip(where(d)).addTo(pins);
+    if (map) for (const d of devices) L.circleMarker(d.pos, {radius:6, color:"#0F172A", weight:2, fillOpacity:1, fillColor:"#fff"}).bindTooltip(where(d)).addTo(pins);
     return;
   }
   if (layer === "now"){
     const slow = times.filter(t => t >= 480).length / times.length;
     const mid = [...times].sort((a,b) => a-b)[times.length >> 1];
     out.innerHTML = `<div class="verdict"><div class="big">${Math.round(slow*100)}%</div><p>of spots here expect more than 8 minutes to get a defibrillator and bring it back at night.</p><p class="small">Typical spot: ${mid >= 719 ? "12+ minutes" : mins(mid)}. ${inside} devices mapped in the box.</p></div>`;
-    if (map) for (const d of devices) L.circleMarker(d.pos, {radius:5, color:"#fff", weight:1.5, fillOpacity:1, fillColor:d.p >= .9 ? "#15181B" : d.shut ? "#7D838A" : "#fff"}).bindTooltip(`${d.hours ? esc(d.hours) : "No hours listed"}<br>${where(d)}`).addTo(pins);
+    if (map) for (const d of devices) L.circleMarker(d.pos, {radius:5, color:"#fff", weight:1.5, fillOpacity:1, fillColor:d.p >= .9 ? "#0F172A" : d.shut ? "#64748B" : "#fff"}).bindTooltip(`${d.hours ? esc(d.hours) : "No hours listed"}<br>${where(d)}`).addTo(pins);
     return;
   }
   const checking = layer === "check", list = (checking ? state.check : state.open).slice(0, 5);
@@ -62,10 +62,10 @@ function draw(){
     : `<p><b>These are listed as closed at night.</b> They are ranked by how much sooner help would arrive if one could be reached all the time, for example from an outdoor cabinet.</p>`;
   out.innerHTML = intro + (list.length ? `<ol class="route">${list.map((v,r) => {
     const d = devices[v.i];
-    return `<li style="--c:${checking ? "#2456C9" : "#B92F1D"}"><h4>${r+1}. ${Math.max(1, Math.round(v.total / v.n))} s sooner, for ${v.n} spots</h4>${where(d)}<br><span class="small">${checking ? `Current guess: ${Math.round(d.p*100)}% reachable. Gain is the average over both answers.` : "Listed hours: " + esc(d.hours || "none")}</span>
+    return `<li style="--c:${checking ? "#2456C9" : "#B91C1C"}"><h4>${r+1}. ${Math.max(1, Math.round(v.total / v.n))} s sooner, for ${v.n} spots</h4>${where(d)}<br><span class="small">${checking ? `Current guess: ${Math.round(d.p*100)}% reachable. Gain is the average over both answers.` : "Listed hours: " + esc(d.hours || "none")}</span>
       <br><a class="link" href="field.html#${d.lat},${d.lon}">Record what you find</a></li>`;
   }).join("")}</ol>` : `<p>${checking ? "Every mapped device here already lists hours or has been checked." : "No mapped device here is listed as closed at night."}</p>`);
-  list.forEach((v,r) => pin(devices[v.i], r+1, checking ? "#2456C9" : "#B92F1D", where(devices[v.i])));
+  list.forEach((v,r) => pin(devices[v.i], r+1, checking ? "#2456C9" : "#B91C1C", where(devices[v.i])));
 }
 
 $("layer").addEventListener("click", e => {

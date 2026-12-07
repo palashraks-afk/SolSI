@@ -10,10 +10,10 @@ const model = await load("model").catch(() => null), route = await load("route")
 const tunnel = $("tunnel"), s = stage($("tstage"), {fov:78, z:0});
 if (s){
   const {scene, camera} = s;
-  scene.fog = new THREE.Fog(0xF6F2E9, 30, 100); scene.background = new THREE.Color(0xF6F2E9);
+  scene.fog = new THREE.Fog(0xFAF7F2, 30, 100); scene.background = new THREE.Color(0xFAF7F2);
   // Each tile is a small map cut from real labelled records.
   const pts = model ? model.dots : [];
-  const COLORS = [["#FFFFFF","#15181B"],["#E4432D","#ffffff"],["#0F7A55","#ffffff"],["#2456C9","#ffffff"],["#E8A317","#15181B"],["#222A33","#ffffff"]];
+  const COLORS = [["#FFFFFF","#0F172A"],["#DC2626","#ffffff"],["#15803D","#ffffff"],["#2456C9","#ffffff"],["#E8A317","#0F172A"],["#222A33","#ffffff"]];
   const faces = Array.from({length:18}, (_,k) => { const [bg,fg] = COLORS[k%COLORS.length]; const seed = pts.length ? pts[(k*211)%pts.length] : [47.4,8.5];
     return paint(320, 440, (c,w,h) => { c.fillStyle = bg; c.fillRect(0,0,w,h); const near = pts.filter(p => Math.abs(p[0]-seed[0]) < .6 && Math.abs(p[1]-seed[1]) < .8).slice(0,260);
       for (const p of near){ const x = w/2 + (p[1]-seed[1])/.8*w*.48, y = h*.45 - (p[0]-seed[0])/.6*h*.4; c.beginPath(); c.arc(x,y,p[2]?8:6,0,7); if (p[2]){ c.fillStyle = fg; c.fill(); } else { c.strokeStyle = fg; c.lineWidth = 3; c.stroke(); } }

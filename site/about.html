@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>About: Fastest Reach</title>
 <link rel="icon" href="assets/logo.svg">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
@@ -14,7 +14,7 @@
     <div class="hero-copy">
       <h1>The nearest one may be <em>locked.</em></h1>
       <p class="lede">Fastest Reach works out which lifesaving item you can actually get to, and sends two helpers different ways when nobody knows.</p>
-      <div class="row"><a class="btn red" href="find.html">Try the route chooser</a><a class="btn ghost" href="index.html">Get first-aid steps</a></div>
+      <div class="row"><a class="btn" href="find.html">Try the route chooser</a><a class="btn ghost" href="index.html">Get first-aid steps</a></div>
       <p class="small">Move across the map to see it at night.</p>
     </div>
     <div class="liquid" id="liquid" aria-label="Map of defibrillators in Zurich. Moving the pointer shows which are not listed as open at night.">
@@ -29,6 +29,12 @@
     <div class="stat"><strong class="num" id="s-acc">–</strong><span id="s-acc-note">model test result</span></div>
   </section>
 
+  <section class="block" style="padding-bottom:0">
+    <h2>Key features</h2>
+    <div class="features" style="margin-top:24px"><a class="feature" href="find.html"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-7.2 7-12a7 7 0 0 0-14 0c0 4.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><div><h3>Find equipment</h3><p>Plans which to try first when access is uncertain, not only the nearest.</p></div></a><a class="feature" href="index.html"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg><div><h3>Take action</h3><p>Fixed first-aid steps with sources. Call 911 first.</p></div></a><a class="feature" href="results.html"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><div><h3>Explore research</h3><p>Pre-written tests, failures included, with calibration and uncertainty.</p></div></a><a class="feature" href="improve.html"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 4a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 6"/></svg><div><h3>Community impact</h3><p>Where help is slow at night, and which device to check or open.</p></div></a></div>
+    <div class="notice" style="margin-top:24px"><h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>Research prototype</h3>
+      <p>Fastest Reach is a student research project, not a verified emergency service. Equipment locations, access and time estimates may be incomplete or wrong. <b>In an emergency, always call 911.</b></p></div>
+  </section>
   <section class="block">
     <h2>Four things worth running for.</h2>
     <div class="strip" id="strip"></div>
@@ -50,7 +56,7 @@
     <div><h2 style="font-size:clamp(28px,3.4vw,46px)">Scroll to build the finder.</h2></div>
     <div class="board" id="board"></div></div></section>
   <section class="block stack">
-    <h2>What this cannot do</h2>
+    <h2 id="limits">What this cannot do</h2>
     <ul style="padding-left:20px;max-width:70ch">
       <li>It cannot know whether a door is unlocked right now, or whether a device works.</li>
       <li>"Listed 24/7" is what a volunteer recorded. Nobody on this project has verified it.</li>

@@ -33,7 +33,7 @@ function show(k, note = ""){
   stop();
   mark([k]);
   const c = CARDS[k] || MORE[k], find = CARDS[k] ? k : c.find;
-  card.innerHTML = `<article class="steps" style="--c:${ITEMS[k]?.color || "#15181B"}">${note ? `<p class="small">${note}</p>` : ""}<a class="call" href="tel:911">Call 911</a>${c.poison ? `<a class="btn" href="tel:18002221222">Call Poison Help</a>` : ""}<h2>${c.title}</h2>
+  card.innerHTML = `<article class="steps" style="--c:${ITEMS[k]?.color || "#0F172A"}">${note ? `<p class="small">${note}</p>` : ""}<a class="call" href="tel:911">Call 911</a>${c.poison ? `<a class="btn" href="tel:18002221222">Call Poison Help</a>` : ""}<h2>${c.title}</h2>
     <ol>${c.steps.map(s => `<li>${s}</li>`).join("")}</ol>
     <div class="row"><button class="btn" id="read">Read aloud</button>${c.beat ? `<button class="btn red" id="beat">Start 110 beat</button><span id="pulse" class="pulse" hidden></span>` : ""}${find ? `<a class="btn ghost" href="find.html?item=${find}">Find one nearby</a>` : ""}</div>
     <p class="small">Sources: ${c.sources.map(([n,u]) => `<a href="${u}">${n}</a>`).join(" · ")}. Not yet reviewed by an instructor.</p></article>`;
@@ -53,5 +53,5 @@ document.getElementById("say").addEventListener("submit", e => {
   const found = match(document.getElementById("words").value);
   if (found.length === 1) return show(found[0], "Matched from your words. Wrong card? Pick another above.");
   stop(); mark(found);
-  card.innerHTML = `<article class="steps" style="--c:#15181B"><a class="call" href="tel:911">Call 911</a><h2>${found.length ? "More than one could fit." : "I can't tell from that."}</h2><p>${found.length ? "The matching cards are highlighted above. Pick one." : "Pick a card above, and tell the 911 dispatcher what you see."}</p></article>`;
+  card.innerHTML = `<article class="steps" style="--c:#0F172A"><a class="call" href="tel:911">Call 911</a><h2>${found.length ? "More than one could fit." : "I can't tell from that."}</h2><p>${found.length ? "The matching cards are highlighted above. Pick one." : "Pick a card above, and tell the 911 dispatcher what you see."}</p></article>`;
 });

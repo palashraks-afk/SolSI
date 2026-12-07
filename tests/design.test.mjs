@@ -10,8 +10,8 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
 
 test("text token pairs meet WCAG AA", () => {
   const white = "#FFFFFF";
-  for (const [fg, bg] of [["ink", "paper"], ["ink", "paper-2"], ["ink-2", "paper"], ["ink-2", "paper-2"], ["red-d", "paper"], ["red-d", "paper-2"]])
+  for (const [fg, bg] of [["ink", "paper"], ["ink", "paper-2"], ["ink-2", "paper"], ["ink-2", "paper-2"], ["red-d", "paper"], ["red-d", "paper-2"], ["red-d", "red-soft"], ["primary", "surface"], ["primary", "paper"], ["primary", "primary-soft"]])
     assert.ok(ratio(token(fg), token(bg)) >= 4.5, `${fg} on ${bg}: ${ratio(token(fg), token(bg)).toFixed(2)}`);
-  for (const bg of ["action", "open", "shut"])
+  for (const bg of ["action", "open", "shut", "primary", "primary-d"])
     assert.ok(ratio(white, token(bg)) >= 4.5, `white on ${bg}: ${ratio(white, token(bg)).toFixed(2)}`);
 });

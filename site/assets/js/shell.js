@@ -1,9 +1,10 @@
 // Shared header, footer and small helpers used by every page.
 export const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const PAGES = [["index.html","Help"],["find.html","Find"],["improve.html","Improve"],["about.html","About"]];
+const PAGES = [["find.html","Find equipment"],["index.html","Learn & take action"],["results.html","Research & results"],["improve.html","Community impact"],["about.html","About"]];
 
-export const MARK = `<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><ellipse class="mring" cx="32" cy="60" rx="20" ry="7"/><g class="mpin"><path fill="#E4432D" d="M32 2C18.2 2 7 13 7 26.6 7 44 27.4 59.6 30.4 61.8a2.7 2.7 0 0 0 3.2 0C36.6 59.6 57 44 57 26.6 57 13 45.8 2 32 2Z"/><path class="mbolt" fill="#fff" d="M36.5 10 19.5 31.5h10.2L26 47l18.5-23H33.8Z"/></g></svg>`;
+export const MARK = `<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path fill="#DC2626" d="M24 5h16a4 4 0 0 1 4 4v11h11a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H44v11a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4V44H9a4 4 0 0 1-4-4V24a4 4 0 0 1 4-4h11V9a4 4 0 0 1 4-4z"/><path fill="#fff" d="M32 45c-9-5.6-12.5-11-12.5-15.4A6.2 6.2 0 0 1 32 26.8a6.2 6.2 0 0 1 12.5 2.8C44.5 34 41 39.4 32 45z"/></svg>`;
 
+export const WARN = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>`;
 const KIND = {"find.html":"Demo","improve.html":"Demo","field.html":"Team tool","results.html":"Research"};
 
 /** Safe to call twice: pages with 3D call it early so the header survives a library failure. */
@@ -14,7 +15,8 @@ export function shell(current){
   const head = document.createElement("header");
   head.className = "nav";
   head.innerHTML = `<a class="brand" href="index.html">${MARK}Fastest Reach</a>
-    <nav aria-label="Main">${PAGES.map(([h,t])=>`<a href="${h}"${h===current?' aria-current="page"':""}>${t}</a>`).join("")}</nav>`;
+    <nav aria-label="Main">${PAGES.map(([h,t])=>`<a href="${h}"${h===current?' aria-current="page"':""}>${t}</a>`).join("")}</nav>
+    <a class="proto" href="about.html#limits">${WARN}Research prototype</a>`;
   const main = document.querySelector("main");
   if (main){ main.id ||= "main"; main.tabIndex = -1; }
   const skip = Object.assign(document.createElement("a"), {className:"skip", href:"#" + (main?.id || "main"), textContent:"Skip to content"});

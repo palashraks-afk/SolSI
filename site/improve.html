@@ -2,26 +2,26 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Improve: Fastest Reach</title>
+<title>Community impact: Fastest Reach</title>
 <meta name="description" content="Where help is slow tonight, which defibrillator to check first, and which one to ask to have opened.">
 <link rel="icon" href="assets/logo.svg">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 <main class="finder improve">
   <div class="panel">
-    <h1>Make tonight better.</h1>
-    <p class="small">Defibrillators only, at night. Three questions about one neighbourhood.</p>
+    <h1>Community impact</h1>
+    <p class="sub">Where help is slow at night, what to check, and what to ask to have opened. Defibrillators only.</p>
     <div><label class="f" for="area">Area</label><select id="area"></select></div>
     <div class="layers" id="layer" role="group" aria-label="Layer">
       <button data-v="now" aria-pressed="true">1. Where is it slow?</button>
       <button data-v="check" aria-pressed="false">2. What to check</button>
       <button data-v="fix" aria-pressed="false">3. What to open</button>
     </div>
-    <div class="key"><span><i style="background:#0F7A55"></i>under 4 min</span><span><i style="background:#C98A0B"></i>4 to 8 min</span><span><i style="background:#E4432D"></i>over 8 min</span></div>
-    <div class="key"><span><i style="background:#15181B;border-radius:50%"></i>open 24/7</span><span><i style="background:#7D838A;border-radius:50%"></i>closes</span><span><i style="background:#fff;border:1px solid #7D838A;border-radius:50%"></i>no hours listed</span></div>
+    <div class="key"><span><i style="background:#16A34A"></i>under 4 min</span><span><i style="background:#F59E0B"></i>4 to 8 min</span><span><i style="background:#DC2626"></i>over 8 min</span></div>
+    <div class="key"><span><i style="background:#0F172A;border-radius:50%"></i>open 24/7</span><span><i style="background:#64748B;border-radius:50%"></i>closes</span><span><i style="background:#fff;border:1px solid #64748B;border-radius:50%"></i>no hours listed</span></div>
     <div id="out" aria-live="polite"></div>
     <details class="small"><summary>What this assumes, and what was tested</summary>
       <p style="margin-top:10px">Spots are spaced 150 m apart and each counts the same: we have no data on where people are or where cardiac arrests happen. One helper, straight-line distance × 1.3 at 2.5 m/s, there and back, capped at 12 minutes. Chances are the same as on the Find page. Map records can be wrong or missing.</p>
