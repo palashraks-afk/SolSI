@@ -2,6 +2,14 @@ import { isApproved, canShowCard } from "./help-cards.js";
 import { ITEMS } from "./icons.js";
 import { attachEquipmentViewer } from "./equipment-viewer.js";
 
+// Map links attach to the numbered step that mentions the equipment. Card wording stays fixed.
+const EQUIPMENT_LOOKUP = {
+  aed: { step: 0, item: "aed", label: "Find nearest AED" },
+  naloxone: { step: 1, item: "naloxone", label: "Find nearest naloxone" },
+  bleed: { step: 2, item: "bleed", label: "Find nearest bleeding-control kit" },
+  drowning: { step: 1, item: "lifering", label: "Find nearest life ring" },
+};
+
 export function createCardView(target, headingTag = "h3") {
   let timer = null, audio = null, reading = null;
   let removeModel = () => {};
@@ -95,12 +103,16 @@ export function createCardView(target, headingTag = "h3") {
       return;
     }
     clear();
+    const lookup = Object.hasOwn(EQUIPMENT_LOOKUP, key) ? EQUIPMENT_LOOKUP[key] : null;
     const review = isApproved(card) ? `Clinically reviewed on ${card.review.date}` : "Practice only · Clinical review pending";
     target.innerHTML = `<article class="steps" style="--c:${ITEMS[key]?.color ?? "#0F766E"}">
       <${headingTag} tabindex="-1">${card.title}</${headingTag}>
       ${card.model ? `<p>${card.model}</p>` : ""}
       <p class="card-review">${review}</p>
-      <ol>${card.steps.map(step => `<li>${step}</li>`).join("")}</ol>
+      <ol>${card.steps.map((step, i) => `<li><div>${step}
+        ${lookup?.step === i ? `<div class="step-map"><a class="btn ghost" href="find.html?item=${lookup.item}&amp;near=1">${lookup.label}</a>
+          <p>Opens the map and asks to use your location.</p></div>` : ""}
+      </div></li>`).join("")}</ol>
       <div class="row"><button type="button" class="btn read-card">Read aloud</button>
         ${practice && card.beat && window.AudioContext ? `<button type="button" class="btn ghost beat-card">Start practice beat</button>` : ""}
       </div>

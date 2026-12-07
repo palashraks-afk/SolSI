@@ -12,6 +12,25 @@ const note = $("observations");
 const address = $("landmark");
 const voiceStatus = $("note-voice-status");
 const stopNote = bindDictation({ button: $("speak-note"), field: note, status: voiceStatus, append: true });
+const liveLink = $("live-911-link");
+const host = location.hostname.toLowerCase();
+const localHost = host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") ||
+  host === "[::1]" || /^127\./.test(host);
+const canDial = location.protocol === "https:" && !localHost;
+let inPractice = false;
+
+function updateCallButton() {
+  const live = canDial && !inPractice;
+  if (live) liveLink.setAttribute("href", "tel:911");
+  else liveLink.removeAttribute("href");
+  $("real-call").hidden = !live;
+  $("practice-call").hidden = live;
+  $("simulation-label").textContent = inPractice
+    ? "Practice only. This button cannot dial."
+    : "Demo mode. This button cannot dial.";
+}
+
+updateCallButton();
 
 function stopVoice() {
   stopNote();
@@ -27,8 +46,8 @@ function clearPrivateFields() {
 
 function setPractice(enabled) {
   clearPrivateFields();
-  $("real-call").hidden = enabled;
-  $("practice-call").hidden = !enabled;
+  inPractice = enabled;
+  updateCallButton();
   $("practice-scenario").hidden = !enabled;
   $("simulated-response").textContent = "";
   $("toggle-practice").hidden = enabled;
@@ -39,9 +58,11 @@ function setPractice(enabled) {
   $("help-title").focus();
 }
 
-$("real-call").querySelector("a").addEventListener("click", stopVoice);
+liveLink.addEventListener("click", stopVoice);
 $("simulate-call").addEventListener("click", () => {
-  $("simulated-response").textContent = "Practice dispatcher: Where are you, and what is happening? Read your note when you’re ready.";
+  $("simulated-response").textContent = inPractice
+    ? "Practice dispatcher: Where are you, and what is happening?"
+    : "Simulated call. No call was placed.";
   stopVoice();
   $("report-title").focus();
 });

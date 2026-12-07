@@ -17,13 +17,14 @@
     <button type="button" class="practice-entry" id="exit-practice" hidden>Exit practice</button>
   </div>
   <div class="help-callbar">
-    <div id="real-call">
-      <a class="call" href="tel:911">Call 911</a>
+    <div id="real-call" hidden>
+      <a class="call" id="live-911-link">Call 911</a>
       <p>Outside the U.S., call your local emergency number.</p>
     </div>
-    <div id="practice-call" hidden>
+    <div id="practice-call">
       <button type="button" class="call" id="simulate-call">Simulate 911 call</button>
-      <p>Practice only. This button cannot dial.</p>
+      <p id="simulation-label">Demo mode. This button cannot dial.</p>
+      <noscript><p>In a real emergency, dial your emergency number directly on your phone.</p></noscript>
     </div>
   </div>
 

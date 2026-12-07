@@ -19,6 +19,8 @@ const out = $("out"), sel = $("sel"), compare = $("compare"), select = $("area")
 const placeInput = $("us-place"), choiceList = $("location-choices"), choiceBox = $("location-options"), locationStatus = $("location-status");
 const params = new URLSearchParams(location.search);
 const requestedItem = params.get("item");
+const nearestLookup = params.get("near") === "1" && Object.hasOwn(ITEMS, requestedItem);
+const lookupNames = { aed: "AED", naloxone: "naloxone", bleed: "bleeding-control kit", lifering: "life ring" };
 const state = {
   time: "night", helpers: 1, home: null, data: null, graph: null, graphUnavailable: false,
   area: params.get("area") ?? "us", pinned: null, routes: null, ranked: null, shown: null, walkFrom: null, fit: false,
@@ -208,7 +210,10 @@ function drawMap() {
       mk.getElement().addEventListener("click", e => { e.stopPropagation(); detail(row, true); });
       markers.push(mk);
     });
-    if (state.fit) fit([state.home, ...state.ranked.slice(0, 5).map(({ row }) => position(row))]);
+    if (state.fit) {
+      const focusCount = nearestLookup && state.pinned ? 1 : 5;
+      fit([state.home, ...state.ranked.slice(0, focusCount).map(({ row }) => position(row))]);
+    }
     return;
   }
   if (!state.routes) return;
@@ -237,7 +242,18 @@ const mins = s => { const w = Math.round(s); return w >= 720 ? "12+ min" : `${Ma
 const distanceText = m => m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1)} km`;
 const heading = `<h2>Selected equipment</h2>`;
 
+function updateFinderHeading() {
+  if (!nearestLookup) return;
+  const name = lookupNames[state.item] ?? ITEMS[state.item].name.toLowerCase();
+  $("finder-heading").textContent = "Find nearest " + name;
+  $("finder-intro").textContent = "Search near your location. Listings can be missing or out of date.";
+}
+
 function welcome() {
+  if (nearestLookup) {
+    sel.innerHTML = `${heading}<p class="empty">The closest mapped result will appear here after you choose a location.</p>`;
+    return;
+  }
   sel.innerHTML = `${heading}<div class="emptystate" style="margin-top:12px;text-align:left">
     <p style="font-weight:600;color:var(--ink)">Choose where help is needed.</p>
     <p style="margin-top:6px">Search a U.S. city or ZIP code, use your location, pick a state, or click the map.</p>
@@ -268,7 +284,8 @@ function detail(row, flyTo) {
   const record = src?.id === "osm" && /^(node|way)\/\d+$/.test(row.id) ? sourceLink(`https://www.openstreetmap.org/${row.id}`, "OpenStreetMap record")
     : row.field ? "Your field check (this browser)" : src ? sourceLink(src.url, src.attribution) : "OpenStreetMap contributors";
   const go = state.home ? `https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&route=${state.home[0].toFixed(5)}%2C${state.home[1].toFixed(5)}%3B${row.lat.toFixed(5)}%2C${row.lon.toFixed(5)}` : null;
-  sel.innerHTML = `<div class="swap">${heading}
+  const closest = nearestLookup && state.pinned && state.ranked?.[0]?.row === row;
+  sel.innerHTML = `<div class="swap">${closest ? "<h2>Closest mapped device</h2>" : heading}
     <div class="selhead" style="margin-top:12px">${icon(state.item, 34)}<span>${ITEMS[state.item].name}</span></div>
     <div style="margin-top:12px">${pill}</div>
     <ul class="facts" style="margin-top:16px">
@@ -289,9 +306,13 @@ function directory(rows) {
   const ranked = rows.map(row => ({ row, direct: metres(state.home, position(row)), network: state.walkFrom?.(position(row)) }));
   const outsideGraph = ranked.every(e => e.network?.method !== "network");
   const sortDistance = e => e.network?.outbound ?? e.direct;
-  ranked.sort((a, b) => Number(restricted(a.row)) - Number(restricted(b.row)) || sortDistance(a) - sortDistance(b));
+  const byDistance = nearestLookup && Boolean(state.pinned);
+  if (byDistance) ranked.sort((a, b) => a.direct - b.direct);
+  else ranked.sort((a, b) => Number(restricted(a.row)) - Number(restricted(b.row)) || sortDistance(a) - sortDistance(b));
   state.ranked = ranked;
-  const counts = `<p class="small"><b>${sourceCount.toLocaleString()} ${sourceCount === 1 ? "source record" : "source records"}</b> in scope.</p>`;
+  $("near-results-link").hidden = !byDistance || !ranked.length;
+  const counts = `<p class="small"><b>${sourceCount.toLocaleString()} ${sourceCount === 1 ? "source record" : "source records"}</b> in scope.</p>` +
+    (byDistance ? `<p class="small">Closest first by straight-line distance. Check the listed access before relying on a location.</p>` : "");
   const support = state.item === "naloxone" ? ` <a href="https://www.cdc.gov/overdose-prevention/reversing-overdose/about-naloxone.html">CDC information on finding naloxone</a>.` : "";
   const graphNote = state.walkFrom
     ? `<p class="small">Walk estimates use mapped outdoor paths at ${WALK_SPEED} m/s. Approach, entrances and access may differ.${outsideGraph ? " No mapped walk was found for these records." : ""}</p>`
@@ -301,7 +322,9 @@ function directory(rows) {
     let travel = `${distanceText(direct)} straight line`;
     if (network?.method === "network") {
       const m = Math.round(network.outbound / WALK_SPEED / 60);
-      travel = `${distanceText(network.outbound)} mapped walk · ${m < 1 ? "<1" : m} min` + (Number.isFinite(network.inbound) ? ` · ${distanceText(network.outbound + network.inbound)} round trip` : " · return path unavailable");
+      const walk = `${distanceText(network.outbound)} mapped walk · ${m < 1 ? "<1" : m} min`;
+      travel = byDistance ? `${travel} · ${walk}` : walk +
+        (Number.isFinite(network.inbound) ? ` · ${distanceText(network.outbound + network.inbound)} round trip` : " · return path unavailable");
     }
     if (network?.method === "no_connection") travel += " · no connection in the pilot graph";
     if (restricted(row)) travel = `${distanceText(direct)} straight line · access restricted`;
@@ -361,6 +384,8 @@ async function open() {
   const item = state.item, pinned = state.pinned, ticket = ++request;
   Object.assign(state, { graph: null, graphUnavailable: false, data: null, home: null, routes: null, ranked: null, shown: null, walkFrom: null });
   compare.hidden = true; out.innerHTML = "";
+  $("near-results-link").hidden = true;
+  updateFinderHeading();
   const listing = !area.demo;
   document.body.classList.toggle("listing", listing);
   $("route-assumptions").hidden = listing;
@@ -484,7 +509,7 @@ choiceList.addEventListener("change", () => {
   const [name, code, lat, lon] = JSON.parse(choiceList.value);
   openAt([lat, lon], `Starting in ${name}, ${code}.`, code.toLowerCase());
 });
-$("use-location").addEventListener("click", () => {
+function useCurrentLocation() {
   const ticket = ++locationsRequest;
   choiceBox.hidden = true;
   if (!navigator.geolocation) { locationStatus.textContent = "Location is unavailable in this browser. Enter a city or ZIP code."; return; }
@@ -501,7 +526,8 @@ $("use-location").addEventListener("click", () => {
     },
     { timeout: 10_000, maximumAge: 60_000 },
   );
-});
+}
+$("use-location").addEventListener("click", useCurrentLocation);
 
 Promise.allSettled([getData("region-index"), getData("areas")]).then(([index, older]) => {
   if (index.status === "fulfilled") regionalIndex = index.value.regions;
@@ -512,4 +538,5 @@ Promise.allSettled([getData("region-index"), getData("areas")]).then(([index, ol
   stateAliases = new Map([...statePacks].flatMap(([code, area]) => [[code.toLowerCase(), code.toLowerCase()], [area.title.toLowerCase(), code.toLowerCase()]]));
   fillAreas();
   open();
+  if (nearestLookup && locationsRequest === 0) useCurrentLocation();
 });

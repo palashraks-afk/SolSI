@@ -91,3 +91,7 @@
 .practice-entry{justify-self:start;display:inline-flex;align-items:center;min-height:44px;padding:4px 1px;border:0;background:transparent;color:var(--ink-2);font:600 15px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
 @media(min-width:600px){.dispatcher-note textarea{min-height:104px}}
+
+.help .step-map{display:grid;justify-items:start;gap:5px;margin-top:8px}
+.help .step-map .btn{min-height:44px;max-width:100%;padding:7px 11px;font-size:15px}
+.help .step-map p{font-size:13px;font-weight:400;color:var(--ink-2)}

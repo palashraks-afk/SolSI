@@ -615,3 +615,6 @@ header.nav nav[aria-label="Main"] a{justify-content:center}
   .finder.three.aed-map .side{order:2;margin-top:0;border-radius:var(--r-m);padding-top:22px}
   .finder.three.aed-map .side::before{display:none}
 }
+
+.aed-map #results{scroll-margin-top:88px}
+.aed-map #near-results-link{align-self:flex-start}

@@ -18,7 +18,7 @@ An entry in progress for the Presidential Super Intelligence (SI) Challenge. SI 
 python -m http.server 5178 --directory site
 ```
 
-Open http://localhost:5178. The AED Map loads MapLibre GL and map tiles from the internet. When the map is unavailable, the equipment list still works. The 3D practice cards use the browser’s canvas and have no external model downloads.
+Open http://localhost:5178. On localhost the call button simulates 911 and never opens a phone app. A public HTTPS deployment enables the live 911 link outside practice mode. The AED Map loads MapLibre GL and map tiles from the internet. When the map is unavailable, the equipment list still works. The 3D practice cards use the browser’s canvas and have no external model downloads.
 
 | Page | What it does |
 |---|---|
@@ -35,7 +35,7 @@ Open http://localhost:5178. The AED Map loads MapLibre GL and map tiles from the
 
 ### First-aid Cards
 
-Open **First-aid Cards** and choose a situation. For **EpiPen or EpiPen Jr**, match both the name and the cap wording, then choose **Full body** in the 3D viewer to see the outer thighs marked on a complete figure. Drag the object to turn it, or use the arrow buttons or keyboard arrow keys. The models and steps are for practice while they await clinical review.
+Open **First-aid Cards** and choose a situation. Steps that mention equipment with mapped listings include a **Find nearest** link. It opens the Finder, asks to use your location, and lists the closest mapped equipment first. You can also enter a city or ZIP code. For **EpiPen or EpiPen Jr**, match both the name and the cap wording, then choose **Full body** in the 3D viewer to see the outer thighs marked on a complete figure. Drag the object to turn it, or use the arrow buttons or keyboard arrow keys. The models and steps are for practice while they await clinical review.
 
 ### Help someone practice demo
 
