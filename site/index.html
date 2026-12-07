@@ -2,18 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>911 Help | Fastest Reach</title>
-<meta name="description" content="Call 911 and prepare a note to read to the dispatcher.">
+<title>Describe what’s happening | Fastest Reach</title>
+<meta name="description" content="Call 911, describe what is happening, and see what it may be, what to do now, what equipment may help, where to find it and how to use it.">
 <link rel="icon" href="assets/logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/help.css">
 </head>
 <body class="help-page emergency-page">
-<main class="helper help emergency-help">
+<main class="helper help emergency-help journey-page">
   <div class="emergency-intro">
-    <h1 id="help-title" tabindex="-1">Emergency help</h1>
-    <p id="call-first">Call first. Follow the dispatcher.</p>
+    <h1 id="help-title" tabindex="-1">Describe what’s happening</h1>
+    <p id="call-first">If someone could be in danger, call first. Follow the dispatcher.</p>
     <button type="button" class="practice-entry" id="exit-practice" hidden>Exit practice</button>
   </div>
   <div class="help-callbar">
@@ -31,26 +31,54 @@
   <section id="practice-scenario" class="help-scenario" aria-labelledby="scenario-title" hidden>
     <h2 id="scenario-title">Fictional allergy scenario</h2>
     <p>At the bike racks outside Maple Center, you see Riley’s lips swelling after a snack. Riley says, “My throat feels tight.” The device says “EpiPen Jr” and “TWIST TO REMOVE CAP.”</p>
-    <a href="devices.html#epinephrine">Find the auto-injector in Devices</a>
+    <p>Describe it below as you would in a real emergency, then follow the steps.</p>
   </section>
+
+  <form class="describe" id="describe" aria-labelledby="help-title" novalidate>
+    <fieldset class="who">
+      <legend>Who needs help?</legend>
+      <label><input type="radio" name="who" value="bystander" checked> Someone else</label>
+      <label><input type="radio" name="who" value="self"> Me</label>
+    </fieldset>
+    <label for="observations" id="observations-label">What’s happening?</label>
+    <p id="note-prompt">Use your own words for what you see, hear, or feel.</p>
+    <textarea id="observations" rows="3" maxlength="600" autocomplete="off" autocorrect="off" spellcheck="false" aria-describedby="note-prompt" placeholder="For example: my dad collapsed and isn’t breathing"></textarea>
+    <div class="describe-actions">
+      <button type="submit" class="btn" id="assess">Get next steps</button>
+      <button type="button" class="btn ghost" id="speak-note" aria-pressed="false">Speak instead</button>
+    </div>
+    <p class="help-status" id="note-voice-status" role="status"></p>
+    <div class="describe-summary" id="describe-summary" hidden>
+      <p><span class="sr">Your description: </span><span id="summary-text"></span></p>
+      <button type="button" class="btn ghost" id="edit-description">Edit</button>
+    </div>
+  </form>
+
+  <section id="journey" class="journey" aria-labelledby="may-title" hidden tabindex="-1"></section>
 
   <section class="dispatcher-note" aria-labelledby="report-title">
     <div class="note-header">
       <h2 id="report-title" tabindex="-1">What to tell 911</h2>
-      <p>Read this note when 911 asks.</p>
+      <p>Your words above, plus where you are. Read it when 911 asks.</p>
       <p id="simulated-response" role="status"></p>
-    </div>
-    <label for="observations">What’s happening?</label>
-    <p id="note-prompt">Use your own words for what you see, hear, or feel.</p>
-    <textarea id="observations" rows="2" autocomplete="off" autocorrect="off" spellcheck="false" aria-describedby="note-prompt"></textarea>
-    <div class="note-voice">
-      <button type="button" class="btn ghost" id="speak-note" aria-pressed="false">Speak your note</button>
-      <p class="help-status" id="note-voice-status" role="status"></p>
     </div>
     <label for="landmark">Address or landmark <span>(optional)</span></label>
     <input id="landmark" type="text" autocomplete="off" autocorrect="off" spellcheck="false">
+    <pre class="note-preview" id="note-preview" aria-label="Your note" hidden></pre>
+    <div class="note-tools">
+      <button type="button" class="btn ghost" id="copy-note">Copy note</button>
+      <button type="button" class="btn ghost" id="clear-note">Clear everything</button>
+      <p class="help-status" id="note-status" role="status"></p>
+    </div>
+    <p class="small">Nothing you type leaves this device. It is cleared when you leave the page.</p>
   </section>
 
+  <nav class="help-more" aria-label="More help">
+    <a href="first-aid.html">First-aid cards</a>
+    <a href="tutorial.html">How to use equipment</a>
+    <a href="find.html?item=aed">Find equipment</a>
+    <a href="devices.html">What devices look like</a>
+  </nav>
   <button type="button" class="practice-entry" id="toggle-practice">Try the practice demo</button>
 </main>
 <script type="module" src="assets/js/help.js"></script>

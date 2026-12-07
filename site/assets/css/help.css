@@ -95,3 +95,79 @@
 .help .step-map{display:grid;justify-items:start;gap:5px;margin-top:8px}
 .help .step-map .btn{min-height:44px;max-width:100%;padding:7px 11px;font-size:15px}
 .help .step-map p{font-size:13px;font-weight:400;color:var(--ink-2)}
+
+/* ---------- Help journey: describe → what it may be → do this now → equipment ---------- */
+.journey-page{gap:14px}
+.describe{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,3vw,22px);box-shadow:0 2px 8px #0f172a0a}
+.describe > label{font-weight:700;font-size:18px}
+.describe #note-prompt{font-size:15px;color:var(--ink-2)}
+.describe textarea,.dispatcher-note input[type="text"]{width:100%;min-width:0;min-height:52px;padding:12px 14px;border:1.5px solid var(--ink-2);border-radius:10px;background:#fff;color:var(--ink);font:400 18px/1.45 var(--body);resize:vertical}
+.describe textarea:focus,.dispatcher-note input:focus{outline:3px solid var(--primary);outline-offset:1px;border-color:var(--primary)}
+.who{border:0;margin:0 0 4px;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;min-width:0}
+.who legend{font-weight:700;margin-bottom:4px;float:left;width:100%}
+.who label{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;cursor:pointer}
+.who input{width:22px;height:22px;margin:0;accent-color:var(--primary)}
+.describe-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.describe-actions .btn{min-height:52px;justify-content:center;font-size:17px}
+
+.journey{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;scroll-margin-top:12px}
+.journey:focus{outline:none}
+.jr-block{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:6px}
+.jr-label{font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.jr-may h2{font-size:clamp(22px,5vw,28px);line-height:1.15;scroll-margin-top:140px}
+.jr-why{font-size:15px}
+.jr-note{font-size:15px;color:var(--ink-2)}
+.jr-hedge{font-size:13px;color:var(--ink-2)}
+.jr-question{display:grid;gap:8px;margin-top:4px;padding:10px 12px;background:var(--primary-soft);border-radius:10px}
+.jr-question p{font-weight:700}
+.jr-now ol{display:grid;gap:8px;margin:2px 0 0;padding-left:22px;font-size:18px;font-weight:600;line-height:1.35}
+.jr-now .card-pending,.jr-now .card-first{font-size:15px;font-weight:500}
+.jr-now .practice-only a{color:var(--primary-d)}
+.level-call .jr-may{border-left:6px solid var(--red)}
+.level-call .jr-now{border:2px solid var(--red);background:var(--red-soft)}
+.level-check .jr-may,.level-unclear .jr-may{border-left:6px solid var(--unknown)}
+.kit-list{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:10px}
+.kit-item{display:grid;gap:6px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--paper)}
+.kit-head{display:flex;align-items:center;gap:10px}
+.kit-head h3{font-size:18px;line-height:1.25}
+.kit-icon{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:10px;background:#fff;border:1px solid var(--line)}
+.kit-lone{font-weight:700;font-size:15px}
+.kit-note{font-size:15px;color:#784b0d;font-weight:600}
+.kit-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kit-actions .btn{min-height:48px;justify-content:center;text-align:center}
+.jr-restart{justify-self:start}
+.note-preview{white-space:pre-wrap;font:500 16px/1.45 var(--body);background:var(--paper);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin:0}
+.note-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note-tools .btn{min-height:44px}
+.help-more{display:flex;flex-wrap:wrap;gap:4px 18px}
+.help-more a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+@media (max-width:420px){.kit-actions{grid-template-columns:1fr}.describe-actions{grid-template-columns:1fr}}
+
+/* ---------- How to use it ---------- */
+.tutorial-main{max-width:738px;gap:12px;padding-top:clamp(12px,3vw,28px)}
+.tut-callbar .call{display:grid;place-items:center;width:100%;min-height:52px;border:0;border-radius:12px;font-size:20px;font-weight:800;cursor:pointer;color:#fff;text-decoration:none}
+.tutorial,.tut-message,.tut-ask{display:grid;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,3vw,22px)}
+.tutorial h2,.tut-message h2,.tut-ask h2{font-size:clamp(22px,5vw,28px);scroll-margin-top:120px}
+.tut-model{font-weight:600}
+.tut-step{margin:0;display:grid;gap:10px}
+.tut-art svg{display:block;width:100%;height:auto;max-height:46svh;border-radius:12px;border:1px solid var(--line)}
+.tut-noart{padding:18px;border:1px dashed var(--line);border-radius:12px;color:var(--ink-2)}
+.tut-step figcaption{display:grid;gap:4px}
+.tut-n{font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--primary-d)}
+.tut-text{font-size:clamp(18px,4.4vw,21px);font-weight:600;line-height:1.4}
+.tut-text:focus{outline:none}
+.tut-controls{position:sticky;bottom:0;z-index:4;display:grid;grid-template-columns:1fr auto 1.4fr;gap:8px;align-items:center;background:var(--surface);padding:10px 0 calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.tut-controls .btn{min-height:56px;justify-content:center;font-size:18px}
+.tut-controls .btn:disabled{opacity:.4;cursor:default}
+.tut-count{font-weight:700;color:var(--ink-2);min-width:44px;text-align:center}
+.tutorial.list .tut-controls{display:none}
+.tut-list{list-style:none;margin:0;padding:0;display:grid;gap:22px}
+.tut-extra .btn{min-height:44px}
+#tutorial-find{justify-self:start}
+.describe.assessed > :not(.describe-summary){display:none}
+.describe.assessed{padding:10px 12px}
+.describe-summary{display:flex;align-items:center;gap:10px;min-width:0}
+.describe-summary p{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.describe-summary .btn{min-height:44px}
+.tut-callbar .call{background:var(--help-red)}
+.tut-callbar .call.sim{background:var(--help-blue)}

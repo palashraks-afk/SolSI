@@ -24,6 +24,10 @@ const requestedLeads = params.get("leads");
 if (requestedLeads === "law" || requestedLeads === "all") facilityMode.value = requestedLeads;
 const requestedItem = params.get("item");
 const nearestLookup = params.get("near") === "1" && Object.hasOwn(ITEMS, requestedItem);
+// UI only: arriving from the Help journey or a tutorial adds a way back and a "How to use it" link.
+const arrivedFrom = ["help", "tutorial"].includes(params.get("from")) ? params.get("from") : null;
+const TUTORIAL_KEYS = new Set(["aed", "naloxone", "epinephrine", "bleed", "lifering"]);
+if (arrivedFrom === "help") $("back-to-steps").hidden = false;
 const lookupNames = { aed: "AED", naloxone: "naloxone", bleed: "bleeding-control kit", lifering: "life ring" };
 const state = {
   time: "night", helpers: 1, home: null, data: null, graph: null, graphUnavailable: false,
@@ -328,6 +332,7 @@ function detail(row, flyTo) {
       <li>${I.walk}<span>${away}</span></li>
     </ul>
     ${go ? `<a class="btn wide" style="margin-top:16px" href="${go}" target="_blank" rel="noopener">Walking directions ${I.out}</a><p class="small" style="margin-top:6px">Opens OpenStreetMap, for a second person. If you are alone, stay, call for help and start CPR if needed.</p>` : ""}
+    ${TUTORIAL_KEYS.has(state.item) ? `<a class="btn ghost wide" style="margin-top:10px" href="tutorial.html?from=find#${state.item}">How to use it</a>` : ""}
     ${row.website ? `<p class="small" style="margin-top:10px">${sourceLink(row.website, "Provider website")}</p>` : ""}
     ${row.provider_reported_on ? `<p class="small">Provider directory date ${esc(row.provider_reported_on)}</p>` : ""}
     <h3 style="margin-top:22px">Data and verification</h3>
