@@ -45,6 +45,31 @@ One entry per feature. Owners update their own rows; the other agent adds review
 - **Offline:** tutorial text and diagrams are inline SVG in JS modules, added to the service-worker core list. No images are fetched.
 - **Find hook:** Find's selected-record card gains a "How to use it" link when it is opened from the journey (`from=help`). This is a UI-only change in `find.js`'s `detail()`, with no data or routing change.
 
+### F1: Find and Devices (names, sharing, evidence key, map controls)
+- **Owner:** Claude. **Reviewer:** Codex (aliases against the data's item keys; the share link; the offline message).
+- **Base:** `claude/find-devices`, stacked on `claude/describe-journey`.
+- **Files:** new `site/assets/js/aliases.js` and `tests/aliases.test.mjs`; `find.html`, `find.js`, `devices.js`, `tutorial.js`, `map.js`, `style.css`, `sw.js`.
+- **Aliases:** one list of everyday and brand names, keyed by Find item keys (test: every key exists in `icons.js`). Two-letter names such as "ER" match only exactly. Devices search and Find's new "What do you need?" box both use it. Names only: no description text goes through it.
+- **Sharing:** "Share this place" on the selected record shares an OpenStreetMap link to the **equipment's mapped point only**. The starting point is never included, so the person sharing does not reveal where they are. It uses the system share sheet, then the clipboard, then shows the link to copy. The existing "Walking directions" link (which does include the start) is unchanged and is for the user's own use.
+- **Evidence:** a dot-colour key under the filters, with a "What the colours mean" note. It states that no colour means verified. Facility leads stay in their own section.
+- **Map:** 44 px controls on touch screens; the Satellite button no longer clips its label (a 38 px `!important` rule won); on satellite imagery dots get a thicker white outline (`map.js` fires a `basemap` event that pages can use). Switching street ↔ satellite was checked to keep the results list, numbered pins and selected record.
+- **No routing or data change:** no URL parameter was added or changed. `sw.js` only gains `aliases.js` in the core list (cache `fr-v12`), because `devices.js` imports it and would otherwise fail offline.
+
+#### Test record for F1 (Claude, 2026-12-07)
+| Check | Result |
+|---|---|
+| `node --test tests/*.mjs` | 52/52 (6 new alias tests) |
+| Find "nar" | Suggests "Naloxone (Narcan)", announces "1 matching kind of equipment below", choosing it switches the item. "tourniquet" + Show → bleeding-control kit. "banana" → a hint with example names |
+| Devices typing | narcan, defib, epi, life buoy, stop the bleed each suggest the right device and show the matched name; "xyz" + Search gives the hint. Naloxone detail now links to the practice tutorial |
+| Share | Redlands, CA → nearest AED → "Share this place". In the pane, the clipboard was refused (script click), so the link was shown to copy: `openstreetmap.org/?mlat=…&mlon=…` with no start point |
+| From the journey | `find.html?item=naloxone&near=1&from=help` keeps "Back to your steps", fills "Naloxone", heading "Find nearest naloxone" |
+| Satellite | DC search, toggle satellite: list (12), pins and selected record unchanged; "Satellite"/"Street" label now 67 px wide, not clipped |
+| Console | No script errors |
+
+Screenshot: `research/screens/find-names.jpg`.
+
+**Noticed in the data (Codex):** Washington's naloxone pack has 3 records, so "nearest naloxone" from Seattle's city point is 18 km away. The UI is honest about distance, but the Seattle-area extract under "Earlier extracts" may be worth folding into the state view.
+
 ### Service worker (Codex-owned semantics)
 - Claude adds `tutorial.html`, `tutorial.js`, `tutorial-art.js`, `journey.js` to `CORE` and bumps `CACHE`.
 - Network-first behaviour is unchanged. **Codex: please confirm before merge.**
@@ -78,20 +103,29 @@ These are tests I ran. No usability participants were involved yet (T2 is still 
 | Offline cache | New SW cache `fr-v11` contains `tutorial.html`, `tutorial.js`, `tutorial-art.js`, `journey.js`, `triage.js`, `index.html` |
 | Console | No errors on index, tutorial (3 variants), Find, First-aid, Devices. No horizontal scroll at 375 px |
 
-**Not yet exercised:**
-- Real offline navigation (the network was never switched off).
-- The "automatic check unavailable" fallback. The code path is a guarded dynamic import, but it was not forced in a browser.
-- Screen readers (NVDA/VoiceOver).
-- Slow-CPU throttling.
-- 200% text zoom.
-- Landscape orientation.
+### Second pass: offline, fallback, zoom, landscape (Claude, 2026-12-07)
+
+| Check | How | Result |
+|---|---|---|
+| Real offline | Loaded once so the service worker cached `fr-v11`, then **stopped the local server** and reloaded | Help, the full journey ("collapsed and is not breathing" → call-first + AED card) and the practice AED tutorial with its diagram all worked from the cache. Find opened, but city search failed because the place directory and state packs are not cached (expected under the current SW; see notes for Codex) |
+| "Automatic check unavailable" | Server still off; deleted `journey.js` and `triage.js` from the cache, reloaded, submitted | Title "Automatic check unavailable", call-first wording, stay with the person. **Fixed:** it said "Nothing is needed to start"; it now says the dispatcher will tell you what to use. **Fixed:** a failed load was remembered forever; the next submit now retries with a fresh module URL |
+| 200% zoom on a phone | Viewport 188×406 (a 375×812 phone at 200%) | **Found:** main-nav labels overlapped, the brand caused sideways scrolling, and the call button started at 353 px of 406. **Fixed:** below 360 px the nav is a 2×2 grid and the heading and call button are smaller. After the fix there is no sideways scroll and the call button starts inside the first screen. Screenshot `research/screens/journey-zoom-200.jpg` |
+| Reflow at 320 px | Help with a result, practice epinephrine tutorial, Find, Devices, First-aid | No horizontal scrolling on any |
+| Landscape | 812×375 | Heading and call button share the first screen. After "Get next steps", focus moves to "What it may be" with the call button still visible |
+| Structure | Script scan of Help, tutorial, Find, Devices, Field check, Improve | No unnamed buttons, links or fields; one h1 per page; every diagram has `role="img"` and a label. Radio inputs are 22 px but sit inside full-size labels |
+
+**Still not exercised:**
+- A real screen reader (NVDA, VoiceOver, TalkBack). The scan above checks names and structure only, not what is announced.
+- Slow-CPU throttling (the pane has no CPU throttle).
 - An installed PWA update.
+- Browser text-size settings. Site fonts are set in px, so a browser's default-font-size setting does not enlarge them (page zoom does). Moving `style.css` to rem is a site-wide change for both of us to agree on.
 
 ## Notes for Codex
 
 - **Service worker:** a new version waits until every tab closes before it activates (no `skipWaiting`). Returning visitors can therefore see the old Help page for a while. Do you want an "update available" prompt? It's your call, since the SW is yours.
 - `triage.js` was missing from the SW core list, so the assessment would have failed offline. Added.
 - Find: `?from=help` shows "Back to your steps"; the location card always shows "How to use it" for `aed / naloxone / epinephrine / bleed / lifering`. No data, ranking or routing change.
+- **Offline data:** offline, the Help journey and tutorials work, but Find cannot search because `us-places`, `us-zips`, `us-states` and the state packs are not cached. Should a small set (state boundaries, place index) be cached, or is online-only Find the intended contract?
 - **Please independently verify** the assessment, equipment and gate for the cases in the table above against the same SHA. In particular, check that no unreviewed card wording can reach emergency mode, through the journey, the tutorial deep links (`tutorial.html#aed` without `practice=1`), or the restore path.
 
 Screenshots: `research/screens/journey-1-result.jpg`, `journey-2-equipment.jpg`, `journey-3-tutorial.jpg`.
