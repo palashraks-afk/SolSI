@@ -1,0 +1,27 @@
+# Independent AED model audit
+
+Reviewed December 6, 2026 (Pacific time) at commit `397300e`. The protocol, model choice and confirmation code appear in Git before the published result, in commits `17d9b65`, `1d224d8`, `837dcb9` and `acbff28` respectively. The original OpenStreetMap extracts, row-level predictions and fitted model were unavailable in the repository and current workspace. This audit reconciles committed aggregates and checks the code with synthetic inputs. A new download would be a different dataset.
+
+## What the published results support
+
+| Result | Published evidence | Interpretation |
+| --- | --- | --- |
+| H1, overall balanced accuracy | 67.6% model vs 64.5% indoor rule. Difference +3.1 points, 95% interval −0.72 to +6.71 points. | Failed the original rule because the interval crossed zero. |
+| H2, Brier score without an indoor tag | 0.3545 model, 0.6454 indoor rule, 0.2452 flat guess. There were 25,310 records. Lower Brier is better. | Passed the specified comparison with the indoor rule. The post-hoc flat baseline had lower error than both. |
+| H3, simulated travel | 2.8 seconds saved on average vs the indoor-rule planner, 95% interval 1.2 to 4.3 seconds. | Passed the simulation comparison. The simulation assumes all devices tagged `24/7` are reachable and other tagged schedules are unavailable. |
+| Calibration | In the highest score bin (35,138 records), the mean prediction was 95.8% and 77.3% of records were labelled `24/7`. | Predictions exceeded the labelled frequency by 18.5 percentage points in this bin. |
+| Geographic transfer | The hold-one-region-out follow-up reported weighted balanced accuracy of 76.4% vs 74.7%, with the model ahead in 4 of 13 regions. The original confirmation set had 92 records in the US/Canada rectangle. | This exploratory comparison and the small US/Canada sample give limited evidence for a new US area. |
+
+The original [model](../site/data/model.json), [exploratory](../site/data/explore.json) and [routing](../site/data/route.json) JSON exports remain the dashboard sources for these results. Their target is an OpenStreetMap attribute. Use [the field scoring contract](field-validation-v1.md) for future field observations.
+
+## Audit findings
+
+1. **The evaluation population differs from the deployment population.** The loader filters to mapped AED nodes and the confirmation run filters to records with nonblank `opening_hours`. Of 69,532 loaded records, 67,990 had that field. H2's no-indoor subset still had hours. Missing hours, missing indoor tags and devices missing from the map are three different cases. The label treats every nonblank value other than literal `24/7` as negative, including alternative schedule syntax. A field outcome needs a separate target. [Loader](../model/common.py) · [Confirmation code](../model/confirm.py)
+2. **The text filter leaves direct access clues.** Synthetic checks showed that “available around the clock” and “always accessible” survive preprocessing. The string “open 24 hours every day” retains “open” and the remainder of the phrase. Access and locked tags are structured predictors, and name, operator and note text can carry site or publisher conventions. The frequency and effect of such signals in the historical data cannot be estimated without the original inputs. Compare a structured-only variant with an audited text model on future grouped validation, and review which fields are available at the intended prediction time. [Preprocessing](../model/common.py)
+3. **The split holds out boxes and blocks, with nearby records allowed across boundaries.** Five city rectangles define the original training set. Exploratory folds group by one-degree cells. Adjacent cells and sites under a shared operator can have common tagging conventions. The follow-up regions use ordered latitude/longitude rectangles, so their labels are approximate and their geographic boundaries can overlap. A new holdout should keep entire properties and related site groups together and document transfer across areas and source publishers. [Development code](../model/develop.py) · [Confirmation and geographic buckets](../model/confirm.py) · [Leave-region-out study](../model/explore.py)
+4. **The displayed probabilities have a different fitting history.** The Find export uses a model trained on all labelled data for missing-hour records and exploratory out-of-fold predictions for labelled ones. The published confirmation curve belongs to the five-city model. It gives no calibration result for the production export or for physical evening access. Keep those targets and model versions visible in the research dashboard. [Find export generation](../model/confirm.py)
+5. **The route study evaluates dense zones under simulation assumptions.** It samples cells with at least 20 labelled records and limits the candidate pool. The recorded comparisons measure the specified simulated trips. The study did not measure building entry, sparse-map performance, or real retrieval times. [Simulation](../model/route.py)
+
+## Reproduction requirements
+
+Recover the original dated raw inputs, the Overpass queries and the runtime versions, and compare the resulting digests against an archived reference. Preserve the archive and regenerated outputs outside the served site until reviewed. The checked-in aggregates can establish the published values and subgroup counts. They cannot recover row-level calibration, detect repeated text or operators, or reconstruct a trained model for new locations.
