@@ -1,39 +1,84 @@
-import { shell, still, load } from "./shell.js";
-import { kinetic, countUp } from "./fx.js";
+import { shell, still, progress, loop, load, MARK } from "./shell.js";
+import { THREE, stage } from "./gl.js";
 import "./pitch.js";
 shell("about.html");
-kinetic(document.querySelector(".hero h1"));
 
-/* Particles: dots in a heart morph into the world, every dot a real mapped defibrillator. */
-const box = document.getElementById("world"), canvas = box.querySelector("canvas"), g = canvas.getContext("2d");
-const sample = await load("world/sample").catch(() => null);
-if (sample && g){
-  const total = document.getElementById("total");
-  total.textContent = sample.total.toLocaleString("en-US");
-  countUp(total);
-  document.getElementById("worldnote").textContent = `defibrillators on OpenStreetMap, downloaded for this project. ${sample.listed.toLocaleString("en-US")} say when they can be reached. ${sample.silent.toLocaleString("en-US")} do not. Each dot is one real record (a sample of ${sample.points.length.toLocaleString("en-US")}); red ones list 24/7.`;
-  const heart = i => { const a = i*2.399963, r = Math.sqrt((i % 997)/997); const t = a % (Math.PI*2); return [16*Math.sin(t)**3*r/17, (13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t))*r/17]; };
-  let W = 0, H = 0, from = [], to = [];
-  function size(){
-    const dpr = Math.min(2, devicePixelRatio || 1);
-    W = box.clientWidth; H = box.clientHeight; canvas.width = W*dpr; canvas.height = H*dpr; g.setTransform(dpr,0,0,dpr,0,0);
-    const s = Math.min(W/360, (H*.78)/140);
-    from = sample.points.map((_, i) => { const [x,y] = heart(i); return [W/2 + x*H*.3, H*.4 - y*H*.3]; });
-    to = sample.points.map(([lat,lon]) => [W/2 + lon*s, H*.42 - (lat - 14)*s]);
-  }
-  let p = still ? 1 : 0, on = false, started = 0;
-  function paint(now){
-    if (!still && on) p = Math.min(1, (now - started)/2600);
-    g.clearRect(0,0,W,H);
-    for (let i = 0; i < sample.points.length; i++){
-      const k = Math.min(1, Math.max(0, p*1.6 - (i % 600)/1000)), e = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3)/2;
-      g.fillStyle = sample.points[i][2] ? "#FF4A24" : "#F1EFEACC";
-      g.fillRect(from[i][0] + (to[i][0]-from[i][0])*e, from[i][1] + (to[i][1]-from[i][1])*e, 1.6, 1.6);
+/* ---------- Effect 4: tens of thousands of particles forming the device, scattering at the cursor ---------- */
+const el = document.getElementById("dust"), s = stage(el, {fov:38, z:12});
+if (s){
+  const {scene, camera, pointer} = s;
+  const N = innerWidth < 700 ? 22000 : 60000;
+  const home = new Float32Array(N*3), pos = new Float32Array(N*3), vel = new Float32Array(N*3), col = new Float32Array(N*3);
+  const heart = (x,y) => { const X = x/1.05, Y = (y+.15)/1.05 ; const a = X*X + Y*Y - 1; return a*a*a - X*X*Y*Y*Y <= 0; };
+  const bolt = (x,y) => { const pts = [[.22,.72],[-.34,-.02],[0,-.02],[-.2,-.66],[.36,.14],[.02,.14]]; let inside = false; for (let i=0,j=pts.length-1;i<pts.length;j=i++){ const [xi,yi]=pts[i],[xj,yj]=pts[j]; if ((yi>y)!==(yj>y) && x < (xj-xi)*(y-yi)/(yj-yi)+xi) inside=!inside; } return inside; };
+  const white = new THREE.Color("#F6F2E9"), red = new THREE.Color("#E4432D"), grey = new THREE.Color("#8C95A0");
+  let i = 0;
+  const put = (x,y,z,c) => { home.set([x,y,z], i*3); col.set([c.r,c.g,c.b], i*3); i++; };
+  while (i < N){
+    const r = Math.random();
+    if (r < .8){                                   // rounded AED body, mostly on its surface
+      let x = (Math.random()*2-1)*2.6, y = (Math.random()*2-1)*2.3, z = (Math.random()*2-1)*.8;
+      const k = Math.floor(Math.random()*3); if (k === 0) z = Math.sign(z)*.8; else if (k === 1 && Math.random()<.5) x = Math.sign(x)*2.6; else if (k === 2 && Math.random()<.5) y = Math.sign(y)*2.3;
+      if (Math.pow(Math.abs(x)/2.6,6) + Math.pow(Math.abs(y)/2.3,6) > 1) continue;
+      let c = red; if (z > .55 && heart(x/1.5, y/1.4)) c = bolt(x/1.5, y/1.4) ? red : white;
+      put(x, y - .35, z, c);
+    } else if (r < .92){                           // handle
+      const a = Math.random()*Math.PI, b = Math.random()*Math.PI*2, R = 1.15, t = .27;
+      put(Math.cos(a)*(R + t*Math.cos(b)), 1.95 + Math.sin(a)*(R + t*Math.cos(b)), t*Math.sin(b), grey);
+    } else {                                       // floor disc
+      const a = Math.random()*Math.PI*2, d = 3 + Math.random()*1.6; put(Math.cos(a)*d, -3.25 + Math.random()*.05, Math.sin(a)*d*.5, grey);
     }
-    if (!still && p < 1 && on) requestAnimationFrame(paint);
   }
-  size(); paint(0);
-  addEventListener("resize", () => { size(); paint(performance.now()); });
-  new IntersectionObserver(([e]) => { if (e.isIntersecting && !on){ on = true; started = performance.now(); requestAnimationFrame(paint); } }, {threshold:.45}).observe(box);
+  pos.set(home);
+  if (!still) for (let k = 0; k < N*3; k++) pos[k] = home[k] + (Math.random()-.5)*1.6;
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos,3)); geo.setAttribute("color", new THREE.BufferAttribute(col,3));
+  const cloud = new THREE.Points(geo, new THREE.PointsMaterial({size:.036, vertexColors:true, transparent:true, opacity:.92})); scene.add(cloud);
+  scene.background = new THREE.Color("#15181B");
+  const plane = new THREE.Plane(new THREE.Vector3(0,0,1), -.5), ray = new THREE.Raycaster(), hit = new THREE.Vector3(), local = new THREE.Vector3();
+  s.onSize = (w,h) => { camera.position.z = w/h < .9 ? 19 : 12; };
+  s.run((t, dt) => {
+    cloud.rotation.y = still ? -.35 : Math.sin(t*.35)*.45; cloud.updateMatrixWorld();
+    let active = false;
+    if (Math.abs(pointer.x) <= 1){ ray.setFromCamera(pointer, camera); active = !!ray.ray.intersectPlane(plane, hit); }
+    else if (!still && (t % 8) > 6.4){ hit.set(Math.sin(t*1.9)*2.4, Math.cos(t*1.3)*1.6, .5); active = true; }
+    if (active){ local.copy(hit); cloud.worldToLocal(local); }
+    const drag = Math.pow(.02, dt);
+    for (let k = 0; k < N*3; k += 3){
+      if (active){
+        const dx = pos[k]-local.x, dy = pos[k+1]-local.y, d2 = dx*dx + dy*dy;
+        if (d2 < 1.4){ const f = (1.4-d2)*34*dt; vel[k] += dx*f + (Math.random()-.5)*f*2; vel[k+1] += dy*f + (Math.random()-.5)*f*2; vel[k+2] += (Math.random()-.3)*f*3; }
+      }
+      for (let a = 0; a < 3; a++){ vel[k+a] = (vel[k+a] + (home[k+a]-pos[k+a])*11*dt)*drag; pos[k+a] += vel[k+a]*dt; }
+    }
+    geo.attributes.position.needsUpdate = true;
+  });
 }
-for (const el of document.querySelectorAll(".stat strong")) setTimeout(() => countUp(el), 400);
+
+/* ---------- Effect 10: a swarm of cursors builds the finder screen as you scroll ---------- */
+const board = document.getElementById("board"), section = document.getElementById("build");
+const model = await load("model").catch(() => null);
+const acc = model?.rows ? (model.rows[1].balanced_accuracy*100).toFixed(1) + "%" : "–";
+const rows = model?.labelled ? model.labelled.toLocaleString("en-US") : "–";
+// owner, colour, x, y, width, height (percent of the board), style, contents
+const PARTS = [
+  ["Data","#2456C9",0,0,100,13,"bar",`${MARK}<b>Fastest Reach</b><span>Find</span><span>Steps</span><span>Field check</span>`],
+  ["Route","#0F7A55",34,16,66,84,"mapbox",`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><path d="M0 70H400M0 190H400M90 0V300M260 0V300" stroke="#fff" stroke-width="12" fill="none"/><path d="M200 150L120 120" stroke="#E4432D" stroke-width="6"/><path d="M200 150L300 215" stroke="#2456C9" stroke-width="6" stroke-dasharray="3 12" stroke-linecap="round"/><circle cx="200" cy="150" r="13" fill="#15181B"/><circle cx="120" cy="120" r="10" fill="#C98A0B"/><circle cx="300" cy="215" r="10" fill="#0F7A55"/><circle cx="170" cy="230" r="8" fill="#7D838A"/><circle cx="320" cy="70" r="8" fill="#7D838A"/></svg>`],
+  ["Model","#E4432D",0,16,32,24,"tile",`<small>records learned from</small><b>${rows}</b>`],
+  ["Check","#8A4FBF",0,43,32,24,"tile",`<small>model on unseen places</small><b>${acc}</b>`],
+  ["Data","#2456C9",0,70,32,13,"pill",`<i style="background:#C98A0B"></i>Helper 1: near, no hours`],
+  ["Route","#0F7A55",0,86,32,14,"pill",`<i style="background:#0F7A55"></i>Helper 2: listed 24/7`]
+];
+const els = PARTS.map(([, , x,y,w,h,cls,html]) => { const d = document.createElement("div"); d.className = "part " + cls; d.style.cssText = `left:${x}%;top:${y}%;width:${w}%;height:${h}%`; d.innerHTML = html; board.append(d); return d; });
+const JOBS = [["Data","#2456C9"],["Model","#E4432D"],["Route","#0F7A55"],["Check","#8A4FBF"]];
+const cursors = JOBS.map(([name,c]) => { const d = document.createElement("div"); d.className = "cursor"; d.innerHTML = `<svg viewBox="0 0 22 22"><path d="M2 2l7 18 3-7 7-3z" fill="${c}" stroke="#fff" stroke-width="1.5"/></svg><span style="background:${c}">${name}</span>`; board.append(d); return {d, name, x:50, y:110}; });
+loop(section, (t, dt) => {
+  const p = still ? 1 : Math.min(1, progress(section)*1.1 + .03), at = p*PARTS.length;
+  els.forEach((d,i) => { const k = Math.min(1, Math.max(0, (at - i)*1.25)), e = 1 - Math.pow(1-k,3); d.style.opacity = Math.min(1,k*3); d.style.clipPath = `inset(0 ${(1-e)*100}% ${(1-e)*100}% 0 round 14px)`; d.classList.toggle("drawing", k > 0 && k < 1); });
+  cursors.forEach((c,j) => {
+    const i = Math.min(PARTS.length-1, Math.floor(at)), part = PARTS[i], mine = part[0] === c.name, e = 1 - Math.pow(1-Math.min(1,Math.max(0,(at-i)*1.25)),3);
+    const tx = mine ? part[2] + part[4]*e : 14 + j*22 + Math.sin(t*(.9+j*.23)+j*2)*9;
+    const ty = mine ? part[3] + part[5]*e : 45 + Math.cos(t*(1.1+j*.17)+j)*30;
+    const k = Math.min(1, dt*(mine ? 12 : 3)); c.x += (tx - c.x)*k; c.y += (ty - c.y)*k;
+    c.d.style.left = Math.min(90, Math.max(1, c.x))+"%"; c.d.style.top = Math.min(93, Math.max(1, c.y))+"%"; c.d.style.display = still || p > .99 ? "none" : "";
+  });
+});

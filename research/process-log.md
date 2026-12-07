@@ -16,7 +16,7 @@ Dated by the project history. Written by Claude (an SI tool) from the work done 
 
 11. **Searched for a better model.** 14 methods on 67,990 records, rules first. A location-aware logistic model won. Only 165 fresh records were left to confirm it, and it was not the best on those.
 12. **Our own bugs.** The first comparison run crashed on a wrong column count before giving any result. The Find page had counted two people at one door as two separate chances, which flattered the habit we compare against.
-13. **Redesign.** One neo-Swiss look; five older effects removed.
+13. **A redesign we threw away.** A neo-Swiss look removed five older effects. The team disliked it, so the original design was restored; the data and model work stayed.
 
 ## What we would do next
 

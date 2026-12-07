@@ -1,11 +1,50 @@
-import { shell, load } from "./shell.js";
-import { kinetic, countUp } from "./fx.js";
+import { shell, load, progress, still } from "./shell.js";
+import { THREE, stage, paint } from "./gl.js";
 shell("results.html");
-kinetic(document.querySelector("h1"));
 
 const $ = id => document.getElementById(id), pct = v => (v*100).toFixed(1) + "%", n = v => v.toLocaleString("en-US");
 const mmss = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
 const model = await load("model").catch(() => null), route = await load("route").catch(() => null), explore = await load("explore").catch(() => null);
+
+/* ---------- Effect 7: a tunnel of record tiles that stretches with speed ---------- */
+const tunnel = $("tunnel"), s = stage($("tstage"), {fov:78, z:0});
+if (s){
+  const {scene, camera} = s;
+  scene.fog = new THREE.Fog(0xF6F2E9, 30, 100); scene.background = new THREE.Color(0xF6F2E9);
+  // Each tile is a small map cut from real labelled records.
+  const pts = model ? model.dots : [];
+  const COLORS = [["#FFFFFF","#15181B"],["#E4432D","#ffffff"],["#0F7A55","#ffffff"],["#2456C9","#ffffff"],["#E8A317","#15181B"],["#222A33","#ffffff"]];
+  const faces = Array.from({length:18}, (_,k) => { const [bg,fg] = COLORS[k%COLORS.length]; const seed = pts.length ? pts[(k*211)%pts.length] : [47.4,8.5];
+    return paint(320, 440, (c,w,h) => { c.fillStyle = bg; c.fillRect(0,0,w,h); const near = pts.filter(p => Math.abs(p[0]-seed[0]) < .6 && Math.abs(p[1]-seed[1]) < .8).slice(0,260);
+      for (const p of near){ const x = w/2 + (p[1]-seed[1])/.8*w*.48, y = h*.45 - (p[0]-seed[0])/.6*h*.4; c.beginPath(); c.arc(x,y,p[2]?8:6,0,7); if (p[2]){ c.fillStyle = fg; c.fill(); } else { c.strokeStyle = fg; c.lineWidth = 3; c.stroke(); } }
+      c.fillStyle = fg; c.font = "600 30px 'IBM Plex Mono', monospace"; c.fillText(`${seed[0].toFixed(1)}, ${seed[1].toFixed(1)}`, 22, h-24); }); });
+  const PER = 14, GAP = 2.9, RINGS = 38, LEN = RINGS*GAP, tiles = [];
+  const geo = new THREE.PlaneGeometry(2.42, 2.72);
+  const mats = faces.map(map => new THREE.MeshBasicMaterial({map, side:THREE.DoubleSide}));
+  for (let r = 0; r < RINGS; r++) for (let i = 0; i < PER; i++){
+    const a = i/PER*Math.PI*2 + (r%2)*.22, m = new THREE.Mesh(geo, mats[(i*7 + r*5 + (i*r)%3)%mats.length]);
+    const out = new THREE.Vector3(Math.cos(a), Math.sin(a), 0), along = new THREE.Vector3(0,0,1), side = new THREE.Vector3().crossVectors(along, out);
+    m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(side, along, out.clone().negate()));
+    m.position.copy(out.multiplyScalar(5.8)); m.userData.z = r*GAP; tiles.push(m); scene.add(m);
+  }
+  document.fonts?.ready.then(() => faces.forEach(t => t.needsUpdate = true));
+  let travel = 0, last = 0, speed = 0, shown = -1;
+  const words = () => [["Every tile is real data.","Scroll to fly through it."],
+    [model ? n(model.records) : "–", "mapped records read from OpenStreetMap"],
+    [model ? n(model.labelled) : "–", "had opening hours we could learn from"],
+    [model ? n(model.confirmation) : "–", "sat outside our five development cities and were saved for the test"],
+    ["Did the model help?", "Three predictions, written down first."]];
+  s.run((t, dt) => {
+    const p = progress(tunnel), want = p*190 + (still ? 0 : t*2.2);
+    travel += (want - travel)*Math.min(1, dt*5);
+    speed += (Math.min(60, Math.abs(travel - last)/Math.max(dt,.001)) - speed)*Math.min(1, dt*6); last = travel;
+    const stretch = 1 + Math.min(1.5, Math.max(0, speed - 3)*.07);
+    camera.fov = 74 + Math.min(24, speed*.6); camera.updateProjectionMatrix(); camera.rotation.z = travel*.006;
+    for (const m of tiles){ const z = ((m.userData.z + travel) % LEN + LEN) % LEN; m.position.z = -LEN + z + 6; m.scale.y = stretch; }
+    const w = words(), i = Math.min(w.length-1, Math.floor(p*w.length));
+    if (i !== shown){ shown = i; $("thead").textContent = w[i][0]; $("tsub").textContent = w[i][1]; }
+  });
+}
 
 /* ---------- tests, charts and tables, all read from the data files ---------- */
 const badge = ok => `<span class="badge ${ok ? "pass" : "fail"}">${ok ? "Passed" : "Not passed"}</span>`;

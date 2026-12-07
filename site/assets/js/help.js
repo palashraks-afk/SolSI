@@ -34,13 +34,9 @@ function show(k, note = ""){
   mark([k]);
   const c = CARDS[k] || MORE[k], find = CARDS[k] ? k : c.find;
   card.innerHTML = `<article class="steps" style="--c:${ITEMS[k]?.color || "#15181B"}">${note ? `<p class="small">${note}</p>` : ""}<a class="call" href="tel:911">Call 911</a>${c.poison ? `<a class="btn" href="tel:18002221222">Call Poison Help</a>` : ""}<h2>${c.title}</h2>
-    <div class="progress" aria-hidden="true"><i></i></div>
-    <ol>${c.steps.map(s => `<li role="button" tabindex="0" aria-pressed="false">${s}</li>`).join("")}</ol>
+    <ol>${c.steps.map(s => `<li>${s}</li>`).join("")}</ol>
     <div class="row"><button class="btn" id="read">Read aloud</button>${c.beat ? `<button class="btn red" id="beat">Start 110 beat</button><span id="pulse" class="pulse" hidden></span>` : ""}${find ? `<a class="btn ghost" href="find.html?item=${find}">Find one nearby</a>` : ""}</div>
     <p class="small">Sources: ${c.sources.map(([n,u]) => `<a href="${u}">${n}</a>`).join(" · ")}. Not yet reviewed by an instructor.</p></article>`;
-  const items = [...card.querySelectorAll("li")], bar = card.querySelector(".progress i");
-  const tick = li => { li.setAttribute("aria-pressed", String(li.getAttribute("aria-pressed") !== "true")); bar.style.setProperty("--done", items.filter(x => x.getAttribute("aria-pressed") === "true").length / items.length); };
-  for (const li of items){ li.onclick = () => tick(li); li.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); tick(li); } }; }
   document.getElementById("read").onclick = () => { if (!window.speechSynthesis) return; speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance("Call 911. " + c.steps.join(" "))); };
   const b = document.getElementById("beat");
   if (b) b.onclick = () => {

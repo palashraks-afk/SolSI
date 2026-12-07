@@ -3,7 +3,6 @@ import { read, esc } from "./store.js";
 import { chance, merge } from "./chance.js";
 import { layers, spots } from "./value.js";
 import { CITIES, defibrillators } from "./world.js";
-import { wipe, countUp } from "./fx.js";
 shell("improve.html");
 document.querySelector("footer").style.display = "none";
 
@@ -34,7 +33,6 @@ async function open(){
     grid.points.forEach(([a,b], i) => L.rectangle([[a-grid.dy/2, b-grid.dx/2],[a+grid.dy/2, b+grid.dx/2]], {stroke:false, fillColor:colour(state.times[i]), fillOpacity:.38, interactive:false}).addTo(heat));
   }
   draw();
-  requestAnimationFrame(() => wipe(map?.getPane("overlayPane").querySelector("canvas")));
 }
 
 function pin(d, label, fill, tip){
@@ -56,7 +54,6 @@ function draw(){
     const slow = times.filter(t => t >= 480).length / times.length;
     const mid = [...times].sort((a,b) => a-b)[times.length >> 1];
     out.innerHTML = `<div class="verdict"><div class="big">${Math.round(slow*100)}%</div><p>of spots here expect more than 8 minutes to get a defibrillator and bring it back at night.</p><p class="small">Typical spot: ${mid >= 719 ? "12+ minutes" : mins(mid)}. ${inside} devices mapped in the box.</p></div>`;
-    countUp(out.querySelector(".big"));
     if (map) for (const d of devices) L.circleMarker(d.pos, {radius:5, color:"#fff", weight:1.5, fillOpacity:1, fillColor:d.p >= .9 ? "#15181B" : d.shut ? "#7D838A" : "#fff"}).bindTooltip(`${d.hours ? esc(d.hours) : "No hours listed"}<br>${where(d)}`).addTo(pins);
     return;
   }
@@ -76,7 +73,6 @@ $("layer").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   for (const x of b.parentElement.children) x.setAttribute("aria-pressed", String(x === b));
   layer = b.dataset.v; draw();
-  requestAnimationFrame(() => wipe(map?.getPane("overlayPane").querySelector("canvas")));
 });
 select.addEventListener("change", open);
 select.innerHTML = CITIES.map(([k,t]) => `<option value="${k}">${t}</option>`).join("");

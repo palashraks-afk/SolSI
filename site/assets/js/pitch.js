@@ -12,7 +12,7 @@ load("model").then(m => {
 const box = document.getElementById("liquid");
 let devices = [];
 function scene(g, W, H, dark){
-  g.fillStyle = dark ? "#0D0D0D" : "#E4E1D9"; g.fillRect(0,0,W,H);
+  g.fillStyle = dark ? "#0E141C" : "#E9E3D4"; g.fillRect(0,0,W,H);
   g.strokeStyle = dark ? "#ffffff0e" : "#15181b10"; g.lineWidth = 1;
   for (let x = .5; x < W; x += 44){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,H); g.stroke(); }
   for (let y = .5; y < H; y += 44){ g.beginPath(); g.moveTo(0,y); g.lineTo(W,y); g.stroke(); }
@@ -23,12 +23,12 @@ function scene(g, W, H, dark){
   for (const d of devices){
     const [x,y] = xy(d), all = d.hours === "24/7", none = !d.hours;
     g.beginPath(); g.arc(x,y, dark ? (all ? 7 : 4.5) : 5.5, 0, 7);
-    if (!dark){ g.fillStyle = all ? "#0F7A55" : none ? "#C98A0B" : "#7D838A"; g.fill(); g.strokeStyle = "#F1EFEA"; g.lineWidth = 1.5; g.stroke(); }
+    if (!dark){ g.fillStyle = all ? "#0F7A55" : none ? "#C98A0B" : "#7D838A"; g.fill(); g.strokeStyle = "#F6F2E9"; g.lineWidth = 1.5; g.stroke(); }
     else if (all){ g.fillStyle = "#3FE0A1"; g.shadowColor = "#3FE0A1"; g.shadowBlur = 16; g.fill(); g.shadowBlur = 0; }
     else if (none){ g.strokeStyle = "#E8A317"; g.lineWidth = 1.8; g.stroke(); }
     else { g.strokeStyle = "#65707C"; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x-4,y-4); g.lineTo(x+4,y+4); g.moveTo(x+4,y-4); g.lineTo(x-4,y+4); g.stroke(); }
   }
-  g.fillStyle = dark ? "#F1EFEA" : "#0D0D0D"; g.font = "600 12px 'IBM Plex Mono', monospace";
+  g.fillStyle = dark ? "#F6F2E9" : "#15181B"; g.font = "600 12px 'IBM Plex Mono', monospace";
   g.fillText(dark ? "AT NIGHT: GREEN IS LISTED OPEN" : "EVERY MAPPED DEVICE", 18, 28);
 }
 const start = liquid(box, box.querySelector("canvas"), scene);

@@ -41,25 +41,13 @@ Scores are Claude's estimates, not judges' scores.
 | Depth of real data | 9.5 |
 | Feasibility | 9 |
 | Profile fit (biomedical) | 8.5 |
-| Visual and interactive | 9 |
+| Visual and interactive | 8.5 |
 | Technical depth | 9 |
 | Uniqueness | 9 |
-| **Mean** | **8.95** |
+| **Mean** | **8.90** |
 
 Standard about 90, Trailblazer about 87, both assuming a good video that does not exist yet. Originality and national reach are pass/fail for Trailblazer and remain risks. Gap 1 is the one most able to move Impact, and so the mean, past 9.
 
-## Effects used, and where
+## Look and motion
 
-| Page | Effect | Why | Reel |
-|---|---|---|---|
-| All | Neo-Swiss look: one grotesk, hard grid, one red, grain | Reads like emergency signage | Dgdfuk5BPBZ, DgNmTzKSNAB |
-| Help | Step ticks with a progress bar, small press bounce. Nothing else moves | Progress pulls people to finish; calm on the emergency path | DgS9yN3SEMA, DgYO7KYRrdQ |
-| Find | Route draws itself; retry button on failure | Shows the order to follow | DgYO7KYRrdQ, DgQVFa-RMeZ |
-| Improve | Each layer opens in a growing circle; count-up | Marks that the question changed | DgYO7KYRrdQ |
-| About | Rising letters, liquid night reveal, dots that become the world, count-up | The data is the picture | DgS-GIaSB0z, Dgdf7OCBXHL |
-| How | Camera flies down the street (kept) | One story, one scroll | DgS-GIaSB0z, Dgdf7OCBXHL |
-| The kit | Foil cards that tilt with a light sweep; 3D flip (kept) | Four items, each a card | Df7mTtgxcId |
-| Results | Bars that draw in, rising headline | Comparison is the point | DgYO7KYRrdQ |
-| Field check | New record pops in | Confirms it saved | DgYO7KYRrdQ |
-
-Left out: glitch, screen shake and burst (alarming on an emergency tool); particle burst-apart, gravity grid, bookshelf and vinyl shelf (decoration with nothing to explain); 3D scan dust, shader effects and text-wrapping libraries (heavy downloads). Removed from the old site: the knock-about cross pile, the card ring, the particle device, the cursor swarm and the tile tunnel.
+A neo-Swiss redesign was tried and then reverted because the team did not like it. This branch keeps the original design. Further motion work is on the `reel-design` branch.

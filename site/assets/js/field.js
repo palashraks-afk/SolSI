@@ -23,7 +23,7 @@ $("form").addEventListener("submit", e => {
   e.preventDefault(); if (!spot) return;
   const r = clean({kind:$("kind").value, reach:$("reach").value, hours:$("hours").value, where:$("where").value, lat:spot.lat, lon:spot.lng, checked:new Date().toISOString().slice(0,16).replace("T"," ")});
   if (!r) return; rows.push(r); if (!write(rows)) $("spot").textContent = "This browser would not save. Export before leaving.";
-  $("where").value = ""; $("hours").value = ""; draw(); $("list").firstElementChild?.classList.add("popin");
+  $("where").value = ""; $("hours").value = ""; draw();
 });
 $("list").addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (!b) return; rows.splice(+b.dataset.i, 1); write(rows); draw(); });
 $("export").onclick = () => {
