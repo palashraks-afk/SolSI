@@ -1,52 +1,46 @@
+// Find equipment. Data and search: ChatGPT's nationwide build (state snapshots, ZIP and city search,
+// device location, pedestrian pilots). Map and layout: MapLibre with the shared visual reference.
+// AED model demos use the world records from the reel-design branch (world.js).
 import { shell, load } from "./shell.js";
-import { ALL as ITEMS, icon } from "./icons.js";
+import { ALL as ITEMS, ITEMS as CORE, PLACES, icon } from "./icons.js";
 import { chance, merge } from "./chance.js";
 import { read, esc } from "./store.js";
 import { plan, nearest, score, seconds, DEPTH } from "./route.js";
 import { createWalkGraph, metres, WALK_SPEED } from "./walk.js";
 import { coordinateInput, findPlaces, nearbyResourceRows, statesNear } from "./us-location.js";
+import { CITIES, defibrillators } from "./world.js";
+import { makeMap, tiltButton, pin, grow, hoverLabel, data, FC, point, line, ll, ms } from "./map.js";
 
 shell("find.html");
 document.querySelector("footer").style.display = "none";
 
-const out = document.getElementById("out");
-const select = document.getElementById("area");
-const map = window.L ? L.map("map", { preferCanvas: true }) : null;
-if (map) L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  maxZoom: 19, attribution: "© OpenStreetMap contributors",
-}).addTo(map);
-
-const dots = map && L.layerGroup().addTo(map);
-const lines = map && L.layerGroup().addTo(map);
+const $ = id => document.getElementById(id);
+const out = $("out"), sel = $("sel"), compare = $("compare"), select = $("area");
+const placeInput = $("us-place"), choiceList = $("location-choices"), choiceBox = $("location-options"), locationStatus = $("location-status");
 const params = new URLSearchParams(location.search);
 const requestedItem = params.get("item");
 const state = {
-  time: "night", helpers: 1, home: null, data: null, graph: null,
-  area: params.get("area") ?? "us",
-  pinned: null,
+  time: "night", helpers: 1, home: null, data: null, graph: null, graphUnavailable: false,
+  area: params.get("area") ?? "us", pinned: null, routes: null, ranked: null, shown: null, walkFrom: null, fit: false,
   item: Object.hasOwn(ITEMS, requestedItem) ? requestedItem : "aed",
 };
+
+/* ---------- areas ---------- */
 const centres = {
-  zrh: [47.3769, 8.5417], cph: [55.6761, 12.5683], london: [51.5155, -.12],
-  seattle: [47.6097, -122.3331], inland: [34.0556, -117.1825],
+  zrh: [47.3769, 8.5417], cph: [55.6761, 12.5683], london: [51.5155, -.12], seattle: [47.6097, -122.3331], inland: [34.0556, -117.1825],
   bham: [52.4796, -1.9026], wa: [47.6540, -122.1535], il: [40.4842, -88.9937],
 };
 const extraAreas = {
-  bleed: [{ key: "bham", title: "Birmingham · earlier map extract" }, { key: "london", title: "London · earlier map extract" }],
-  naloxone: [{ key: "wa", title: "Seattle area · earlier map extract" }, { key: "il", title: "Central Illinois · earlier map extract" }],
+  bleed: [{ key: "bham", title: "Birmingham" }, { key: "london", title: "London" }],
+  naloxone: [{ key: "wa", title: "Seattle area" }, { key: "il", title: "Central Illinois" }],
 };
-const cached = new Map();
-const locationStatus = document.getElementById("location-status");
-const placeInput = document.getElementById("us-place");
-const choiceList = document.getElementById("location-choices");
-const choiceBox = document.getElementById("location-options");
 const country = { key: "us", label: "United States · choose a starting point", center: [39.5, -98.35] };
 const locationRadius = 40_000;
-let locationsRequest = 0;
-let stateAliases = new Map();
-let hospitalPacks = new Map();
-let stationPacks = new Map();
-let statePacks = new Map();
+const cached = new Map();
+let regionalIndex = [], legacyAreas = [], options = new Map();
+let statePacks = new Map(), hospitalPacks = new Map(), stationPacks = new Map(), stateAliases = new Map();
+let request = 0, locationsRequest = 0;
+
 const notes = {
   er: "In a serious emergency, call 911 or your local emergency number and follow the dispatcher.",
   pharmacy: "Map records do not establish which medicines a pharmacy stocks. Call ahead.",
@@ -56,20 +50,13 @@ const notes = {
 };
 const fieldLabels = { yes: "reachable", staff: "staff needed", locked: "locked or closed", missing: "not found" };
 const limitedAccess = new Set(["no", "private", "customers", "permit", "delivery", "staff"]);
-const maxMarkers = 350;
-let regionalIndex = [];
-let legacyAreas = [{ key: "zrh", title: "Zurich, Switzerland" }];
-let options = new Map();
-let request = 0;
+const C = { ok: "#16A34A", warn: "#F59E0B", grey: "#64748B", plan: "#0F766E", plan2: "#7C3AED", near: "#DC2626" };
+const MAX_DOTS = 4000, LISTED = 12;
 
 function getData(path) {
-  if (!cached.has(path)) cached.set(path, load(path).catch(error => {
-    cached.delete(path);
-    throw error;
-  }));
+  if (!cached.has(path)) cached.set(path, load(path).catch(error => { cached.delete(path); throw error; }));
   return cached.get(path);
 }
-
 function statePack(code, item) {
   if (item === "hospital") return hospitalPacks.get(code);
   if (item === "station") return stationPacks.get(code);
@@ -79,334 +66,338 @@ function statePack(code, item) {
 function fillAreas() {
   const statewide = [...statePacks.values()].map(area => {
     const pack = statePack(area.jurisdiction, state.item);
-    return {
-      ...area,
-      pack,
-      regional: true,
-      label: `${area.title} · ${(pack?.counts[state.item] ?? 0).toLocaleString()} records`,
-    };
+    return { ...area, pack, regional: true, label: `${area.title} · ${(pack?.counts[state.item] ?? 0).toLocaleString()} records` };
   });
   const global = regionalIndex
-    .filter(area => !area.key.startsWith("us-") && !area.key.startsWith("hospital-") && !area.key.startsWith("station-"))
+    .filter(area => !/^(us|hospital|station)-/.test(area.key))
     .filter(area => area.source_id === "osm" || (area.counts[state.item] ?? 0) > 0)
-    .map(area => ({
-      ...area, pack: area, regional: true,
-      label: `${area.title} (${area.counts[state.item] ?? 0} records)`,
-    }));
-  const world = ["bleed", "naloxone"].includes(state.item) ? [{
-    key: "world_items", title: "Worldwide", center: state.item === "bleed" ? centres.bham : centres.wa,
-  }] : [];
-  const older = [...world, ...legacyAreas, ...(extraAreas[state.item] ?? []).filter(
-    area => !legacyAreas.some(legacy => legacy.key === area.key),
-  )].map(area => ({
-    ...area, label: `${area.title}${state.item === "aed" ? " · model demo" : " · earlier map extract"}`,
-    center: area.center ?? centres[area.key], regional: false,
+    .map(area => ({ ...area, pack: area, regional: true, label: `${area.title} (${(area.counts[state.item] ?? 0).toLocaleString()} records)` }));
+  // AED model demos: every mapped defibrillator near each city, scored by the model (world.js).
+  const demos = state.item === "aed" ? CITIES.map(([key, title, lat, lon]) => ({ key: "demo-" + key, title, center: [lat, lon], demo: true, regional: false, label: `${title} · model demo` })) : [];
+  const world = ["bleed", "naloxone"].includes(state.item) ? [{ key: "world_items", title: "Worldwide", center: state.item === "bleed" ? centres.bham : centres.wa }] : [];
+  const older = state.item === "aed" ? [] : [...world, ...legacyAreas, ...(extraAreas[state.item] ?? []).filter(a => !legacyAreas.some(l => l.key === a.key))]
+    .map(area => ({ ...area, label: `${area.title} · earlier map extract`, center: area.center ?? centres[area.key], regional: false }));
+  options = new Map([country, ...statewide, ...global, ...demos, ...older].map(area => [area.key, area]));
+  if (!options.has(state.area)) state.area = options.has("demo-" + state.area) ? "demo-" + state.area : country.key;
+  const groups = [["U.S. states and territories", statewide], ["Model demo: which one to try first", demos], ["Source snapshots", global], ["Earlier extracts", older]];
+  select.replaceChildren(new Option(country.label, country.key), ...groups.filter(([, list]) => list.length).map(([label, list]) => {
+    const group = document.createElement("optgroup");
+    group.label = label;
+    group.append(...list.map(area => new Option(area.label, area.key)));
+    return group;
   }));
-  options = new Map([country, ...statewide, ...global, ...older].map(area => [area.key, area]));
-  if (!options.has(state.area)) state.area = country.key;
-  const groups = [["U.S. states and territories", statewide], ["Source snapshots", global], ["Earlier extracts", older]];
-  select.replaceChildren(new Option(country.label, country.key), ...groups
-    .filter(([, entries]) => entries.length)
-    .map(([label, entries]) => {
-      const group = document.createElement("optgroup");
-      group.label = label;
-      group.append(...entries.map(area => new Option(area.label, area.key)));
-      return group;
-    }));
   select.value = state.area;
 }
 
+/* ---------- records ---------- */
 const position = row => [row.lat, row.lon];
 const restricted = row => limitedAccess.has(row.access?.toLowerCase()) || ["locked", "missing"].includes(row.field);
-const originMarker = () => L.circleMarker(state.home, {
-  radius: 10, color: "#15181B", weight: 4, fillColor: "#E4432D", fillOpacity: 1,
-}).bindTooltip("Practice starting point").addTo(lines);
-
 function evidence(row) {
-  if (row.field) return [row.field === "yes" ? "#0F7A55" : "#7D838A", `Team observation: ${fieldLabels[row.field]}`];
-  if (restricted(row)) return ["#7D838A", `Restricted access: ${row.access}`];
-  if (row.hours === "24/7") return ["#0F7A55", "Source lists 24/7"];
-  if (row.hours) return ["#7D838A", `Listed hours: ${row.hours}`];
-  return ["#C98A0B", row.access ? `Reported access: ${row.access} · hours unknown` : "Access and hours unknown"];
+  if (row.field) return [row.field === "yes" ? C.ok : C.grey, `Team observation: ${fieldLabels[row.field]}`];
+  if (restricted(row)) return [C.grey, `Restricted access: ${row.access}`];
+  if (row.hours === "24/7") return [C.ok, "Source lists 24/7"];
+  if (row.hours) return [C.grey, `Listed hours: ${row.hours}`];
+  return [C.warn, row.access ? `Reported access: ${row.access} · hours unknown` : "Access and hours unknown"];
 }
-
-function description(row) {
-  const details = [row.name, row.where, row.coordinate_kind === "feature_center" ? "Approximate feature center" : "",
-    row.coordinate_kind === "registry_point" ? "Registry point; placement may be inside" : "",
-    row.coordinate_kind === "facility_point" ? "Facility point. Entrance not identified" : "",
-    row.coordinate_kind === "address_geocode" ? "Approximate address point. Entrance not identified" : ""].filter(Boolean);
-  return details.map(esc).join("<br>");
+function placeNote(row) {
+  return { feature_center: "Approximate feature centre", registry_point: "Registry point; placement may be inside", facility_point: "Facility point. Entrance not identified", address_geocode: "Approximate address point. Entrance not identified" }[row.coordinate_kind] ?? "";
 }
-
 function sourceLink(url, label) {
-  try {
-    const uri = new URL(url);
-    if (uri.protocol === "https:") return `<a href="${esc(uri.href)}">${esc(label)}</a>`;
-  } catch {}
+  try { const uri = new URL(url); if (uri.protocol === "https:") return `<a href="${esc(uri.href)}" target="_blank" rel="noopener">${esc(label)}</a>`; } catch {}
   return esc(label);
 }
-
 function sourceNote(source) {
-  if (!source) return `<p class="small">Earlier extracts © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL. Retrieval date unavailable.</p>`;
+  if (!source) return `<p class="small">Records © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL.</p>`;
   const asOf = source.extract_timestamp?.slice(0, 10) ?? source.fetched_on;
-  return `<p class="small">${sourceLink(source.url, source.attribution)} · ${sourceLink(source.license_url, source.license)}
-    ${asOf ? ` · Snapshot ${esc(asOf)}` : ""}
-    ${source.extract_url ? ` · ${sourceLink(source.extract_url, "Source extract")}` : ""}
-    ${source.geometry_url ? ` · ${sourceLink(source.geometry_url, "Coordinate source")}` : ""}
-    ${source.geocoder_url ? ` · ${sourceLink(source.geocoder_url, "Address geocoder")}` : ""}
-    ${source.note ? `<br>${esc(source.note)}` : ""}</p>`;
+  return `<p class="small">${sourceLink(source.url, source.attribution)} · ${sourceLink(source.license_url, source.license)}${asOf ? ` · Snapshot ${esc(asOf)}` : ""}${source.extract_url ? ` · ${sourceLink(source.extract_url, "Source extract")}` : ""}${source.geometry_url ? ` · ${sourceLink(source.geometry_url, "Coordinate source")}` : ""}${source.geocoder_url ? ` · ${sourceLink(source.geocoder_url, "Address geocoder")}` : ""}${source.note ? `<br>${esc(source.note)}` : ""}</p>`;
+}
+function resourceIdentity(snapshot, row) {
+  if (snapshot.source.id === "osm") return /^(node|way)\/\d+$/.test(row.id) ? "osm:" + row.id : `archive:${row.kind}:${row.lat}:${row.lon}:${row.name}`;
+  return `${snapshot.source.id}:${row.id}`;
 }
 
 async function devicesFor(area, item, pinned) {
   const center = pinned?.point ?? area.center;
   const close = row => Math.abs(row.lat - center[0]) < .35 && Math.abs(row.lon - center[1]) < .45;
-  const mine = read().filter(row => row.kind === item && close(row)).map((row, i) => ({
-    ...row, id: `field-${i}`, field: row.reach,
-  }));
+  const mine = read().filter(row => row.kind === item && close(row)).map((row, i) => ({ ...row, id: `field-${i}`, field: row.reach }));
   if (area.regional) {
     if (!area.pack) return { rows: mine, sources: [], sourceCount: 0, model: false };
     const snapshot = await getData(`regions/${area.pack.key}`);
     const records = snapshot.records.filter(row => row.kind === item);
     const byIdentity = new Map(records.map(row => [resourceIdentity(snapshot, row), row]));
-    const sources = [snapshot.source];
-    const related = [];
-    if (pinned && area.jurisdiction) {
-      for (const code of pinned.neighbors) {
-        if (code === area.jurisdiction.toLowerCase()) continue;
-        const pack = statePack(code.toUpperCase(), item);
-        if (pack?.counts[item]) related.push({ key: pack.key, clip: true });
-      }
+    const sources = [snapshot.source], related = [];
+    if (pinned && area.jurisdiction) for (const code of pinned.neighbors) {
+      if (code === area.jurisdiction.toLowerCase()) continue;
+      const pack = statePack(code.toUpperCase(), item);
+      if (pack?.counts[item]) related.push({ key: pack.key, clip: true });
     }
-    if (item === "aed" && (area.jurisdiction === "DC" || pinned?.neighbors.includes("dc")) &&
-      regionalIndex.some(region => region.key === "dc_registry")) {
-      related.push({ key: "dc_registry", clip: area.jurisdiction !== "DC" });
-    }
+    if (item === "aed" && (area.jurisdiction === "DC" || pinned?.neighbors.includes("dc")) && regionalIndex.some(r => r.key === "dc_registry")) related.push({ key: "dc_registry", clip: area.jurisdiction !== "DC" });
     const nearby = await Promise.allSettled(related.map(pack => getData(`regions/${pack.key}`)));
     let missing = false;
     for (const [i, result] of nearby.entries()) {
-      if (result.status === "rejected") {
-        missing = true;
-        continue;
-      }
-      const other = result.value;
-      const candidates = other.records.filter(row => row.kind === item);
+      if (result.status === "rejected") { missing = true; continue; }
+      const other = result.value, candidates = other.records.filter(row => row.kind === item);
       const rows = related[i].clip ? nearbyResourceRows(candidates, pinned.point, locationRadius) : candidates;
       if (rows.length) sources.push(other.source);
-      for (const row of rows) {
-        const id = resourceIdentity(other, row);
-        if (!byIdentity.has(id)) byIdentity.set(id, row);
-      }
+      for (const row of rows) { const id = resourceIdentity(other, row); if (!byIdentity.has(id)) byIdentity.set(id, row); }
     }
-    return {
-      rows: [...byIdentity.values(), ...mine], source: snapshot.source, sources,
-      sourceCount: byIdentity.size, coverage: snapshot.coverage, model: false, missing,
-    };
+    return { rows: [...byIdentity.values(), ...mine], source: snapshot.source, sources, sourceCount: byIdentity.size, coverage: snapshot.coverage, model: false, missing };
   }
-
-  if (item === "aed") {
-    const { devices } = await getData(`area_${area.key}`);
+  if (area.demo) {
+    const devices = await defibrillators(area.center);
     return { rows: merge(devices, mine), sourceCount: devices.length, model: true };
   }
-
   const path = ["bleed", "naloxone"].includes(item) ? "items" : "places";
-  const data = await getData(path);
-  const records = (path === "items" ? data.filter(row => area.key === "world_items" || close(row)) : data[area.key] ?? [])
-    .filter(row => row.kind === item);
+  const rows = await getData(path);
+  const records = (path === "items" ? rows.filter(row => area.key === "world_items" || close(row)) : rows[area.key] ?? []).filter(row => row.kind === item);
   return { rows: [...records, ...mine], sourceCount: records.length, model: false };
 }
 
-function resourceIdentity(snapshot, row) {
-  if (snapshot.source.id === "osm") {
-    if (/^(node|way)\/\d+$/.test(row.id)) return "osm:" + row.id;
-    return `archive:${row.kind}:${row.lat}:${row.lon}:${row.name}`;
+/* ---------- map ---------- */
+const { map, ready } = makeMap($("map"), { center: country.center, zoom: 3.2, pitch: 0, bearing: 0 });
+let markers = [];
+const clearMarkers = () => { markers.forEach(m => m.remove()); markers = []; };
+ready.then(m => {
+  if (!m) return;
+  tiltButton(m, false);
+  data(m, "devices", FC([]));
+  for (const id of ["near", "plan0", "plan1"]) data(m, id, FC([]), { lineMetrics: true });
+  m.addLayer({ id: "near", type: "line", source: "near", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": C.near, "line-width": ["interpolate", ["linear"], ["zoom"], 12, 2, 17, 4.5], "line-dasharray": [1.2, 1.8], "line-opacity": 0, "line-opacity-transition": { duration: ms(600) } } });
+  for (const [id, c] of [["plan1", C.plan2], ["plan0", C.plan]]) {
+    m.addLayer({ id: id + "-case", type: "line", source: id, layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#fff", "line-width": ["interpolate", ["linear"], ["zoom"], 12, 5, 17, 11], "line-opacity": .95 } });
+    m.addLayer({ id, type: "line", source: id, layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-width": ["interpolate", ["linear"], ["zoom"], 12, 3, 17, 7], "line-gradient": ["interpolate", ["linear"], ["line-progress"], 0, c, 1, c] } });
   }
-  return `${snapshot.source.id}:${row.id}`;
-}
+  m.addLayer({ id: "devices", type: "circle", source: "devices", paint: {
+    "circle-color": ["get", "c"], "circle-stroke-color": "#fff",
+    "circle-radius": ["interpolate", ["exponential", 1.6], ["zoom"], 4, 1.4, 10, 2.4, 13, 3.6, 15, 5, 17, 8, 19, 12],
+    "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 4, .2, 10, .6, 15, 1.5, 18, 2.5],
+    "circle-opacity": 0, "circle-stroke-opacity": 0,
+    "circle-opacity-transition": { duration: ms(500) }, "circle-stroke-opacity-transition": { duration: ms(500) } } }, "near");
+  hoverLabel(m, "devices", p => `<b>${esc(p.label)}</b>${p.where ? "<br>" + esc(p.where) : ""}`);
+  m.on("click", "devices", e => { const row = state.shown?.[e.features[0].properties.i]; if (row) detail(row, true); });
+  m.on("click", e => { if (!m.queryRenderedFeatures(e.point, { layers: ["devices"] }).length) place([e.lngLat.lat, e.lngLat.lng]); });
+  drawMap();
+});
 
-async function open() {
-  const area = options.get(state.area);
-  if (!area) return;
-  const item = state.item;
-  const pinned = state.pinned;
-  const ticket = ++request;
-  state.graph = null;
-  state.graphUnavailable = false;
-  state.data = null;
-  state.home = null;
-  out.innerHTML = `<p class="small">Loading records…</p>`;
-  dots?.clearLayers();
-  lines?.clearLayers();
-  const listing = area.key === country.key || area.regional || item !== "aed";
-  document.body.classList.toggle("listing", listing);
-  document.getElementById("route-assumptions").hidden = listing;
-  if (area.key === country.key) {
-    out.innerHTML = `<p>Use your location, enter a U.S. city or ZIP code, or choose a state. You can also click a U.S. location on the map.</p>`;
-    map?.setView(country.center, 4);
-    return;
-  }
-  try {
-    const data = await devicesFor(area, item, pinned);
-    if (ticket !== request) return;
-    state.data = data;
-    state.home = pinned?.point ?? area.center;
-    if (map) map.setView(state.home, pinned ? 14 : area.jurisdiction ? (area.jurisdiction === "AK" ? 4 : 7) : area.regional ? 13 : 14);
-    update();
-  } catch {
-    if (ticket === request) out.innerHTML = "<p>Records for this area could not be loaded. Try another area or reload.</p>";
-    return;
-  }
-  const [lat, lon] = state.home;
-  const pilot = area.walk ?? (
-    lat >= 34.035 && lat <= 34.079 && lon >= -117.211 && lon <= -117.154 ? "redlands" :
-      lat >= 38.893 && lat <= 38.915 && lon >= -77.051 && lon <= -77.017 ? "dc" : null
-  );
-  if (pilot) {
-    try {
-      const graph = await getData(`walk-${pilot}`);
-      if (ticket !== request) return;
-      state.graph = createWalkGraph(graph);
-      update();
-    } catch {
-      if (ticket !== request) return;
-      state.graphUnavailable = true;
-      update();
-    }
-  }
-}
-
-function drawMarkers(rows) {
+function fly(center, zoom) {
   if (!map) return;
-  dots.clearLayers();
-  lines.clearLayers();
-  originMarker();
-  for (const row of rows.slice(0, maxMarkers)) {
-    const [color, label] = evidence(row);
-    L.circleMarker(position(row), { radius: 6, color: "#fff", weight: 1.5, fillColor: color, fillOpacity: 1 })
-      .bindTooltip([esc(label), description(row)].filter(Boolean).join("<br>"))
-      .on("click", e => { L.DomEvent.stopPropagation(e); place(position(row)); }).addTo(dots);
-  }
+  const far = map.getZoom() < 9 || zoom < 9;
+  map.flyTo({ center: ll(center), zoom, pitch: zoom >= 13 ? (innerWidth > 600 ? 45 : 30) : 0, bearing: zoom >= 13 ? -14 : 0, duration: ms(far ? 1800 : 1100), essential: true });
+}
+function fit(pts) {
+  state.fit = false;
+  if (!map || pts.length < 2) return;
+  const b = pts.reduce((b, p) => b.extend(ll(p)), new maplibregl.LngLatBounds(ll(pts[0]), ll(pts[0])));
+  const bottom = state.routes ? (innerWidth > 900 ? 170 : 210) : 60;
+  map.fitBounds(b, { padding: { top: 70, left: 60, right: 70, bottom }, maxZoom: 16.4, duration: ms(1400), pitch: innerWidth > 600 ? 45 : 30, bearing: -14 });
 }
 
-function place(point) {
-  if (state.area === country.key || options.get(state.area)?.jurisdiction) {
-    openAt(point);
+function drawMap() {
+  if (!map?.getLayer?.("devices")) return;
+  const rows = state.shown || [];
+  data(map, "devices", FC(rows.map((row, i) => { const [c, label] = evidence(row); return point(position(row), { c, label, where: row.name || row.where || "", i }); })));
+  map.setPaintProperty("devices", "circle-opacity", 1); map.setPaintProperty("devices", "circle-stroke-opacity", 1);
+  clearMarkers();
+  for (const id of ["near", "plan0", "plan1"]) data(map, id, FC([]));
+  map.setPaintProperty("near", "line-opacity", 0);
+  if (!state.home) return;
+  markers.push(pin(map, state.home, `<div class="me" title="Where help is needed (practice)"></div>`, "center"));
+  if (state.ranked) {
+    state.ranked.slice(0, LISTED).forEach(({ row }, i) => {
+      const mk = pin(map, position(row), `<button class="stop" style="--c:${ITEMS[state.item].color};--d:${150 + i * 70}ms" aria-label="Nearest ${i + 1}"><b>${i + 1}</b></button>`);
+      mk.getElement().addEventListener("click", e => { e.stopPropagation(); detail(row, true); });
+      markers.push(mk);
+    });
+    if (state.fit) fit([state.home, ...state.ranked.slice(0, 5).map(({ row }) => position(row))]);
     return;
   }
-  if (!state.data) return;
-  state.home = point;
-  update();
+  if (!state.routes) return;
+  const { usual, ours } = state.routes;
+  if (usual?.length) { data(map, "near", FC([line([state.home, ...usual.map(d => d.pos)])])); map.setPaintProperty("near", "line-opacity", .85); }
+  ours.forEach((route, r) => {
+    data(map, "plan" + r, FC([line([state.home, ...route.map(d => d.pos)])]));
+    grow(map, "plan" + r, r ? C.plan2 : C.plan, 1100 + r * 200);
+    route.forEach((d, i) => {
+      const mk = pin(map, d.pos, `<button class="stop" style="--c:${r ? C.plan2 : C.plan};--d:${300 + i * 140 + r * 100}ms" aria-label="Helper ${r + 1}, stop ${i + 1}"><b>${i + 1}</b></button>`);
+      mk.getElement().addEventListener("click", e => { e.stopPropagation(); detail(d, true); });
+      markers.push(mk);
+    });
+  });
+  if (state.fit) fit([state.home, ...(usual || []).map(d => d.pos), ...ours.flat().map(d => d.pos)]);
 }
 
-function distanceText(m) {
-  return m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1)} km`;
+/* ---------- panels ---------- */
+const I = {
+  pin: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>`,
+  clock: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+  walk: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M9.8 8.9 7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3A7.3 7.3 0 0 0 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7"/></svg>`,
+  out: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>`,
+};
+const mins = s => { const w = Math.round(s); return w >= 720 ? "12+ min" : `${Math.floor(w / 60)}:${String(w % 60).padStart(2, "0")}`; };
+const distanceText = m => m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1)} km`;
+const heading = `<h2>Selected equipment</h2>`;
+
+function welcome() {
+  sel.innerHTML = `${heading}<div class="emptystate" style="margin-top:12px;text-align:left">
+    <p style="font-weight:600;color:var(--ink)">Choose where help is needed.</p>
+    <p style="margin-top:6px">Search a U.S. city or ZIP code, use your location, pick a state, or click the map.</p>
+    <p style="margin-top:14px"><button class="btn wide" type="button" data-demo="demo-zrh">See the model demo in Zurich</button></p>
+    <p style="margin-top:8px"><button class="btn ghost wide" type="button" data-demo="demo-london">Or in London</button></p></div>`;
+  for (const b of sel.querySelectorAll("[data-demo]")) b.onclick = () => {
+    state.item = "aed"; markItem(); fillAreas();
+    state.area = b.dataset.demo; select.value = state.area; state.pinned = null; locationStatus.textContent = "";
+    open();
+  };
+}
+
+/** Right-hand panel: one record, what is known about it, and where the record came from. */
+function detail(row, flyTo) {
+  if (!row) { sel.innerHTML = `${heading}<p class="empty" style="margin-top:10px">Click a point on the map to see its record.</p>`; return; }
+  const p = state.data?.model ? chance(row, state.time) : null;
+  const [color, label] = evidence(row);
+  const pill = p !== null ? (p >= .8 ? `<span class="pill ok">Likely reachable · ${Math.round(p * 100)}%</span>` : p >= .4 ? `<span class="pill warn">Uncertain · ${Math.round(p * 100)}%</span>` : `<span class="pill bad">Likely locked · ${Math.round(p * 100)}%</span>`)
+    : `<span class="pill ${color === C.ok ? "ok" : color === C.warn ? "warn" : "shut"}">${esc(label)}</span>`;
+  const where = [row.name, row.where, placeNote(row)].filter(Boolean).map(esc).join("<br>");
+  const pos = position(row);
+  const net = state.walkFrom?.(pos);
+  const away = !state.home ? "Choose where help is needed to see distance"
+    : net?.method === "network" ? `${distanceText(net.outbound)} by mapped paths, about ${Math.max(1, Math.round(net.outbound / WALK_SPEED / 60))} min walking`
+    : state.data?.model ? `about ${Math.round(metres(state.home, pos))} m in a straight line, ${Math.round(seconds(state.home, pos))} s at a run (estimate)`
+    : `${distanceText(metres(state.home, pos))} in a straight line`;
+  const src = state.data?.source;
+  const record = src?.id === "osm" && /^(node|way)\/\d+$/.test(row.id) ? sourceLink(`https://www.openstreetmap.org/${row.id}`, "OpenStreetMap record")
+    : row.field ? "Your field check (this browser)" : src ? sourceLink(src.url, src.attribution) : "OpenStreetMap contributors";
+  const go = state.home ? `https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&route=${state.home[0].toFixed(5)}%2C${state.home[1].toFixed(5)}%3B${row.lat.toFixed(5)}%2C${row.lon.toFixed(5)}` : null;
+  sel.innerHTML = `<div class="swap">${heading}
+    <div class="selhead" style="margin-top:12px">${icon(state.item, 34)}<span>${ITEMS[state.item].name}</span></div>
+    <div style="margin-top:12px">${pill}</div>
+    <ul class="facts" style="margin-top:16px">
+      <li>${I.pin}<span>${where || "<span class='muted'>The record gives no description</span>"}</span></li>
+      <li>${I.clock}<span>${row.hours ? esc(row.hours) : "<span class='muted'>No hours listed</span>"}</span></li>
+      <li>${I.walk}<span>${away}</span></li>
+    </ul>
+    ${go ? `<a class="btn wide" style="margin-top:16px" href="${go}" target="_blank" rel="noopener">Walking directions ${I.out}</a><p class="small" style="margin-top:6px">Opens OpenStreetMap, for a second person. If you are alone, stay, call for help and start CPR if needed.</p>` : ""}
+    <h3 style="margin-top:22px">Data and verification</h3>
+    <dl class="dv" style="margin-top:10px"><dt>Source</dt><dd>${record}</dd><dt>Access</dt><dd>${row.field ? "Field-observed by your team" : row.access ? esc(row.access) : row.hours ? "Reported on the record" : "Unknown"}</dd><dt>Verified</dt><dd>${row.field ? "Checked by your team" : "Not verified by this project"}</dd><dt>Status</dt><dd>Not live.${p !== null ? " The percentage is our estimate." : ""}</dd></dl></div>`;
+  if (flyTo && map) map.easeTo({ center: ll(pos), duration: ms(700) });
 }
 
 function directory(rows) {
+  compare.hidden = true; state.routes = null;
   const { source, sourceCount, sources, coverage, missing } = state.data;
-  const mapNetwork = state.graph?.from(state.home);
-  const ranked = rows.map(row => {
-    const point = position(row);
-    return { row, direct: metres(state.home, point), network: mapNetwork?.(point) };
-  });
-  const outsideGraph = ranked.every(entry => entry.network?.method !== "network");
-  const sortDistance = entry => entry.network?.outbound ?? entry.direct;
-  ranked.sort((a, b) => {
-    const aRestricted = Number(restricted(a.row));
-    const bRestricted = Number(restricted(b.row));
-    return aRestricted - bRestricted || sortDistance(a) - sortDistance(b);
-  });
-  const countLabel = sourceCount === 1 ? "source record" : "source records";
-  const counts = `<p class="small"><b>${sourceCount.toLocaleString()} ${countLabel}</b> in scope.${rows.length > maxMarkers ? ` Map shows at most ${maxMarkers} nearby markers.` : ""}</p>`;
-  const support = state.item === "naloxone" ?
-    ` <a href="https://www.cdc.gov/overdose-prevention/reversing-overdose/about-naloxone.html">CDC information on finding naloxone</a>.` : "";
-  const zero = `<p>No records matched in this snapshot. Coverage can be incomplete.${support}</p>`;
-  const graphNote = mapNetwork
+  state.walkFrom = state.graph?.from(state.home) ?? null;
+  const ranked = rows.map(row => ({ row, direct: metres(state.home, position(row)), network: state.walkFrom?.(position(row)) }));
+  const outsideGraph = ranked.every(e => e.network?.method !== "network");
+  const sortDistance = e => e.network?.outbound ?? e.direct;
+  ranked.sort((a, b) => Number(restricted(a.row)) - Number(restricted(b.row)) || sortDistance(a) - sortDistance(b));
+  state.ranked = ranked;
+  const counts = `<p class="small"><b>${sourceCount.toLocaleString()} ${sourceCount === 1 ? "source record" : "source records"}</b> in scope.</p>`;
+  const support = state.item === "naloxone" ? ` <a href="https://www.cdc.gov/overdose-prevention/reversing-overdose/about-naloxone.html">CDC information on finding naloxone</a>.` : "";
+  const graphNote = state.walkFrom
     ? `<p class="small">Walk estimates use mapped outdoor paths at ${WALK_SPEED} m/s. Approach, entrances and access may differ.${outsideGraph ? " No mapped walk was found for these records." : ""}</p>`
     : `<p class="small">Distances are straight-line estimates.${state.graphUnavailable ? " The pedestrian pilot did not load." : ""}</p>`;
-  const list = ranked.slice(0, 12).map(({ row, direct, network }) => {
+  const list = ranked.slice(0, LISTED).map(({ row, direct, network }, i) => {
     const [color, label] = evidence(row);
     let travel = `${distanceText(direct)} straight line`;
     if (network?.method === "network") {
-      const minutes = Math.round(network.outbound / WALK_SPEED / 60);
-      travel = `${distanceText(network.outbound)} mapped walk · ${minutes < 1 ? "<1" : minutes} min`;
-      if (Number.isFinite(network.inbound)) travel += ` · ${distanceText(network.outbound + network.inbound)} round trip`;
-      else travel += " · return path unavailable";
+      const m = Math.round(network.outbound / WALK_SPEED / 60);
+      travel = `${distanceText(network.outbound)} mapped walk · ${m < 1 ? "<1" : m} min` + (Number.isFinite(network.inbound) ? ` · ${distanceText(network.outbound + network.inbound)} round trip` : " · return path unavailable");
     }
     if (network?.method === "no_connection") travel += " · no connection in the pilot graph";
     if (restricted(row)) travel = `${distanceText(direct)} straight line · access restricted`;
-    const details = description(row);
-    const osmUrl = source?.id === "osm" && /^(node|way)\/\d+$/.test(row.id)
-      ? `https://www.openstreetmap.org/${row.id}` : null;
-    return `<li style="--c:${color}"><h4>${esc(travel)}</h4>${esc(label)}${details ? `<br>${details}` : ""}
-      ${osmUrl ? `<br>${sourceLink(osmUrl, "Open map record")}` : ""}</li>`;
+    const where = [row.name, row.where].filter(Boolean).map(esc).join(" · ");
+    return `<li style="--c:${color}"><button class="rowbtn" data-n="${i}"><h4>${i + 1}. ${esc(travel)}</h4>${esc(label)}${where ? `<br><span class="small">${where}</span>` : ""}</button></li>`;
   }).join("");
   const sourceText = sources?.length ? sources.map(sourceNote).join("") : (sources ? "" : sourceNote(source));
   const unmatched = coverage?.without_unique_address_match;
-  const coverageText = unmatched ? `<p class="small">${unmatched} additional reporting hospitals in this jurisdiction could not be placed from the two sources.</p>` : "";
-  const neighborNote = missing ? "<p class='small'>Some nearby state data did not load.</p>" : "";
-  out.innerHTML = counts + (notes[state.item] ? `<p class="small">${esc(notes[state.item])}</p>` : "") +
-    (list ? graphNote + `<ol class="route">${list}</ol>` : zero) + coverageText + neighborNote + sourceText;
+  out.innerHTML = counts + (notes[state.item] ? `<p class="small"><b>${esc(notes[state.item])}</b></p>` : "")
+    + (list ? graphNote + `<h3 style="margin:16px 0 10px">Nearest records</h3><ol class="route">${list}</ol>` : `<div class="emptystate" style="margin-top:10px"><p><b>No records matched in this snapshot.</b> Coverage can be incomplete.${support}</p><p style="margin-top:8px"><a href="field.html">Add checked ones on Field check</a></p></div>`)
+    + (unmatched ? `<p class="small">${unmatched} additional reporting hospitals in this jurisdiction could not be placed from the two sources.</p>` : "")
+    + (missing ? "<p class='small'>Some nearby state data did not load.</p>" : "") + sourceText;
+  detail(ranked[0]?.row);
 }
 
-const mins = secondsValue => {
-  const whole = Math.round(secondsValue);
-  return whole >= 720 ? "12+ min" : `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
-};
-
 function modelDemo(rows) {
-  const devices = rows.filter(row => !restricted(row)).map(row => ({
-    ...row, pos: position(row), p: chance(row, state.time),
-  }));
-  if (!devices.length) return directory(rows);
+  state.ranked = null; state.walkFrom = null;
+  const devices = rows.filter(row => !restricted(row)).map(row => ({ ...row, pos: position(row), p: chance(row, state.time) }));
+  if (!devices.length){
+    directory(rows);
+    // Most U.S. defibrillators are not in OpenStreetMap, so a U.S. demo city can be empty while the state records are not.
+    if (state.home[1] < -50) out.insertAdjacentHTML("afterbegin", `<p class="small"><b>Few defibrillators are mapped here in OpenStreetMap.</b> Search this city under "Where help is needed" to see the state's own records.</p>`);
+    return;
+  }
   const usual = nearest(state.home, devices, DEPTH);
-  const baseline = state.helpers === 1 ? [usual] : [usual, usual];
+  // Two people running to the same devices arrive together, so they are no faster than one.
+  const baseline = [usual];
   const ours = plan(state.home, devices, state.helpers);
-  const a = score(state.home, baseline), b = score(state.home, ours);
-  const colors = ["#E4432D", "#2456C9"];
-  out.innerHTML = `<div class="verdict">
-    <p class="eyebrow">Simulated time until one is back</p>
-    <div class="versus">
-      <div><span class="small">${state.helpers === 2 ? "Both go to nearest" : "Nearest first"}</span><b>${mins(a)}</b></div>
-      <div><span class="small">Fastest Reach</span><b>${mins(b)}</b></div>
-    </div>
-  </div>` + ours.map((route, i) => `<label class="f">Helper ${i + 1} tries, in order</label><ol class="route">${route.map(row =>
-    `<li style="--c:${colors[i]}"><h4>${Math.round(seconds(state.home, row.pos))} s away · ${Math.round(row.p * 100)}% simulation input</h4>
-    ${esc(evidence(row)[1])}${row.where ? `<br>${esc(row.where)}` : ""}</li>`).join("")}</ol>`).join("") + sourceNote();
-  if (!map) return;
-  ours.forEach((route, i) => L.polyline([state.home, ...route.map(row => row.pos)], {
-    color: colors[i], weight: 4, opacity: .8, dashArray: "3 8",
-  }).bindTooltip("Straight-line simulation").addTo(lines));
+  const a = score(state.home, baseline), b = score(state.home, ours), gain = a - b;
+  state.routes = { usual, ours };
+  compare.hidden = false;
+  compare.innerHTML = `<span class="cl">Expected time to get one back</span>
+    <div class="opt rec"><span style="color:${C.plan}">${I.walk}</span><div><b>Fastest Reach plan${state.helpers === 2 ? ", split" : ""}</b><span class="num">${mins(b)}</span></div></div>
+    <div class="opt"><span style="color:${C.near}">${I.walk}</span><div><b>${state.helpers === 2 ? "Both to nearest" : "Nearest first"}</b><span class="num">${mins(a)}</span></div></div>
+    <p class="note">${gain > 5 ? `<b>${Math.round(gain)} s sooner</b> on average, if the estimates are right.` : "Here nearest-first is just as good."} A simulation. Lines are straight, not walking paths.</p>`;
+  const thin = devices.length < 10 ? `<p class="small"><b>Only ${devices.length} ${devices.length === 1 ? "device is" : "devices are"} mapped here.</b> Real devices are probably missing. <a href="field.html">Add checked ones.</a></p>` : "";
+  const colors = [C.plan, C.plan2];
+  out.innerHTML = thin + ours.map((route, r) => `<h3 style="margin:18px 0 10px;color:${colors[r]}">Helper ${r + 1} tries, in order</h3><ol class="route">${route.map((d, i) => {
+    const [c, label] = evidence(d);
+    return `<li style="--c:${c}"><button class="rowbtn" data-r="${r}" data-i="${i}"><h4>${i + 1}. ${Math.round(seconds(state.home, d.pos))} s away · ${Math.round(d.p * 100)}% estimate</h4>${esc(label)}${d.where ? "<br><span class='small'>" + esc(d.where) + "</span>" : ""}</button></li>`;
+  }).join("")}</ol>`).join("") + sourceNote();
+  detail(ours[0]?.[0] || usual[0]);
 }
 
 function update() {
   if (!state.home || !state.data) return;
-  const rows = state.data.rows.map(row => [metres(state.home, position(row)), row])
-    .sort((a, b) => a[0] - b[0]).map(([, row]) => row);
-  drawMarkers(rows);
-  if (state.data.model) modelDemo(rows);
-  else directory(rows);
+  const rows = state.data.rows.map(row => [metres(state.home, position(row)), row]).sort((a, b) => a[0] - b[0]).map(([, row]) => row);
+  state.shown = rows.slice(0, MAX_DOTS);
+  if (state.data.model) modelDemo(rows); else directory(rows);
+  drawMap();
 }
 
-for (const id of ["time", "helpers"]) document.getElementById(id).addEventListener("click", e => {
-  const button = e.target.closest("button");
-  if (!button) return;
-  for (const option of button.parentElement.children) option.setAttribute("aria-pressed", String(option === button));
-  state[id] = id === "helpers" ? Number(button.dataset.v) : button.dataset.v;
-  update();
-});
+/* ---------- loading an area ---------- */
+async function open() {
+  const area = options.get(state.area);
+  if (!area) return;
+  const item = state.item, pinned = state.pinned, ticket = ++request;
+  Object.assign(state, { graph: null, graphUnavailable: false, data: null, home: null, routes: null, ranked: null, shown: null, walkFrom: null });
+  compare.hidden = true; out.innerHTML = "";
+  const listing = !area.demo;
+  document.body.classList.toggle("listing", listing);
+  $("route-assumptions").hidden = listing;
+  drawMap();
+  if (area.key === country.key) { fly(country.center, innerWidth > 900 ? 3.2 : 2.4); welcome(); return; }
+  sel.innerHTML = `${heading}<div class="skeleton" style="margin-top:14px"></div><div class="skeleton short"></div><div class="skeleton"></div>`;
+  try {
+    const result = await devicesFor(area, item, pinned);
+    if (ticket !== request) return;
+    state.data = result;
+    state.home = pinned?.point ?? area.center;
+    // A whole state is too big to frame by its nearest records, so it gets a fixed view.
+    const wholeState = !pinned && area.jurisdiction;
+    state.fit = !wholeState;
+    if (wholeState) fly(state.home, area.jurisdiction === "AK" ? 3.6 : 6.4);
+    else if (!result.rows.length) fly(state.home, pinned ? 13 : 12.5);
+    update();
+  } catch {
+    if (ticket !== request) return;
+    sel.innerHTML = `${heading}<div class="emptystate" style="margin-top:12px"><p>Records for this area could not be loaded.</p><p style="margin-top:10px"><button class="btn" type="button" id="retry">Try again</button></p></div>`;
+    $("retry").addEventListener("click", open);
+    return;
+  }
+  const [lat, lon] = state.home;
+  const pilot = area.walk ?? (lat >= 34.035 && lat <= 34.079 && lon >= -117.211 && lon <= -117.154 ? "redlands" : lat >= 38.893 && lat <= 38.915 && lon >= -77.051 && lon <= -77.017 ? "dc" : null);
+  if (pilot && !state.data.model) {
+    try { const graph = await getData(`walk-${pilot}`); if (ticket !== request) return; state.graph = createWalkGraph(graph); }
+    catch { if (ticket !== request) return; state.graphUnavailable = true; }
+    update();
+  }
+}
 
-const bar = document.getElementById("item");
-bar.innerHTML = Object.keys(ITEMS).map(key =>
-  `<button data-k="${key}" aria-pressed="${key === state.item}" title="${ITEMS[key].name}">${icon(key, 30)}<span>${key === "aed" ? "AED" : ITEMS[key].label ?? ITEMS[key].name.split(" ")[0]}</span></button>`,
-).join("");
-bar.addEventListener("click", e => {
-  const button = e.target.closest("button");
-  if (!button) return;
-  state.item = button.dataset.k;
-  for (const option of bar.children) option.setAttribute("aria-pressed", String(option === button));
-  fillAreas();
-  open();
-});
+function place(point) {
+  if (state.area === country.key || options.get(state.area)?.jurisdiction) return openAt(point);
+  if (!state.data) return;
+  state.home = point; state.fit = true; update();
+}
 
 async function openAt(point, label = "", preferredState = null, existingTicket = null) {
   const ticket = existingTicket ?? ++locationsRequest;
@@ -415,10 +406,7 @@ async function openAt(point, label = "", preferredState = null, existingTicket =
     if (ticket !== locationsRequest) return;
     const neighbors = statesNear(boundaries.features, point, locationRadius);
     const code = preferredState ?? neighbors.find(entry => entry.distance <= 10_000)?.code;
-    if (!code || !options.has(`us-${code}`)) {
-      locationStatus.textContent = "No U.S. state or territory could be matched here. Choose an area manually.";
-      return;
-    }
+    if (!code || !options.has(`us-${code}`)) { locationStatus.textContent = "No U.S. state or territory could be matched here. Choose an area or a model demo below."; return; }
     choiceBox.hidden = true;
     state.area = `us-${code}`;
     state.pinned = { point, neighbors: neighbors.map(entry => entry.code) };
@@ -430,14 +418,45 @@ async function openAt(point, label = "", preferredState = null, existingTicket =
   }
 }
 
-document.getElementById("us-location").addEventListener("submit", async event => {
+/* ---------- controls ---------- */
+out.addEventListener("click", e => {
+  const b = e.target.closest(".rowbtn"); if (!b) return;
+  if (b.dataset.n && state.ranked) detail(state.ranked[+b.dataset.n].row, true);
+  else if (state.routes) detail(state.routes.ours[+b.dataset.r][+b.dataset.i], true);
+});
+for (const id of ["time", "helpers"]) $(id).addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  for (const x of b.parentElement.children) x.setAttribute("aria-pressed", String(x === b));
+  state[id] = id === "helpers" ? +b.dataset.v : b.dataset.v; update();
+});
+const boxes = [$("item"), $("places")];
+const label = k => k === "aed" ? "AED (defibrillator)" : ITEMS[k].label || ITEMS[k].name;
+boxes[0].innerHTML = Object.keys(CORE).map(k => `<button data-k="${k}" aria-pressed="${k === state.item}">${icon(k, 24)}<span>${label(k)}</span></button>`).join("");
+boxes[1].innerHTML = Object.keys(PLACES).map(k => `<button data-k="${k}" aria-pressed="${k === state.item}" title="${ITEMS[k].name}">${icon(k, 20)}<span>${label(k)}</span></button>`).join("");
+if (PLACES[state.item]) boxes[1].closest("details").open = true;
+function markItem() { for (const x of document.querySelectorAll("#item button, #places button")) x.setAttribute("aria-pressed", String(x.dataset.k === state.item)); }
+for (const box of boxes) box.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  state.item = b.dataset.k; markItem();
+  // Model demos are for defibrillators; another item at the same spot becomes a point search when it is in the U.S.
+  const area = options.get(state.area);
+  if (area?.demo && state.item !== "aed") {
+    const spot = state.home ?? area.center;
+    state.area = country.key; fillAreas();
+    if (spot[1] < -50) return openAt(spot);
+  }
+  fillAreas(); open();
+});
+select.addEventListener("change", () => { locationsRequest += 1; state.area = select.value; state.pinned = null; choiceBox.hidden = true; locationStatus.textContent = ""; open(); });
+$("go").addEventListener("click", () => { if (!map) return; const c = map.getCenter(); place([c.lat, c.lng]); });
+
+$("us-location").addEventListener("submit", async event => {
   event.preventDefault();
-  const ticket = ++locationsRequest;
-  const input = placeInput.value.trim();
+  const ticket = ++locationsRequest, input = placeInput.value.trim();
   choiceBox.hidden = true;
   if (!input) return;
-  const point = coordinateInput(input);
-  if (point) return openAt(point, "Showing nearby records around the coordinates you entered.", null, ticket);
+  const typed = coordinateInput(input);
+  if (typed) return openAt(typed, "Showing nearby records around the coordinates you entered.", null, ticket);
   try {
     if (/^\d{5}$/.test(input)) {
       const { zips } = await getData("us-zips");
@@ -449,75 +468,46 @@ document.getElementById("us-location").addEventListener("submit", async event =>
     const { places } = await getData("us-places");
     if (ticket !== locationsRequest) return;
     const matches = findPlaces(places, input, stateAliases);
-    if (!matches.length) {
-      locationStatus.textContent = "No place matched. Try a city and two-letter state code.";
-      return;
-    }
-    if (matches.length === 1) {
-      const [name, code, lat, lon] = matches[0];
-      return openAt([lat, lon], `Starting in ${name}, ${code}.`, code.toLowerCase(), ticket);
-    }
-    choiceList.replaceChildren(new Option("Choose a matching place", ""), ...matches.map(([name, code, lat, lon]) =>
-      new Option(`${name}, ${code}`, JSON.stringify([name, code, lat, lon]))));
+    if (!matches.length) { locationStatus.textContent = "No place matched. Try a city and two-letter state code."; return; }
+    if (matches.length === 1) { const [name, code, lat, lon] = matches[0]; return openAt([lat, lon], `Starting in ${name}, ${code}.`, code.toLowerCase(), ticket); }
+    choiceList.replaceChildren(new Option("Choose a matching place", ""), ...matches.map(([name, code, lat, lon]) => new Option(`${name}, ${code}`, JSON.stringify([name, code, lat, lon]))));
     choiceBox.hidden = false;
     locationStatus.textContent = "Several places match your search.";
   } catch {
     if (ticket === locationsRequest) locationStatus.textContent = "The location directory could not be loaded. Choose a state manually.";
   }
 });
-
 choiceList.addEventListener("change", () => {
   if (!choiceList.value) return;
   const [name, code, lat, lon] = JSON.parse(choiceList.value);
   openAt([lat, lon], `Starting in ${name}, ${code}.`, code.toLowerCase());
 });
-
-document.getElementById("use-location").addEventListener("click", () => {
+$("use-location").addEventListener("click", () => {
   const ticket = ++locationsRequest;
   choiceBox.hidden = true;
-  if (!navigator.geolocation) {
-    locationStatus.textContent = "Location is unavailable in this browser. Enter a city or ZIP code.";
-    return;
-  }
+  if (!navigator.geolocation) { locationStatus.textContent = "Location is unavailable in this browser. Enter a city or ZIP code."; return; }
   locationStatus.textContent = "Waiting for your browser to share your location…";
   navigator.geolocation.getCurrentPosition(
     ({ coords }) => {
-      if (ticket === locationsRequest) {
-        const note = coords.accuracy > 1000
-          ? "Your device reported an approximate location. Click the map or enter a city to refine it."
-          : "Showing records near your current location.";
-        openAt([coords.latitude, coords.longitude], note, null, ticket);
-      }
+      if (ticket !== locationsRequest) return;
+      const note = coords.accuracy > 1000 ? "Your device reported an approximate location. Click the map or enter a city to refine it." : "Showing records near your current location.";
+      openAt([coords.latitude, coords.longitude], note, null, ticket);
     },
     error => {
       if (ticket !== locationsRequest) return;
-      locationStatus.textContent = error.code === 1
-        ? "Location permission was denied. Enter a city or ZIP code."
-        : "Your location could not be found. Enter a city or ZIP code.";
+      locationStatus.textContent = error.code === 1 ? "Location permission was denied. Enter a city or ZIP code." : "Your location could not be found. Enter a city or ZIP code.";
     },
     { timeout: 10_000, maximumAge: 60_000 },
   );
 });
 
-select.addEventListener("change", () => {
-  locationsRequest += 1;
-  state.area = select.value;
-  state.pinned = null;
-  choiceBox.hidden = true;
-  locationStatus.textContent = "";
-  open();
-});
-if (map) map.on("click", e => place([e.latlng.lat, e.latlng.lng]));
-
 Promise.allSettled([getData("region-index"), getData("areas")]).then(([index, older]) => {
   if (index.status === "fulfilled") regionalIndex = index.value.regions;
   if (older.status === "fulfilled") legacyAreas = older.value;
-  statePacks = new Map(regionalIndex.filter(area => area.key.startsWith("us-")).map(area => [area.jurisdiction, area]));
-  hospitalPacks = new Map(regionalIndex.filter(area => area.key.startsWith("hospital-")).map(area => [area.jurisdiction, area]));
-  stationPacks = new Map(regionalIndex.filter(area => area.key.startsWith("station-")).map(area => [area.jurisdiction, area]));
-  stateAliases = new Map([...statePacks].flatMap(([code, area]) => [
-    [code.toLowerCase(), code.toLowerCase()], [area.title.toLowerCase(), code.toLowerCase()],
-  ]));
+  statePacks = new Map(regionalIndex.filter(a => a.key.startsWith("us-")).map(a => [a.jurisdiction, a]));
+  hospitalPacks = new Map(regionalIndex.filter(a => a.key.startsWith("hospital-")).map(a => [a.jurisdiction, a]));
+  stationPacks = new Map(regionalIndex.filter(a => a.key.startsWith("station-")).map(a => [a.jurisdiction, a]));
+  stateAliases = new Map([...statePacks].flatMap(([code, area]) => [[code.toLowerCase(), code.toLowerCase()], [area.title.toLowerCase(), code.toLowerCase()]]));
   fillAreas();
   open();
 });

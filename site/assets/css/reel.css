@@ -3,13 +3,6 @@
 /* one spring and one glide, used everywhere so the motion feels like a single hand */
 :root{--spring:linear(0.000,0.034,0.122,0.244,0.383,0.526,0.662,0.785,0.889,0.974,1.038,1.083,1.111,1.124,1.126,1.119,1.106,1.090,1.072,1.054,1.038,1.023,1.010,1.000,0.993,0.988,0.985,0.984,0.984,0.985,0.987,0.989,0.992,0.994,0.996,0.998,0.999,1.000,1.001,1.002,1);--glide:cubic-bezier(.16,1,.3,1)}
 
-/* page change: the old page sinks back while the new one opens in a circle */
-@view-transition{navigation:auto}
-::view-transition-new(root){animation:iris .8s cubic-bezier(.76,0,.24,1)}
-::view-transition-old(root){animation:sink .8s cubic-bezier(.76,0,.24,1) both}
-@keyframes sink{to{scale:.94;filter:brightness(.7) blur(3px)}}
-@keyframes iris{from{clip-path:circle(0% at 50% 0)}to{clip-path:circle(150% at 50% 0)}}
-
 /* hit areas and anchors */
 .nav nav a,.seg button,.layers button,.more button,.btn{min-height:44px}
 .nav nav a{display:inline-flex;align-items:center}
@@ -196,7 +189,7 @@ button.hold{background-image:linear-gradient(var(--red),var(--red));background-r
 button.hold.holding{background-size:100% 100%;color:#fff;transition:background-size .8s linear}
 .speck{position:fixed;z-index:2000;width:6px;height:6px;background:var(--shut);pointer-events:none}
 .drop{border:2px dashed var(--line);border-radius:12px;padding:14px;font-size:13px;color:var(--ink-2);text-align:center}
-.drop.over{border-color:var(--red);background:#E4432D12}
+.drop.over{border-color:var(--red);background:#DC262612}
 #form input.bad{border-color:var(--red);animation:nudge .3s 2}
 @keyframes nudge{33%{transform:translateX(-6px)}66%{transform:translateX(6px)}}
 

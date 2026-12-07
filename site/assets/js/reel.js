@@ -8,9 +8,10 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const make = (tag, cls, html = "") => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
 const clamp = v => Math.min(1, Math.max(0, v));
 const hover = matchMedia("(hover:hover)").matches;
-const RED = "#E4432D", INK = "#15181B", PAPER = "#F6F2E9", OPEN = "#0F7A55";
+// Colours follow the shared visual reference (style.css tokens).
+const RED = "#DC2626", INK = "#0F172A", PAPER = "#FAF7F2", OPEN = "#16A34A", TEAL = "#0F766E";
 
-const RUNNER = `<svg width="22" height="22" viewBox="0 0 24 24" fill="#15181B" aria-hidden="true"><circle cx="15" cy="4" r="2.4"/><path d="M9.5 8.2 13 7l3 2.8 3.2.9-.6 2-4-1.1-1.5-1.4-1.6 3.7 3 2.6-.8 5.5-2.2-.3.5-4.4-3.4-2.6-1.8 4.3-4 .4-.2-2.2 3-.4 2.4-6.3-1.8.8-1.1 2.9-2-.8 1.6-4z"/></svg>`;
+const RUNNER = `<svg width="22" height="22" viewBox="0 0 24 24" fill="#0F172A" aria-hidden="true"><circle cx="15" cy="4" r="2.4"/><path d="M9.5 8.2 13 7l3 2.8 3.2.9-.6 2-4-1.1-1.5-1.4-1.6 3.7 3 2.6-.8 5.5-2.2-.3.5-4.4-3.4-2.6-1.8 4.3-4 .4-.2-2.2 3-.4 2.4-6.3-1.8.8-1.1 2.9-2-.8 1.6-4z"/></svg>`;
 /** Runs fn once for the element, the first time it is on screen. */
 function seen(el, fn, threshold = 0){
   if (!el) return;
@@ -119,6 +120,9 @@ function countUp(el){
 
 function everywhere(page){
   magnetic();
+  // The rest of this block (letter-by-letter headings, glow, card pop-in, footer reveal) belonged to the
+  // original look. The merged site has its own section reveal in shell.js, so it is switched off here.
+  if (document.documentElement.dataset.look !== "original") return;
   // kinetic type on headings; the emergency page keeps its heading still
   if (page !== "index.html") $$("main h1, main h2").filter(h => !h.id && !h.closest(".panel,.steps")).forEach(rise);
   // grainy warm glow behind page openings
@@ -211,12 +215,6 @@ function find(){
     $$(".versus b, .verdict .big", out).forEach(b => { if (!b.dataset.c){ b.dataset.c = "1"; countUp(b); } });
     $$("ol.route li", out).forEach((li,i) => { if (!li.dataset.c){ li.dataset.c = "1"; li.classList.add("slide"); li.style.setProperty("--d", i*90+"ms"); } });
   });
-  const select = $("#area");
-  const dots = new MutationObserver(() => {
-    const name = select.selectedOptions[0]?.textContent;
-    if (name && name !== said && !$(".lights", out)){ said = name; toast(`Records loaded: ${name}`); }
-  });
-  dots.observe(out, {childList:true});
 }
 
 /* ================= Improve ================= */
@@ -235,19 +233,6 @@ function improve(){
       countUp(big);
     }
   });
-  if (still || !map) return;
-  const circle = e => {                                    // mask transition: the new layer opens in a circle
-    const pane = $(".leaflet-overlay-pane", map); if (!pane) return;
-    const r = map.getBoundingClientRect(), b = e.target.getBoundingClientRect();
-    pane.animate([{clipPath:"circle(0% at 0 50%)"},{clipPath:"circle(200% at 0 50%)"}], {duration:900, easing:"ease-out"});
-  };
-  $("#layer").addEventListener("click", e => { if (e.target.closest("button")) requestAnimationFrame(() => circle(e)); });
-  const pixels = () => {                                   // pixel dissolve when the area changes
-    const veil = map.appendChild(make("div", "pixels"));
-    veil.innerHTML = [...Array(96)].map(() => `<i style="--d:${Math.random()*600|0}ms"></i>`).join("");
-    setTimeout(() => veil.remove(), 1200);
-  };
-  $("#area").addEventListener("change", pixels); $("#here").addEventListener("click", pixels);
 }
 
 /* ================= About ================= */
@@ -381,7 +366,7 @@ function kit(){
   if (head){                                              // stacked 3D lettering that changes word
     const words = ["AED","NALOXONE","EPIPEN","TOURNIQUET"], w = head.appendChild(make("div", "stackword"));
     w.setAttribute("aria-hidden", "true");
-    const colors = [RED, "#2456C9", "#C98A0B", OPEN];
+    const colors = [RED, "#2563EB", "#D97706", OPEN];
     let i = -1;
     const next = () => { i = (i+1)%4; w.style.setProperty("--c", colors[i]); w.innerHTML = [...words[i]].map((c,j) => `<span style="--i:${j}">${c}</span>`).join(""); };
     next(); if (!still) loop(w, (() => { let wait = 2.2; return (t,dt) => { if ((wait -= dt) <= 0){ wait = 2.2; next(); } }; })());
@@ -446,7 +431,7 @@ async function results(){
 
   if (world && cmp){
     // spinning globe of real devices, with the total written in dot type
-    const sec = make("section", "globewrap", `<div class="text"><p class="eyebrow" style="color:#ff8c78">The map we learned from</p><div class="dots" role="img" aria-label="${world.total.toLocaleString("en-US")}"></div><p>defibrillators in public map records. A sample of ${world.points.length.toLocaleString("en-US")} is on the globe. Green ones are listed open all night. Drag to turn it.</p></div><div class="globe"></div>`);
+    const sec = make("section", "globewrap", `<div class="text"><p class="eyebrow" style="color:#5EEAD4">The map we learned from</p><div class="dots" role="img" aria-label="${world.total.toLocaleString("en-US")}"></div><p>defibrillators in public map records. A sample of ${world.points.length.toLocaleString("en-US")} is on the globe. Green ones are listed open all night. Drag to turn it.</p></div><div class="globe"></div>`);
     cmp.before(sec);
     const dots = $(".dots", sec);
     dots.innerHTML = [...world.total.toLocaleString("en-US")].map((ch,n) => `<span>${[...FONT5[ch]].map((v,i) => `<i class="${v === "1" ? "on" : ""}" style="--d:${n*70 + i*22}ms"></i>`).join("")}</span>`).join("");
@@ -458,7 +443,7 @@ async function results(){
       if (grab === null){ v += (.16 - v)*dt; spin += still ? 0 : v*dt; }
       g.clearRect(0,0,W,H);
       const R = Math.min(W,H)*.45, cx = W/2, cy = H/2, tilt = .62, ct = Math.cos(tilt), st = Math.sin(tilt), cs = Math.cos(spin), sn = Math.sin(spin);
-      const halo = g.createRadialGradient(cx,cy,R*.8,cx,cy,R*1.18); halo.addColorStop(0,"#E4432D00"); halo.addColorStop(.5,"#E4432D40"); halo.addColorStop(1,"#E4432D00");
+      const halo = g.createRadialGradient(cx,cy,R*.8,cx,cy,R*1.18); halo.addColorStop(0,"#0F766E00"); halo.addColorStop(.5,"#0F766E55"); halo.addColorStop(1,"#0F766E00");
       g.fillStyle = halo; g.beginPath(); g.arc(cx,cy,R*1.18,0,7); g.fill();
       const ball = g.createRadialGradient(cx-R*.4,cy-R*.45,R*.1,cx,cy,R); ball.addColorStop(0,"#24303f"); ball.addColorStop(1,"#111821");
       g.fillStyle = ball; g.beginPath(); g.arc(cx,cy,R,0,7); g.fill();
@@ -469,7 +454,7 @@ async function results(){
       for (const [x,y,z,all] of pts){
         const X = x*cs + z*sn, Z = z*cs - x*sn, Y = y*ct - Z*st, depth = y*st + Z*ct;
         if (depth < 0) continue;
-        g.fillStyle = all ? "#3FE0A1" : "#F6F2E9"; g.globalAlpha = .25 + depth*.7;
+        g.fillStyle = all ? "#5EEAD4" : "#F8FAFC"; g.globalAlpha = .25 + depth*.7;
         g.fillRect(cx + X*R, cy - Y*R, 2.2, 2.2);
       }
       g.globalAlpha = 1;
@@ -502,22 +487,6 @@ async function results(){
     seen(bars, () => bars.classList.add("in"), .3);
   }
 
-  // headings that resolve from blocks
-  $$("#c-block h2, #a-block h2, #k-block h2").forEach(h => {
-    if (still) return;
-    const text = h.textContent; h.setAttribute("aria-label", text);
-    h.removeAttribute("data-rise");
-    h.textContent = text;
-    seen(h, () => {
-      let k = 0;
-      const id = setInterval(() => {
-        k += 1.4;
-        h.textContent = [...text].map((c,i) => i < k || c === " " ? c : "▓▒░█"[Math.random()*4|0]).join("");
-        if (k >= text.length){ clearInterval(id); h.textContent = text; }
-      }, 40);
-    }, .8);
-  });
-  watch(tests, () => $$(".test", tests).forEach((t,i) => { if (!t.dataset.c && !still){ t.dataset.c = "1"; t.classList.add("pop"); t.style.setProperty("--d", i*120+"ms"); seen(t, () => t.classList.add("in")); } }));
 }
 
 /* ================= Field check ================= */
@@ -566,7 +535,7 @@ function crumble(li){                                     // the record breaks i
 }
 function burst(from){
   if (!from || still) return;
-  const r = from.getBoundingClientRect(), colors = [RED, OPEN, "#C98A0B", INK];
+  const r = from.getBoundingClientRect(), colors = [RED, OPEN, "#D97706", INK];
   for (let i = 0; i < 26; i++){
     const d = document.body.appendChild(make("i", "speck")); d.style.cssText = `left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;background:${colors[i%4]}`;
     const a = i/26*Math.PI*2, far = 50 + Math.random()*70;
@@ -574,7 +543,8 @@ function burst(from){
   }
 }
 
-const PAGES = {"index.html":help, "find.html":find, "improve.html":improve, "about.html":about, "how.html":how, "kit.html":kit, "results.html":results, "field.html":field};
+// About, How it works and The kit keep the merged site's own 3D and motion; their reel effects stay in this file, unused.
+const PAGES = {"index.html":help, "find.html":find, "improve.html":improve, "results.html":results, "field.html":field};
 export async function reel(page){
   document.body.dataset.page = page.replace(".html","");
   everywhere(page);

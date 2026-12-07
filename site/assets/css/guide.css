@@ -22,7 +22,7 @@
 .chips .chip{animation:bubble .5s var(--spring) calc(var(--i)*45ms) backwards}
 .chip:hover{border-color:var(--ink);transform:translateY(-2px)}
 .chip:active{transform:scale(.94)}
-.chip.primary,.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chip.primary,.chip[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--paper)}
 .ask{display:flex;gap:8px;align-items:center}
 .ask input{flex:1;min-width:0;min-height:52px;padding:0 18px;border:2px solid var(--ink);border-radius:999px;font:400 16px var(--body);background:#fff}
 .ask .btn{border-radius:999px;min-height:52px}
@@ -67,8 +67,8 @@
 .rank i{display:block;height:100%;width:calc(var(--v)*100%);background:var(--red);animation:fill .6s var(--spring);transform-origin:left}
 
 /* the door into the guide, on the Help page */
-.talk{display:flex;gap:16px;align-items:center;text-decoration:none;background:var(--ink);color:var(--paper);border-radius:18px;padding:14px 18px;transition:transform .45s var(--spring),box-shadow .3s}
-.talk:hover{transform:translateY(-3px);box-shadow:0 18px 34px #15181b33}
+.talk{display:flex;gap:16px;align-items:center;text-decoration:none;background:var(--primary);color:var(--paper);border-radius:18px;padding:14px 18px;transition:transform .45s var(--spring),box-shadow .3s}
+.talk:hover{transform:translateY(-3px);box-shadow:0 18px 34px #0F766E33}
 .talk b{display:block;font:800 21px var(--display)}
 .talk small{display:block;opacity:.75;font-size:14px}
 .talk .orb{width:46px;height:46px;flex:none;background:conic-gradient(from 0deg,var(--red),var(--unknown),var(--open),var(--red));animation:orbit 6s linear infinite,blob 4s ease-in-out infinite}
