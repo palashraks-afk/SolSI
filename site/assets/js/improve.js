@@ -2,11 +2,12 @@ import { shell, load } from "./shell.js";
 import { read, esc } from "./store.js";
 import { chance, merge } from "./chance.js";
 import { layers, spots } from "./value.js";
+import { CITIES, defibrillators } from "./world.js";
 shell("improve.html");
 document.querySelector("footer").style.display = "none";
 
 const $ = id => document.getElementById(id), out = $("out"), select = $("area");
-const CENTRE = { zrh:[47.3769,8.5417], cph:[55.6761,12.5683], london:[51.5155,-0.12], seattle:[47.6097,-122.3331], inland:[34.0556,-117.1825] };
+const CENTRE = Object.fromEntries(CITIES.map(([k,,lat,lon]) => [k, [lat,lon]]));
 const map = window.L ? L.map("map", {preferCanvas:true}) : null;
 if (map) L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"© OpenStreetMap contributors"}).addTo(map);
 const heat = map && L.layerGroup().addTo(map), pins = map && L.layerGroup().addTo(map);
@@ -20,14 +21,14 @@ async function open(){
   const key = select.value, [lat, lon] = CENTRE[key];
   out.innerHTML = `<p class="small">Working it out…</p>`;
   let all;
-  try { all = (await load("area_" + key)).devices; } catch { out.innerHTML = `<p>Records for this area did not load.</p>`; return; }
+  try { all = await defibrillators([lat, lon]); } catch { out.innerHTML = `<p>Records for this area did not load.</p>`; return; }
   const box = [lat-.012, lon-.018, lat+.012, lon+.018];
   const mine = read().filter(r => r.kind === "aed" && Math.abs(r.lat-lat) < .1 && Math.abs(r.lon-lon) < .1).map(r => ({lat:r.lat, lon:r.lon, hours:r.hours, where:r.where, field:r.reach}));
   const devices = merge(all, mine).map(d => ({...d, pos:[d.lat,d.lon], p:chance(d), unknown:!d.field && !d.hours, shut:d.field ? d.field !== "yes" && d.field !== "missing" : !!d.hours && d.hours !== "24/7"}));
   const grid = spots(box);
   state = { key, box, grid, devices, ...layers(devices, grid.points), inside: devices.filter(d => d.lat > box[0] && d.lat < box[2] && d.lon > box[1] && d.lon < box[3]).length };
   if (map){
-    map.fitBounds([[box[0],box[1]],[box[2],box[3]]]);
+    if (key !== "here") map.fitBounds([[box[0],box[1]],[box[2],box[3]]]);
     heat.clearLayers();
     grid.points.forEach(([a,b], i) => L.rectangle([[a-grid.dy/2, b-grid.dx/2],[a+grid.dy/2, b+grid.dx/2]], {stroke:false, fillColor:colour(state.times[i]), fillOpacity:.38, interactive:false}).addTo(heat));
   }
@@ -74,8 +75,16 @@ $("layer").addEventListener("click", e => {
   layer = b.dataset.v; draw();
 });
 select.addEventListener("change", open);
-load("areas").then(list => { select.innerHTML = list.map(a => `<option value="${a.key}">${a.title}</option>`).join(""); open(); })
-  .catch(() => { out.innerHTML = `<p>Area list did not load.</p>`; });
+select.innerHTML = CITIES.map(([k,t]) => `<option value="${k}">${t}</option>`).join("");
+select.value = "zrh";
+open();
+$("here").addEventListener("click", () => {
+  if (!map) return;
+  const c = map.getCenter();
+  CENTRE.here = [c.lat, c.lng];
+  if (![...select.options].some(o => o.value === "here")) select.add(new Option("This part of the map", "here"));
+  select.value = "here"; open();
+});
 load("check").then(c => {
   const random = c.comparisons.find(x => x.against === "Random");
   $("tested").textContent = `The "check first" order was tested once in a simulation on ${c.cells} map areas, with the rules written down first. Checking one device in ten this way brought help back ${random.saved_s} seconds sooner than checking at random (95% interval ${random.low} to ${random.high}). ${c.passed ? "That passed the rule we set" : "That did not pass the rule we set"}, and it is a small gain. The "open" ranking has not been tested.`;

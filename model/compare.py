@@ -61,7 +61,7 @@ class Data:
         svd = TruncatedSVD(64, random_state=0)
         self.V, self.Ve = svd.fit_transform(self.T).astype(np.float32), svd.transform(self.Te).astype(np.float32)
         # Training rows get neighbour features from other folds, so no record helps to describe itself or its square.
-        self.P = np.zeros((len(train), 16), dtype=np.float32)
+        self.P = np.zeros((len(train), 14), dtype=np.float32)
         for a, b in GroupKFold(5).split(ytrain, ytrain, inner_groups):
             self.P[b] = places([train[i] for i in a], ytrain[a], [train[i] for i in b])
         self.Pe = places(train, ytrain, test)
@@ -79,7 +79,7 @@ def predict(name, d):
         a, b = y[ins].mean(), y[~ins].mean()
         return np.where(ins, a, b), np.array([a if e["tags"].get("indoor") == "yes" else b for e in d.test])
     if name == "Nearby devices only":
-        return d.P[:, 5].astype(float), d.Pe[:, 5].astype(float)   # smoothed share within 250 m
+        return d.P[:, 4].astype(float), d.Pe[:, 4].astype(float)   # smoothed share within 250 m
     if name == "Logistic: tags":
         return both(LogisticRegression(max_iter=3000), d.S, d.Se)
     if name == "Naive Bayes: words":

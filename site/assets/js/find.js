@@ -1,6 +1,7 @@
 import { shell, load } from "./shell.js";
 import { ALL as ITEMS, PLACES, icon } from "./icons.js";
 import { chance as estimate, merge } from "./chance.js";
+import { CITIES, defibrillators, others } from "./world.js";
 import { read, esc } from "./store.js";
 import { plan, nearest, score, seconds, DEPTH } from "./route.js";
 shell("find.html");
@@ -8,20 +9,18 @@ document.querySelector("footer").style.display = "none";
 
 const out = document.getElementById("out"), select = document.getElementById("area");
 const asked = new URLSearchParams(location.search).get("item");
-const state = { time:"night", helpers:1, home:null, data:null, area:"zrh", item: ITEMS[asked] ? asked : "aed" };
+const state = { time:"night", helpers:1, home:null, data:null, area:"inland", item: ITEMS[asked] ? asked : "aed" };
 const map = window.L ? L.map("map", {preferCanvas:true}) : null;
 if (map) L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"© OpenStreetMap contributors"}).addTo(map);
 const dots = map && L.layerGroup().addTo(map), lines = map && L.layerGroup().addTo(map);
-const CENTRE = { zrh:[47.3769,8.5417], cph:[55.6761,12.5683], london:[51.5155,-0.12], seattle:[47.6097,-122.3331], inland:[34.0556,-117.1825], bham:[52.4796,-1.9026], wa:[47.6540,-122.1535], il:[40.4842,-88.9937] };
+const CENTRE = { ...Object.fromEntries(CITIES.map(([k,,lat,lon]) => [k, [lat,lon]])), bham:[52.4796,-1.9026], wa:[47.6540,-122.1535], il:[40.4842,-88.9937] };
 // Other items are mapped in different places from defibrillators, so they get their own area lists.
 const OTHER = { bleed:[["bham","Birmingham, England"],["london","London, England"]], naloxone:[["wa","Seattle area, Washington"],["il","Central Illinois"]] };
-let aedAreas = [{key:"zrh", title:"Zurich, Switzerland"}];
 let places = {};
 function fillAreas(){
-  const found = PLACES[state.item] && aedAreas.filter(a => (places[a.key] || []).some(d => d.kind === state.item));
-  const list = OTHER[state.item] || (found?.length ? found : aedAreas).map(a => [a.key, a.title]);
-  if (!list.some(a => a[0] === state.area)) state.area = list[0][0];
-  select.innerHTML = list.map(([k,t]) => `<option value="${k}">${t}</option>`).join("");
+  const list = OTHER[state.item] || CITIES.map(([k,t]) => [k, t]);
+  if (state.area !== "here" && !list.some(a => a[0] === state.area)) state.area = list[0][0];
+  select.innerHTML = list.map(([k,t]) => `<option value="${k}">${t}</option>`).join("") + (state.area === "here" ? `<option value="here">This part of the map</option>` : "");
   select.value = state.area;
 }
 const cache = {};
@@ -32,9 +31,13 @@ const mins = s => s >= 719 ? "12+ min" : `${Math.floor(s/60)}:${String(Math.roun
 
 async function devicesFor(){
   const c = CENTRE[state.area], close = d => Math.abs(d.lat-c[0]) < .35 && Math.abs(d.lon-c[1]) < .45;
-  const mine = read().filter(r => r.kind === state.item && close(r)).map((r,i) => ({id:"f"+i, lat:r.lat, lon:r.lon, hours:r.hours, where:r.where, field:r.reach}));
-  if (state.item === "aed") return merge((cache[state.area] ||= await load("area_" + state.area)).devices, mine);
-  if (PLACES[state.item]) return merge((places[state.area] || []).filter(d => d.kind === state.item).map(d => ({lat:d.lat, lon:d.lon, hours:d.hours, where:d.name})), mine);
+  const mine = read().filter(r => r.kind === state.item && close(r)).map(r => ({lat:r.lat, lon:r.lon, hours:r.hours, where:r.where, field:r.reach}));
+  if (state.item === "aed") return merge(await defibrillators(c), mine);
+  if (PLACES[state.item]){
+    // The United States was downloaded whole; elsewhere only a few cities were fetched for these types.
+    if (c[1] < -52) return merge(await others(state.item, c), mine);
+    return merge((places[state.area] || []).filter(d => d.kind === state.item).map(d => ({lat:d.lat, lon:d.lon, hours:d.hours, where:d.name})), mine);
+  }
   const world = cache.items ||= await load("items").catch(() => []);
   return merge(world.filter(d => d.kind === state.item && close(d)).map(d => ({lat:d.lat, lon:d.lon, hours:d.hours, where:d.name})), mine);
 }
@@ -44,7 +47,7 @@ async function open(){
   try { list = await devicesFor(); } catch { out.innerHTML = `<p>Records for this area did not load.</p>`; return; }
   state.data = list; state.home = null;
   const centre = CENTRE[state.area];
-  if (map){ dots.clearLayers(); lines.clearLayers(); map.setView(centre, state.area === "inland" ? 12 : PLACES[state.item] ? 14 : state.item !== "aed" ? 12 : 15); }
+  if (map){ dots.clearLayers(); lines.clearLayers(); if (state.area !== "here") map.setView(centre, PLACES[state.item] ? 13 : state.item !== "aed" ? 12 : state.area === "inland" ? 13 : 15); }
   if (map) for (const d of list){
     const [c, label] = kind(d);
     L.circleMarker([d.lat,d.lon], {radius:6, color:"#fff", weight:1.5, fillColor:c, fillOpacity:1})
@@ -113,6 +116,11 @@ for (const id of ["time","helpers"]) document.getElementById(id).addEventListene
 const bar = document.getElementById("item");
 bar.innerHTML = Object.keys(ITEMS).map(k => `<button data-k="${k}" aria-pressed="${k === state.item}" title="${ITEMS[k].name}">${icon(k,30)}<span>${k === "aed" ? "AED" : ITEMS[k].label || ITEMS[k].name.split(" ")[0]}</span></button>`).join("");
 bar.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; state.item = b.dataset.k; for (const x of bar.children) x.setAttribute("aria-pressed", String(x === b)); fillAreas(); open(); });
-Promise.all([load("areas").then(list => { aedAreas = list; }), load("places").then(p => { places = p; })]).catch(() => {}).finally(() => { fillAreas(); open(); });
+load("places").then(p => { places = p; }).catch(() => {}).finally(() => { fillAreas(); open(); });
+document.getElementById("here").addEventListener("click", () => {
+  if (!map) return;
+  const c = map.getCenter();
+  CENTRE.here = [c.lat, c.lng]; state.area = "here"; fillAreas(); open();
+});
 select.addEventListener("change", () => { state.area = select.value; open(); });
 if (map) map.on("click", e => place([e.latlng.lat, e.latlng.lng]));

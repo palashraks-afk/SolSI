@@ -11,9 +11,9 @@ PLACES = ['["emergency"="first_aid_kit"]', '["emergency"="fire_extinguisher"]', 
           '["emergency"="emergency_ward_entrance"]', '["amenity"="pharmacy"]', '["emergency"="bleed_control_kit"]']
 
 
-def ask(query):
+def ask(query, tries=12):
     req = urllib.request.Request
-    for attempt in range(12):
+    for attempt in range(tries):
         url = MIRRORS[attempt % len(MIRRORS)]
         try:
             data = urllib.parse.urlencode({"data": query}).encode()
@@ -38,7 +38,7 @@ def aeds(folder, box, depth=0):
     name = f"aed_{s}_{w}_{n}_{e}"
     if os.path.exists(os.path.join(folder, name + ".json")):
         return
-    got = ask(f'[out:json][timeout:300][maxsize:536870912];node["emergency"="defibrillator"]({s},{w},{n},{e});out meta;')
+    got = ask(f'[out:json][timeout:300][maxsize:536870912];node["emergency"="defibrillator"]({s},{w},{n},{e});out meta;', tries=4)
     if got:
         save(folder, name, got)
         time.sleep(6)
