@@ -1,6 +1,7 @@
 import { shell } from "./shell.js";
 import { ALL as ITEMS } from "./icons.js";
 import { read, write, clean, esc } from "./store.js";
+import { coordinateInput } from "./us-location.js";
 import { makeMap, hoverLabel, data, FC, point, pin, ll, ms } from "./map.js";
 shell("field.html");
 document.querySelector("footer").style.display = "none";
@@ -16,7 +17,7 @@ ready.then(m => {
     "circle-radius":["interpolate",["exponential",1.5],["zoom"],11,3,15,7,18,12], "circle-stroke-width":2 } });
   hoverLabel(m, "rows", p => esc(p.label));
   m.on("click", e => choose(e.lngLat));
-  live = true; draw(); go();
+  live = true; $("spot-centre").hidden = false; draw(); go();
 });
 function draw(){
   const n = rows.length, ok = rows.filter(r => r.reach === "yes").length;
@@ -24,7 +25,27 @@ function draw(){
   $("list").innerHTML = rows.map((r,i) => `<li style="--c:${ITEMS[r.kind].color}"><h4>${ITEMS[r.kind].name}: ${LABEL[r.reach]}</h4><span class="small">${esc(r.where || "no description")} ${esc(r.hours)} · ${esc(r.checked)}</span><br><button class="link" data-i="${i}">Remove</button></li>`).reverse().join("");
   if (live) data(map, "rows", FC(rows.map(r => point([r.lat, r.lon], { c: ITEMS[r.kind].color, label: `${ITEMS[r.kind].name}: ${LABEL[r.reach]}` }))));
 }
-function choose(at){ spot = at; mark?.remove(); if (map) mark = pin(map, [spot.lat, spot.lng], `<span class="stop" style="--c:#0F766E;--d:0ms"><b>+</b></span>`); $("spot").textContent = `Spot: ${spot.lat.toFixed(5)}, ${spot.lng.toFixed(5)}`; $("add").disabled = false; }
+function choose(at, how = ""){ spot = at; mark?.remove(); if (live) mark = pin(map, [spot.lat, spot.lng], `<span class="stop" style="--c:#0F766E;--d:0ms"><b>+</b></span>`); $("spot").textContent = `Spot${how}: ${spot.lat.toFixed(5)}, ${spot.lng.toFixed(5)}`; $("add").disabled = false; }
+// Ways to choose the spot without clicking the map (keyboard, screen readers, or no map at all).
+function setTyped(){
+  const point = coordinateInput($("spot-typed").value);
+  if (!point) { $("spot").textContent = "Type latitude then longitude, for example 34.05560, -117.18250."; return; }
+  choose({ lat: point[0], lng: point[1] }, " (typed)");
+  if (live) map.easeTo({ center: ll(point), zoom: Math.max(map.getZoom(), 16), duration: ms(700) });
+}
+$("spot-set").addEventListener("click", setTyped);
+$("spot-typed").addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); setTyped(); } });
+$("spot-centre").addEventListener("click", () => { if (live) { const c = map.getCenter(); choose({ lat: c.lat, lng: c.lng }, " (map centre)"); } });
+$("spot-here").addEventListener("click", () => {
+  if (!navigator.geolocation) { $("spot").textContent = "Location is unavailable in this browser. Type coordinates or tap the map."; return; }
+  $("spot").textContent = "Waiting for your browser to share your location…";
+  navigator.geolocation.getCurrentPosition(({ coords }) => {
+    choose({ lat: coords.latitude, lng: coords.longitude }, coords.accuracy > 50 ? ` (your location, within about ${Math.round(coords.accuracy)} m)` : " (your location)");
+    if (live) map.easeTo({ center: ll([coords.latitude, coords.longitude]), zoom: 17, duration: ms(700) });
+  }, error => {
+    $("spot").textContent = error.code === 1 ? "Location permission was denied. Type coordinates or tap the map." : "Your location could not be found. Type coordinates or tap the map.";
+  }, { enableHighAccuracy: true, timeout: 15_000, maximumAge: 0 });
+});
 $("form").addEventListener("submit", e => {
   e.preventDefault(); if (!spot) return;
   const r = clean({kind:$("kind").value, reach:$("reach").value, hours:$("hours").value, where:$("where").value, lat:spot.lat, lon:spot.lng, checked:new Date().toISOString().slice(0,16).replace("T"," ")});
@@ -43,4 +64,6 @@ $("import").onchange = async e => {
 draw();
 // A link from the Improve page can pre-select the spot: field.html#lat,lon
 const [lat, lon] = location.hash.slice(1).split(",").map(Number);
-function go(){ if (map && Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180){ map.jumpTo({ center: ll([lat, lon]), zoom: 17 }); choose({ lat, lng: lon }); } }
+function go(){ if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180){ if (live) map.jumpTo({ center: ll([lat, lon]), zoom: 17 }); choose({ lat, lng: lon }, " (from the link)"); } }
+// Without a working map the link's spot still counts.
+ready.then(m => { if (!m) go(); });

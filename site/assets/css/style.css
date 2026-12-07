@@ -647,3 +647,10 @@ header.nav nav[aria-label="Main"] a{justify-content:center}
   .maplibregl-ctrl-group button{width:44px!important;height:44px!important}
   .maplibregl-ctrl-group.basemap-control button{width:auto!important;min-width:44px;line-height:44px;padding:0 12px}
 }
+
+/* Field check steps and spot tools; Community impact table. */
+.field-steps{margin:10px 0 4px;padding-left:20px;display:grid;gap:4px;font-size:14px;color:var(--ink-2)}
+.spot-tools{gap:8px;flex-wrap:wrap}
+.band-table{margin-top:14px;font-size:14px}
+.band-table caption{text-align:left;font-size:13px;color:var(--ink-2);padding-bottom:6px}
+.band-table th,.band-table td{padding:8px 6px}
