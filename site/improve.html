@@ -7,14 +7,14 @@
 <link rel="icon" href="assets/logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/reel.css">
 </head>
 <body>
 <main class="finder improve">
   <div class="panel">
     <h1>Community impact</h1>
     <p class="sub" id="improve-description">Where help is slow at night, what to check, and what to ask to have opened. Defibrillators only.</p>
-    <div><label class="f" for="area">Area</label><select id="area"></select></div>
+    <div><label class="f" for="area">Area</label><select id="area"></select><button class="link" id="here" type="button">Or move the map anywhere, then use this part of the map</button></div>
     <div class="layers" id="layer" role="group" aria-label="Layer">
       <button data-v="now" aria-pressed="true">1. Where is it slow?</button>
       <button data-v="check" aria-pressed="false">2. What to check</button>

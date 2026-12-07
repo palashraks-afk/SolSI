@@ -1,0 +1,112 @@
+{
+ "records": 67990,
+ "share247": 0.5192,
+ "rows": [
+  {
+   "model": "Flat guess",
+   "brier": 0.2556,
+   "balanced_accuracy": 0.5,
+   "auc": 0.397
+  },
+  {
+   "model": "Indoor means limited (rule)",
+   "brier": 0.2372,
+   "balanced_accuracy": 0.6501,
+   "auc": 0.5351
+  },
+  {
+   "model": "Nearby devices only",
+   "brier": 0.2555,
+   "balanced_accuracy": 0.5004,
+   "auc": 0.3976
+  },
+  {
+   "model": "Logistic: tags",
+   "brier": 0.1222,
+   "balanced_accuracy": 0.8475,
+   "auc": 0.9015
+  },
+  {
+   "model": "Naive Bayes: words",
+   "brier": 0.1501,
+   "balanced_accuracy": 0.7857,
+   "auc": 0.8831
+  },
+  {
+   "model": "Logistic: tags and words",
+   "brier": 0.0906,
+   "balanced_accuracy": 0.8814,
+   "auc": 0.9431
+  },
+  {
+   "model": "Logistic: tags, words, place",
+   "brier": 0.0849,
+   "balanced_accuracy": 0.8884,
+   "auc": 0.9513
+  },
+  {
+   "model": "Random forest",
+   "brier": 0.0952,
+   "balanced_accuracy": 0.818,
+   "auc": 0.9467
+  },
+  {
+   "model": "Extra trees",
+   "brier": 0.0912,
+   "balanced_accuracy": 0.8286,
+   "auc": 0.9464
+  },
+  {
+   "model": "Gradient boosting",
+   "brier": 0.09,
+   "balanced_accuracy": 0.8599,
+   "auc": 0.9498
+  },
+  {
+   "model": "XGBoost: tags and place",
+   "brier": 0.1027,
+   "balanced_accuracy": 0.8305,
+   "auc": 0.938
+  },
+  {
+   "model": "XGBoost: tags, words, place",
+   "brier": 0.0927,
+   "balanced_accuracy": 0.8423,
+   "auc": 0.9499
+  },
+  {
+   "model": "Neural network",
+   "brier": 0.0959,
+   "balanced_accuracy": 0.8691,
+   "auc": 0.9453
+  },
+  {
+   "model": "Average of the three best",
+   "brier": 0.0839,
+   "balanced_accuracy": 0.8903,
+   "auc": 0.9535
+  }
+ ],
+ "top_three": [
+  "Logistic: tags, words, place",
+  "Gradient boosting",
+  "Logistic: tags and words"
+ ],
+ "chosen": "Logistic: tags, words, place",
+ "cutoffs": {
+  "Flat guess": 0.05,
+  "Indoor means limited (rule)": 0.25999999999999995,
+  "Nearby devices only": 0.42999999999999994,
+  "Logistic: tags": 0.59,
+  "Naive Bayes: words": 0.73,
+  "Logistic: tags and words": 0.4699999999999999,
+  "Logistic: tags, words, place": 0.5399999999999999,
+  "Random forest": 0.6499999999999999,
+  "Extra trees": 0.59,
+  "Gradient boosting": 0.5599999999999999,
+  "XGBoost: tags and place": 0.7499999999999999,
+  "XGBoost: tags, words, place": 0.7,
+  "Neural network": 0.6799999999999999,
+  "Average of the three best": 0.57
+ }
+}

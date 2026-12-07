@@ -78,6 +78,8 @@ Do not open cabinets, take or test equipment, or enter restricted areas.
 
 ## 5. Scores
 
+Newer scores and a fuller gap list are in [gap-analysis.md](gap-analysis.md).
+
 These are Claude's estimates, not judges' scores. "If done" assumes every fix happens **and** the field check shows something useful.
 
 | Criterion | Now | If done |

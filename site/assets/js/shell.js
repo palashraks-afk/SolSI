@@ -36,6 +36,8 @@ export function shell(current){
   const nav = head.querySelector("nav"), here = nav?.querySelector("[aria-current]");
   if (here && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = here.offsetLeft - (nav.clientWidth - here.offsetWidth) / 2;
   if (!still) reveal();
+  // Motion effects from the team's reference reels (reel.js), trimmed to fit this look.
+  import("./reel.js").then(m => m.reel(current)).catch(e => console.error("motion layer", e));
   if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 

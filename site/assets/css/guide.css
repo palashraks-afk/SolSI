@@ -1,0 +1,85 @@
+/* The guide. Same paper, ink, red and type as the rest of the site. */
+.guidepage{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,520px);height:calc(100svh - 104px);min-height:640px}
+.talkside{display:flex;flex-direction:column;gap:12px;min-height:0;padding:18px clamp(16px,3vw,40px) 14px;border-right:1px solid var(--line)}
+.guidehead{display:flex;align-items:center;gap:14px}
+.guidehead h1{font-size:32px}
+.guidehead canvas{width:72px;height:72px;flex:none}
+.guidehead .chip{margin-left:auto}
+.mini911{display:none;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;background:var(--red);color:#fff;font:800 15px var(--display);text-decoration:none;white-space:nowrap}
+.feed{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:8px 4px;scrollbar-width:thin}
+.feed>:first-child{margin-top:auto}
+.bubble{max-width:min(80%,560px);padding:13px 17px;border-radius:20px;animation:bubble .55s var(--spring) both}
+.bubble.guide{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:6px;transform-origin:left bottom}
+.bubble.you{align-self:flex-end;background:var(--ink);color:var(--paper);border-bottom-right-radius:6px;transform-origin:right bottom}
+.bubble .small{margin-top:6px}
+@keyframes bubble{from{opacity:0;transform:translateY(14px) scale(.86)}}
+.typing{display:flex;gap:5px;padding:17px}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--shut);animation:typing .9s ease-in-out infinite}
+.typing i:nth-child(2){animation-delay:.12s}.typing i:nth-child(3){animation-delay:.24s}
+@keyframes typing{30%{transform:translateY(-6px);background:var(--red)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;max-height:150px;overflow-y:auto;padding:2px}
+.chip{min-height:44px;padding:0 17px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:600 15px var(--body);cursor:pointer;transition:transform .35s var(--spring),border-color .2s,background .2s}
+.chips .chip{animation:bubble .5s var(--spring) calc(var(--i)*45ms) backwards}
+.chip:hover{border-color:var(--ink);transform:translateY(-2px)}
+.chip:active{transform:scale(.94)}
+.chip.primary,.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.ask{display:flex;gap:8px;align-items:center}
+.ask input{flex:1;min-width:0;min-height:52px;padding:0 18px;border:2px solid var(--ink);border-radius:999px;font:400 16px var(--body);background:#fff}
+.ask .btn{border-radius:999px;min-height:52px}
+.mic{position:relative;width:52px;height:52px;flex:none;border-radius:50%;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.mic:disabled{opacity:.35;cursor:default}
+.mic[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.mic[aria-pressed="true"]::before,.mic[aria-pressed="true"]::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--red);animation:pulse 1.4s ease-out infinite}
+.mic[aria-pressed="true"]::after{animation-delay:.7s}
+@keyframes pulse{to{transform:scale(1.9);opacity:0}}
+.doside{overflow-y:auto;padding:18px clamp(16px,2vw,30px) 30px;display:flex;flex-direction:column;gap:14px;background:var(--paper-2)}
+.doside>*{flex:none}
+.now{background:#fff;border:2px solid var(--ink);border-radius:20px;padding:22px;display:grid;gap:14px}
+.now .bar{display:flex;gap:5px}
+.now .bar i{flex:1;height:8px;border-radius:9px;background:var(--paper-2);transform-origin:left}
+.now .bar i.on{background:var(--red);animation:fill .5s var(--spring) backwards}
+@keyframes fill{from{transform:scaleX(.2)}}
+.stepbig{font:800 clamp(22px,2.1vw,30px)/1.22 var(--display);letter-spacing:-.015em;animation:stepin .55s var(--spring)}
+@keyframes stepin{from{opacity:0;transform:translateX(34px);filter:blur(6px)}}
+.now .btn:disabled{opacity:.35;cursor:default;transform:none}
+.nots{list-style:none;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px;font-size:14.5px}
+.nots li{position:relative;padding-left:22px}
+.nots li::before{content:"";position:absolute;left:2px;top:.62em;width:12px;height:3px;border-radius:2px;background:var(--red)}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.actions:empty,.timers:empty{display:none}
+.actions .btn{padding:10px 15px;font-size:14.5px}
+.timers{display:grid;gap:8px}
+.timer{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;animation:bubble .5s var(--spring)}
+.timer .face{flex:none;width:78px;height:78px;border-radius:50%;display:grid;place-items:center;font:600 18px var(--mono);background:radial-gradient(closest-side,#fff 78%,transparent 80%),conic-gradient(var(--red) calc(var(--p)*360deg),var(--paper-2) 0)}
+.timer b{display:block}.timer small{display:block;color:var(--ink-2);font-size:13.5px}
+.timer.due{background:var(--red);color:#fff;border-color:var(--red)}
+.timer.due .face{color:var(--ink)}.timer.due small{color:#fff}
+.panelbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 16px}
+.panelbox summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:700;list-style:none}
+.panelbox summary::after{content:"";width:9px;height:9px;border-right:2px solid;border-bottom:2px solid;rotate:45deg;transition:rotate .35s var(--spring)}
+.panelbox[open] summary::after{rotate:225deg}
+.panelbox[open]>:not(summary){animation:stepin .45s var(--spring)}
+.panelbox>:last-child{margin-bottom:12px}
+#log{list-style:none;display:grid;gap:6px;font-size:14px;margin-bottom:12px}
+#log time{font:600 12.5px var(--mono);color:var(--ink-2);margin-right:10px}
+.rank{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:10px;align-items:center;font-size:13.5px;margin:8px 0}
+.rank div{height:9px;background:var(--paper-2);border-radius:9px;overflow:hidden}
+.rank i{display:block;height:100%;width:calc(var(--v)*100%);background:var(--red);animation:fill .6s var(--spring);transform-origin:left}
+
+/* the door into the guide, on the Help page */
+.talk{display:flex;gap:16px;align-items:center;text-decoration:none;background:var(--ink);color:var(--paper);border-radius:18px;padding:14px 18px;transition:transform .45s var(--spring),box-shadow .3s}
+.talk:hover{transform:translateY(-3px);box-shadow:0 18px 34px #15181b33}
+.talk b{display:block;font:800 21px var(--display)}
+.talk small{display:block;opacity:.75;font-size:14px}
+.talk .orb{width:46px;height:46px;flex:none;background:conic-gradient(from 0deg,var(--red),var(--unknown),var(--open),var(--red));animation:orbit 6s linear infinite,blob 4s ease-in-out infinite}
+@keyframes orbit{to{rotate:360deg}}
+@keyframes blob{0%,100%{border-radius:48% 52% 55% 45%/50% 45% 55% 50%}50%{border-radius:58% 42% 45% 55%/45% 58% 42% 55%}}
+
+@media (max-width:900px){
+  .guidepage{grid-template-columns:minmax(0,1fr);height:auto}
+  .mini911{display:inline-flex}
+  .guidehead{gap:10px}.guidehead canvas{width:48px;height:48px}.guidehead h1{font-size:24px}.guidehead .small{display:none}
+  .chips{flex-wrap:nowrap;overflow-x:auto}.chips .chip{flex:none}
+  .talkside{height:calc(100svh - 250px);min-height:460px;border-right:0}
+  .doside{overflow:visible}
+}

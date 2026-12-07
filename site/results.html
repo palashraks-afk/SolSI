@@ -5,7 +5,7 @@
 <title>Results: Fastest Reach</title>
 <link rel="icon" href="assets/logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/reel.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
@@ -24,7 +24,15 @@
     <div class="panelbox kpis" id="dash-kpis"></div>
   </section>
   <section class="tunnel" id="tunnel"><div class="stick" id="tstage"><div class="words" id="words"><div><h2 id="thead">Every tile is a record.</h2><p class="lede" id="tsub">Scroll to fly through them.</p></div></div></div></section>
-  <section class="block" id="tests-block"><h2>Three predictions, written down first.</h2>
+  <section class="block" id="c-block"><p class="eyebrow">Second study: far more training data</p><h2>Which model is best?</h2>
+    <p class="lede" id="cmp-sum" style="margin-top:18px"></p>
+    <div class="chart" id="cmp-chart"></div>
+    <p class="small" style="margin-top:12px">Brier score on records the model had not seen, by map square. Shorter is better.</p>
+    <h3 style="margin-top:48px">Then once, on records nobody here had used</h3>
+    <p id="cmp-fresh" style="margin-top:12px"></p><div class="scroll-x"><table id="cmp-table"></table></div></section>
+  <section class="block" id="a-block"><p class="eyebrow">Looked at afterwards, so it proves less</p><h2>Where the new model is weak.</h2>
+    <p class="lede" id="a-sum" style="margin-top:18px"></p><div class="scroll-x"><table id="a-table"></table></div></section>
+  <section class="block" id="tests-block"><p class="eyebrow">First study: five cities of training data</p><h2>Three predictions, written down first.</h2>
     <p class="lede" id="m-sum" style="margin-top:18px"></p>
     <div class="tests" id="tests" style="scroll-margin-top:90px"></div><p class="verdict-line" id="m-verdict"></p>
     <p class="small" style="margin-top:14px">The rules for these tests are in model/PROTOCOL.md, saved in the project history before the new regions were used.</p></section>

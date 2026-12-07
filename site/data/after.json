@@ -1,0 +1,258 @@
+{
+ "model": "Logistic: tags, words, place",
+ "regions": [
+  {
+   "region": "Switzerland and Austria",
+   "n": 14853,
+   "model": {
+    "brier": 0.0756,
+    "balanced_accuracy": 0.9083,
+    "auc": 0.959
+   },
+   "rule": {
+    "brier": 0.1805,
+    "balanced_accuracy": 0.8709,
+    "auc": 0.8623
+   }
+  },
+  {
+   "region": "Asia",
+   "n": 11074,
+   "model": {
+    "brier": 0.2208,
+    "balanced_accuracy": 0.5429,
+    "auc": 0.5836
+   },
+   "rule": {
+    "brier": 0.3565,
+    "balanced_accuracy": 0.5067,
+    "auc": 0.484
+   }
+  },
+  {
+   "region": "Nordics",
+   "n": 11062,
+   "model": {
+    "brier": 0.0071,
+    "balanced_accuracy": 0.976,
+    "auc": 0.9981
+   },
+   "rule": {
+    "brier": 0.3823,
+    "balanced_accuracy": 0.4804,
+    "auc": 0.2066
+   }
+  },
+  {
+   "region": "Germany",
+   "n": 7241,
+   "model": {
+    "brier": 0.0898,
+    "balanced_accuracy": 0.8797,
+    "auc": 0.9409
+   },
+   "rule": {
+    "brier": 0.1717,
+    "balanced_accuracy": 0.8656,
+    "auc": 0.8549
+   }
+  },
+  {
+   "region": "Eastern Europe",
+   "n": 7065,
+   "model": {
+    "brier": 0.0663,
+    "balanced_accuracy": 0.9158,
+    "auc": 0.9661
+   },
+   "rule": {
+    "brier": 0.1964,
+    "balanced_accuracy": 0.8417,
+    "auc": 0.8435
+   }
+  },
+  {
+   "region": "UK and Ireland",
+   "n": 5945,
+   "model": {
+    "brier": 0.0324,
+    "balanced_accuracy": 0.8471,
+    "auc": 0.9705
+   },
+   "rule": {
+    "brier": 0.1577,
+    "balanced_accuracy": 0.8678,
+    "auc": 0.8612
+   }
+  },
+  {
+   "region": "France",
+   "n": 5388,
+   "model": {
+    "brier": 0.064,
+    "balanced_accuracy": 0.8769,
+    "auc": 0.9657
+   },
+   "rule": {
+    "brier": 0.1571,
+    "balanced_accuracy": 0.9,
+    "auc": 0.8904
+   }
+  },
+  {
+   "region": "Benelux",
+   "n": 2563,
+   "model": {
+    "brier": 0.0646,
+    "balanced_accuracy": 0.83,
+    "auc": 0.9522
+   },
+   "rule": {
+    "brier": 0.1575,
+    "balanced_accuracy": 0.8936,
+    "auc": 0.9027
+   }
+  },
+  {
+   "region": "Southern Europe",
+   "n": 2217,
+   "model": {
+    "brier": 0.1108,
+    "balanced_accuracy": 0.8222,
+    "auc": 0.9153
+   },
+   "rule": {
+    "brier": 0.1565,
+    "balanced_accuracy": 0.8689,
+    "auc": 0.8663
+   }
+  },
+  {
+   "region": "Oceania",
+   "n": 300,
+   "model": {
+    "brier": 0.0724,
+    "balanced_accuracy": 0.8578,
+    "auc": 0.9591
+   },
+   "rule": {
+    "brier": 0.1663,
+    "balanced_accuracy": 0.9111,
+    "auc": 0.9123
+   }
+  },
+  {
+   "region": "Elsewhere",
+   "n": 151,
+   "model": {
+    "brier": 0.0613,
+    "balanced_accuracy": 0.8837,
+    "auc": 0.9708
+   },
+   "rule": {
+    "brier": 0.1717,
+    "balanced_accuracy": 0.8894,
+    "auc": 0.9037
+   }
+  },
+  {
+   "region": "United States and Canada",
+   "n": 92,
+   "model": {
+    "brier": 0.1957,
+    "balanced_accuracy": 0.6681,
+    "auc": 0.8405
+   },
+   "rule": {
+    "brier": 0.2303,
+    "balanced_accuracy": 0.7286,
+    "auc": 0.7555
+   }
+  },
+  {
+   "region": "Latin America",
+   "n": 39,
+   "model": {
+    "brier": 0.1818,
+    "balanced_accuracy": 0.7888,
+    "auc": 0.8757
+   },
+   "rule": {
+    "brier": 0.2254,
+    "balanced_accuracy": 0.6537,
+    "auc": 0.6497
+   }
+  }
+ ],
+ "route": {
+  "trials": 3000,
+  "places": 582,
+  "rows": [
+   {
+    "policy": "Nearest first, one helper",
+    "mean_s": 465,
+    "within5": 0.319,
+    "failed": 0.402
+   },
+   {
+    "policy": "Planner with the simple rule",
+    "mean_s": 457,
+    "within5": 0.328,
+    "failed": 0.382
+   },
+   {
+    "policy": "Planner with our model",
+    "mean_s": 450,
+    "within5": 0.333,
+    "failed": 0.362
+   },
+   {
+    "policy": "Both helpers to nearest",
+    "mean_s": 465,
+    "within5": 0.319,
+    "failed": 0.402
+   },
+   {
+    "policy": "Two split helpers, our model",
+    "mean_s": 438,
+    "within5": 0.346,
+    "failed": 0.33
+   },
+   {
+    "policy": "Perfect knowledge, one helper",
+    "mean_s": 436,
+    "within5": 0.351,
+    "failed": 0.325
+   }
+  ],
+  "h3": {
+   "a": "Planner with the simple rule",
+   "b": "Planner with our model",
+   "saved_s": 6.7,
+   "low": 3.9,
+   "high": 9.6,
+   "passed": true
+  },
+  "differences": [
+   {
+    "a": "Nearest first, one helper",
+    "b": "Planner with our model",
+    "saved_s": 15.1,
+    "low": 10.1,
+    "high": 19.8
+   },
+   {
+    "a": "Both helpers to nearest",
+    "b": "Two split helpers, our model",
+    "saved_s": 27.0,
+    "low": 20.9,
+    "high": 32.3
+   }
+  ],
+  "assumptions": {
+   "speed_mps": 2.5,
+   "detour": 1.3,
+   "cap_s": 720.0
+  }
+ }
+}

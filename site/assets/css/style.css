@@ -32,14 +32,14 @@ section{position:relative}
 header.nav{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:20px;justify-content:space-between;padding:12px var(--pad);background:var(--paper);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 20px var(--display);letter-spacing:-.02em;white-space:nowrap}
 .mark{width:34px;height:34px;overflow:visible}
-.mpin{transform-origin:32px 62px;animation:mdrop .9s cubic-bezier(.3,1.5,.5,1) both}
-.mbolt{transform-origin:32px 28px;animation:mstrike .5s .55s ease-out both}
+.mpin{transform-origin:32px 62px;animation:mdrop .7s cubic-bezier(.3,1.5,.5,1)}
+.mbolt{transform-origin:32px 28px;animation:mstrike .45s .25s ease-out}
 .mring{fill:none;stroke:#E4432D;stroke-width:3;transform-origin:32px 60px;opacity:0;animation:mring .8s .4s ease-out}
 .brand:hover .mpin{animation:mhop .6s cubic-bezier(.3,1.5,.5,1)}
 .brand:hover .mbolt{animation:mzap .45s steps(2) 2}
 .brand:hover .mring{animation:mring .8s ease-out}
-@keyframes mdrop{0%{transform:translateY(-34px) scale(.85,1.15);opacity:0}55%{transform:scale(1.15,.82);opacity:1}100%{transform:none}}
-@keyframes mstrike{0%{transform:scale(1.8) translateY(-10px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes mdrop{0%{transform:translateY(-6px) scale(.9,1.1)}55%{transform:scale(1.1,.88)}}
+@keyframes mstrike{40%{transform:scale(1.3)}}
 @keyframes mring{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.7);opacity:0}}
 @keyframes mhop{35%{transform:translateY(-10px) scale(.94,1.08)}70%{transform:scale(1.1,.88)}}
 @keyframes mzap{50%{fill:#FFD34D;transform:scale(1.18)}}

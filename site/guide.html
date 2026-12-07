@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guide: Fastest Reach</title>
+<meta name="description" content="Say what is happening. The guide asks, picks a sourced first-aid card and walks you through it one step at a time.">
+<link rel="icon" href="assets/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/reel.css"><link rel="stylesheet" href="assets/css/guide.css">
+</head>
+<body>
+<main class="guidepage">
+  <section class="talkside" aria-label="Conversation with the guide">
+    <div class="guidehead">
+      <canvas id="orb" width="144" height="144" aria-hidden="true"></canvas>
+      <div><h1>Guide</h1><p class="small" id="state">Ready. Say or type what is happening.</p></div>
+      <button class="chip" id="voice" type="button" aria-pressed="false">Voice off</button>
+      <a class="mini911" href="tel:911">Call 911</a>
+    </div>
+    <div class="feed" id="feed" role="log" aria-live="polite"></div>
+    <div class="chips" id="chips"></div>
+    <form id="ask" class="ask">
+      <button class="mic" id="mic" type="button" aria-label="Speak" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm7-4h-2a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg></button>
+      <input id="words" autocomplete="off" aria-label="Type to the guide" placeholder="What is happening?">
+      <button class="btn">Send</button>
+    </form>
+    <p class="small" id="micnote">The microphone uses your browser's speech service, which may send audio to the browser maker. Typing stays on this device.</p>
+  </section>
+
+  <aside class="doside" aria-label="What to do now">
+    <a class="call" href="tel:911" id="call">Call 911</a>
+    <div id="now" class="now"><p class="eyebrow">Now</p><p class="lede">The step to do next appears here, large.</p></div>
+    <div id="actions" class="actions"></div>
+    <div id="timers" class="timers" aria-live="assertive"></div>
+    <details class="panelbox" id="whybox"><summary>What the guide understood</summary><div id="why"><p class="small">Nothing yet.</p></div></details>
+    <details class="panelbox" id="logbox"><summary>Timeline and handover notes</summary>
+      <ol id="log"></ol>
+      <div class="row"><button class="btn ghost" id="copy" type="button">Copy notes</button><button class="btn ghost" id="reset" type="button">Start over</button></div>
+    </details>
+    <details class="panelbox"><summary>How this guide works, and how it was tested</summary>
+      <p class="small">A small model on your device reads your words and picks a card. It does not write advice: every step is fixed text from the source on the card. When unsure it asks. It is not a medical professional, nothing here has been reviewed by an instructor, and the 911 dispatcher outranks it.</p>
+      <p class="small" id="tested"></p>
+    </details>
+  </aside>
+</main>
+<script type="module" src="assets/js/guide.js"></script>
+</body>
+</html>

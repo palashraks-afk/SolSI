@@ -104,3 +104,20 @@ async function renderDcCoverage() {
 }
 
 renderDcCoverage();
+
+/* The second study: model comparison, the one run on fresh records, and weak spots. */
+const cmp = await load("compare").catch(() => null), after = await load("after").catch(() => null);
+if (cmp){
+  const rows = [...cmp.choosing].sort((a,b) => a.brier - b.brier), worst = Math.max(...rows.map(r => r.brier));
+  $("cmp-sum").textContent = `${n(cmp.choosing.length)} ways of estimating were compared on ${n(cmp.seen)} records. "${cmp.chosen}" was chosen: lowest error, with near-ties going to the simpler model.`;
+  $("cmp-chart").innerHTML = rows.map(r => `<div class="line${r.model === cmp.chosen ? " ours" : ""}"><span>${r.model}</span><div class="track"><div class="fill" style="--v:${r.brier/worst}"></div></div><span class="num">${r.brier.toFixed(3)}</span></div>`).join("");
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting){ $("cmp-chart").classList.add("on"); o.disconnect(); } }, {threshold:.2}).observe($("cmp-chart"));
+  const flat = cmp.comparisons[0], rule = cmp.comparisons[1];
+  $("cmp-fresh").textContent = `Only ${n(cmp.fresh)} fresh records with hours existed (${cmp.fresh_us} in the United States), because nearly all had been downloaded before. On them the chosen model beat a flat guess by ${flat.brier_gain} Brier (interval ${flat.low} to ${flat.high}) and the indoor rule by ${rule.brier_gain} (${rule.low} to ${rule.high}). ${cmp.passed ? "It passed the rule we set." : "It did not pass the rule we set."} It was not the lowest on these; we did not switch.`;
+  $("cmp-table").innerHTML = `<tr><th>On ${n(cmp.fresh)} fresh records</th><th>Brier (lower is better)</th><th>Balanced accuracy</th><th>AUC</th></tr>` + cmp.confirm.map(r => `<tr class="${r.model === cmp.chosen ? "ours" : ""}"><td>${r.model}</td><td class="num">${r.brier.toFixed(3)}</td><td class="num">${pct(r.balanced_accuracy)}</td><td class="num">${r.auc.toFixed(3)}</td></tr>`).join("");
+} else $("c-block").hidden = true;
+if (after){
+  const [near, split] = after.route.differences, h = after.route.h3;
+  $("a-sum").textContent = `By region it does much worse in Asia and on the ${n(after.regions.find(r => r.region.startsWith("United"))?.n || 0)} United States and Canada records than in Europe. In the same kind of route simulation, planning with it was ${h.saved_s} seconds sooner than with the rule (${h.low} to ${h.high}), ${near.saved_s} sooner than walking to the nearest, and two split helpers were ${split.saved_s} sooner.`;
+  $("a-table").innerHTML = `<tr><th>Region</th><th>Records</th><th>Rule, accuracy</th><th>Model, accuracy</th><th>Rule, Brier</th><th>Model, Brier</th></tr>` + after.regions.map(r => `<tr><td>${r.region}</td><td class="num">${n(r.n)}</td><td class="num">${pct(r.rule.balanced_accuracy)}</td><td class="num">${pct(r.model.balanced_accuracy)}</td><td class="num">${r.rule.brier.toFixed(3)}</td><td class="num">${r.model.brier.toFixed(3)}</td></tr>`).join("");
+} else $("a-block").hidden = true;

@@ -1,0 +1,43 @@
+{
+ "n": 115,
+ "rules": {
+  "right": 59,
+  "asked_with": 1,
+  "asked_without": 45,
+  "wrong": 10
+ },
+ "guide": {
+  "right": 67,
+  "asked_with": 43,
+  "asked_without": 4,
+  "wrong": 1
+ },
+ "passed": true,
+ "misses": [
+  {
+   "phrase": "i can't feel a pulse on him",
+   "want": "aed",
+   "got": "asked: choking, bone, stroke"
+  },
+  {
+   "phrase": "got stung by a wasp and now she can't swallow",
+   "want": "epinephrine",
+   "got": "asked: choking"
+  },
+  {
+   "phrase": "glass sliced his arm and it is pouring",
+   "want": "bleed",
+   "got": "asked: cold, stroke"
+  },
+  {
+   "phrase": "feeling faint and cramping after hours outside in 110 degrees",
+   "want": "heat",
+   "got": "faint"
+  },
+  {
+   "phrase": "baby swallowed a small toy and is stuck can't breathe in",
+   "want": "choking_infant",
+   "got": "asked: choking"
+  }
+ ]
+}
