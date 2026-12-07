@@ -11,23 +11,25 @@ from normalize_aeds import DC_LAYER
 PAGE_SIZE = 1000
 
 
-def query(**params):
-    url = f"{DC_LAYER}/query?" + urlencode({"f": "json", "where": "1=1", **params})
+def query(layer, **params):
+    url = f"{layer}/query?" + urlencode({"f": "json", "where": "1=1", **params})
     with urlopen(url, timeout=30) as response:
         payload = json.load(response)
     if "error" in payload:
-        raise ValueError(f"DC GIS query failed: {payload['error']}")
+        raise ValueError(f"ArcGIS query failed: {payload['error']}")
     return payload
 
 
-def download():
-    count = query(returnCountOnly="true")["count"]
+def download(layer=DC_LAYER, id_field="OBJECTID", fields=("LOCATIONNAME", "PLACEMENTDETAILS"), where="1=1"):
+    count = query(layer, where=where, returnCountOnly="true")["count"]
     features = []
     for offset in range(0, count, PAGE_SIZE):
         page = query(
+            layer,
+            where=where,
             outSR=4326,
-            outFields="OBJECTID,LOCATIONNAME,PLACEMENTDETAILS",
-            orderByFields="OBJECTID ASC",
+            outFields=",".join((id_field, *fields)),
+            orderByFields=f"{id_field} ASC",
             resultOffset=offset,
             resultRecordCount=PAGE_SIZE,
         )
@@ -36,9 +38,9 @@ def download():
             raise ValueError("Unexpected page size or projection; retry the export")
         features.extend(page["features"])
 
-    identities = [feature["attributes"]["OBJECTID"] for feature in features]
-    if len(set(identities)) != count or query(returnCountOnly="true")["count"] != count:
-        raise ValueError("DC GIS record count or IDs changed during download; retry the export")
+    identities = [feature["attributes"][id_field] for feature in features]
+    if len(set(identities)) != count or query(layer, where=where, returnCountOnly="true")["count"] != count:
+        raise ValueError("ArcGIS record count or IDs changed during download; retry the export")
     return {"spatialReference": {"wkid": 4326}, "features": features}
 
 

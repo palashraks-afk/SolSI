@@ -28,6 +28,7 @@ export const nearest = (home, devices, n = K) => [...devices].sort((a,b) => seco
 export const score = (home, routes) => expected(routes.map(r => outcomes(home, r)));
 export function plan(home, devices, helpers){
   const near = nearest(home, devices), seqs = permutations(near.length, DEPTH);
+  if (!near.length) return [];
   const outs = seqs.map(s => outcomes(home, s.map(i => near[i])));
   const solo = outs.map((o,j) => [expected([o]), j]).sort((a,b) => a[0]-b[0]);
   if (helpers === 1) return [seqs[solo[0][1]].map(i => near[i])];

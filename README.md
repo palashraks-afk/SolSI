@@ -52,6 +52,10 @@ None of these studies tested this project.
 
 Existing maps and registries, such as PulsePoint, show where devices are. This project treats "can I actually get it?" as unknown, estimates it when the record is silent, and plans a search order and a two-helper split around that doubt. Our searches did not find this combination. That is not proof nobody has built it.
 
+## Equipment directory
+
+Find includes a dated directory of 58,434 source records across 43 snapshots, plus the earlier model demos. It displays reported access and source attribution. Pedestrian-network estimates are available in parts of Redlands and Washington, DC. [Data coverage and limitations](research/data-release.md) · [Rebuild or refresh the data](data_pipeline/README.md)
+
 ## Results
 
 The rules in [model/PROTOCOL.md](model/PROTOCOL.md) and the model were committed before the confirmation run, which was made once: trained on 1,559 records in five European cities, scored on 66,431 others.

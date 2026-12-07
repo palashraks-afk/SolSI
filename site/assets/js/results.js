@@ -1,14 +1,15 @@
 import { shell, load, progress, still } from "./shell.js";
-import { THREE, stage, paint } from "./gl.js";
 shell("results.html");
+const graphics = await import("./gl.js").catch(() => null);
 
 const $ = id => document.getElementById(id), pct = v => (v*100).toFixed(1) + "%", n = v => v.toLocaleString("en-US");
 const mmss = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
 const model = await load("model").catch(() => null), route = await load("route").catch(() => null), explore = await load("explore").catch(() => null);
 
 /* ---------- Effect 7: a tunnel of record tiles that stretches with speed ---------- */
-const tunnel = $("tunnel"), s = stage($("tstage"), {fov:78, z:0});
+const tunnel = $("tunnel"), s = graphics?.stage($("tstage"), {fov:78, z:0});
 if (s){
+  const { THREE, paint } = graphics;
   const {scene, camera} = s;
   scene.fog = new THREE.Fog(0xF6F2E9, 30, 100); scene.background = new THREE.Color(0xF6F2E9);
   // Each tile is a small map cut from real labelled records.
@@ -85,3 +86,21 @@ if (check){
   $("k-sum").textContent = `A team can only visit a few devices. Choosing them by how much the answer would change the search order saved ${r.saved_s} seconds against choosing at random (95% interval ${r.low} to ${r.high}) and ${b.saved_s} seconds against checking the busiest spots (${b.low} to ${b.high}), across ${check.cells} map areas. ${check.passed ? "It passed the rule we set." : "It did not pass the rule we set."}`;
   $("k-table").innerHTML = `<tr><th>How the one-in-ten were chosen</th><th>Average time to get a device back</th></tr>` + check.rows.map(x => `<tr><td>${x.way}</td><td class="num">${x.mean_s.toFixed(1)} s</td></tr>`).join("");
 } else $("k-block").hidden = true;
+
+
+async function renderDcCoverage() {
+  const table = document.getElementById("dc-coverage-table");
+  if (!table) return;
+  try {
+    const coverage = await load("coverage-dc");
+    const { dc_registry: registry, dc_osm: osm } = coverage.snapshots;
+    const fmt = new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 1 });
+    table.innerHTML = `<thead><tr><th scope="col">Straight-line radius</th><th scope="col">DC GIS registry</th><th scope="col">OpenStreetMap extract</th></tr></thead>
+      <tbody>${registry.thresholds.map((row, i) => `<tr><th scope="row">${row.radius_m} m</th>
+        <td>${fmt.format(row.share)}</td><td>${fmt.format(osm.thresholds[i].share)}</td></tr>`).join("")}</tbody>`;
+  } catch {
+    document.getElementById("dc-coverage-status").textContent = "The proximity analysis could not be loaded.";
+  }
+}
+
+renderDcCoverage();

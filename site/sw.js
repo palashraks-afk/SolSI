@@ -1,6 +1,48 @@
-// Offline copy: always try the network first, fall back to the last good copy.
-const CACHE = "fr-v1";
-self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET" || new URL(e.request.url).hostname === "tile.openstreetmap.org") return;
-  e.respondWith(fetch(e.request).then(r => { if (r.ok){ const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } return r; }).catch(() => caches.match(e.request)));
+const CACHE = "fr-v2";
+const CORE = [
+  "./find.html",
+  "./data/region-index.json",
+  "./data/areas.json",
+  "./assets/css/style.css",
+  "./assets/js/find.js",
+  "./assets/js/shell.js",
+  "./assets/js/icons.js",
+  "./assets/js/store.js",
+  "./assets/js/chance.js",
+  "./assets/js/route.js",
+  "./assets/js/walk.js",
+];
+
+self.addEventListener("install", event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)));
+});
+
+self.addEventListener("activate", event => event.waitUntil(self.clients.claim()));
+
+async function networkFirst(request, url) {
+  const cache = await caches.open(CACHE);
+  try {
+    const response = await fetch(request);
+    if (response.ok) {
+      await cache.put(request, response.clone()).catch(() => {});
+    } else if (response.status >= 500) {
+      throw new Error("Server unavailable");
+    }
+    return response;
+  } catch {
+    const cached = await cache.match(request);
+    if (cached) return cached;
+    if (request.mode === "navigate" && url.pathname.endsWith("/find.html")) {
+      const fallback = await cache.match(new URL("./find.html", self.registration.scope));
+      if (fallback) return fallback;
+    }
+    return new Response("This resource is unavailable offline.", { status: 503 });
+  }
+}
+
+self.addEventListener("fetch", event => {
+  const { request } = event;
+  const url = new URL(request.url);
+  if (request.method !== "GET" || url.origin !== self.location.origin) return;
+  event.respondWith(networkFirst(request, url));
 });

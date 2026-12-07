@@ -6,7 +6,8 @@ export const MARK = `<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><e
 
 export function shell(current){
   const top = document.createElement("div");
-  top.innerHTML = `<div class="alarm"><b>Emergency? Call 911 now.</b><span>This is a student research prototype. Do not rely on it in a real emergency.</span></div>`;
+  const emergency = current === "find.html" ? "Call your local emergency number now." : "Call 911 now.";
+  top.innerHTML = `<div class="alarm"><b>Emergency? ${emergency}</b><span>This is a student research prototype. Do not rely on it in a real emergency.</span></div>`;
   const head = document.createElement("header");
   head.className = "nav";
   head.innerHTML = `<a class="brand" href="index.html">${MARK}Fastest Reach</a>
@@ -17,7 +18,7 @@ export function shell(current){
     <p>Device records © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL. Map records can be wrong, old or missing.</p>
     <p>Claude (Anthropic), an SI tool, helped design the idea, analysis and this website. See <a href="about.html">About</a>.</p>`;
   document.body.append(foot);
-  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+  if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
 /** Runs frame(t, dt) only while el is on screen and the tab is visible. */

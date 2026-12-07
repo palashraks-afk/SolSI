@@ -40,3 +40,20 @@ For OSM, supply a successful, bounded JSON response containing `elements`. For e
 Identical normalized rows with the same source ID collapse. If valid rows with the same source ID disagree in any exported value, all versions of that ID are excluded and the ID is reported in coverage. Distinct IDs can share coordinates at a single building. Record counts can overstate the number of unique physical devices. An empty successful export means no records were returned for that query.
 
 For Claude U2, use the two fixture commands to build and test source badges, retrieval dates, approximate coordinates and unknown-access states. Serve each license's snapshot separately. Cross-source matching, interpreted schedules, model probabilities and live routing are outside this contract. Use the pilot for research display and preserve dispatcher-first messaging.
+
+## Refresh the app snapshots
+
+These commands use Python 3.11 or newer. Regional PBF extraction also uses PyOsmium `4.2.0`.
+
+```sh
+python -m pip install osmium==4.2.0
+python data_pipeline/fetch_osm_extract.py SoCal /tmp/fastest-reach/extracts
+python data_pipeline/build_osm_regions.py /tmp/fastest-reach/extracts inland_osm --fetched-on "$(date +%F)"
+python data_pipeline/build_walk_graph.py /tmp/fastest-reach/extracts redlands --fetched-on "$(date +%F)"
+python data_pipeline/build_region_index.py
+node --test tests/*.mjs
+```
+
+[The region configuration](regions.json) maps each app key to its PBF extract and coverage bounds where clipped. A PBF may be hundreds of megabytes. Keep originals outside the served site and archive them by digest when reproducing a release. The fetch command checks the download, format header and size before replacing the cached file. Snapshot builders write complete files through temporary files. A failed scrape or import leaves the previous snapshot available. Run one writer per output file and review the diff, coordinates and counts before publishing.
+
+Rebuild all three public registry snapshots with `python data_pipeline/build_public_regions.py --fetched-on YYYY-MM-DD`. If you change either DC snapshot, rebuild the dashboard analysis from [the Census ZIP](https://www2.census.gov/programs-surveys/decennial/2020/data/01-Redistricting_File--PL_94-171/District_of_Columbia/dc2020.pl.zip) using `python data_pipeline/build_dc_coverage.py /path/to/dc2020.pl.zip`. Rebuild the index last. The application fetches only the selected snapshots and caches successful loads for offline reuse. [Release coverage and limitations](../research/data-release.md)
