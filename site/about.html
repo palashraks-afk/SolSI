@@ -4,20 +4,72 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>About: Fastest Reach</title>
 <link rel="icon" href="assets/logo.svg">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/reel.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
 <main>
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>The nearest one may be <em>locked.</em></h1>
+      <p class="lede">Fastest Reach works out which lifesaving item you can actually get to, and sends two helpers different ways when nobody knows.</p>
+      <div class="row"><a class="btn" href="find.html">Try the route chooser</a><a class="btn ghost" href="index.html">Get first-aid steps</a></div>
+      <p class="small">Move across the map to see it at night.</p>
+    </div>
+    <div class="liquid" id="liquid" aria-label="Map of defibrillators in Zurich. Moving the pointer shows which are not listed as open at night.">
+      <canvas></canvas>
+      <div class="tag" id="tag">Loading map records…</div>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="Key figures">
+    <div class="stat"><strong class="num">53.4%</strong><span>of AED coverage was lost to limited access on evenings, nights and weekends in Copenhagen. <a href="https://pubmed.ncbi.nlm.nih.gov/24030500/">Hansen 2013</a></span></div>
+    <div class="stat"><strong class="num" id="s-lab">–</strong><span>mapped devices with stated opening hours, used to train and test our model</span></div>
+    <div class="stat"><strong class="num" id="s-acc">–</strong><span id="s-acc-note">model test result</span></div>
+  </section>
+
+  <section class="block" style="padding-bottom:0">
+    <h2>Key features</h2>
+    <div class="features" style="margin-top:24px"><a class="feature" href="find.html"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-7.2 7-12a7 7 0 0 0-14 0c0 4.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><div><h3>Find equipment</h3><p>Plans which to try first when access is uncertain, not only the nearest.</p></div></a><a class="feature" href="index.html"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg><div><h3>Take action</h3><p>Fixed first-aid steps with sources. Call 911 first.</p></div></a><a class="feature" href="results.html"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><div><h3>Explore research</h3><p>Pre-written tests, failures included, with calibration and uncertainty.</p></div></a><a class="feature" href="improve.html"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 4a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 6"/></svg><div><h3>Community impact</h3><p>Where help is slow at night, and which device to check or open.</p></div></a></div>
+    <div class="notice" style="margin-top:24px"><h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>Research prototype</h3>
+      <p>Fastest Reach is a research prototype, not a verified emergency service. Equipment locations, access and time estimates may be incomplete or wrong. <b>In an emergency, always call 911.</b></p></div>
+    <a class="explain" href="how.html" style="margin-top:24px">
+      <div class="shot" aria-hidden="true"><svg viewBox="0 0 520 300" preserveAspectRatio="xMidYMid slice">
+        <g fill="#F7F4EE" stroke="#C9D3CE" stroke-width="1.2">
+          <path d="M40 210l90-52 90 52-90 52z"/><path d="M40 210v-70l90-52v70z" fill="#EDE8DF"/><path d="M130 158V88l90 52v70z" fill="#E2DCD0"/><path d="M40 140l90-52 90 52-90 52z"/>
+          <path d="M300 220l70-40 70 40-70 40z"/><path d="M300 220v-110l70-40v110z" fill="#EDE8DF"/><path d="M370 180V70l70 40v110z" fill="#E2DCD0"/><path d="M300 110l70-40 70 40-70 40z"/>
+        </g>
+        <path class="route-anim" d="M70 280 C150 250 210 250 260 225 S330 190 372 182" fill="none" stroke="#0F766E" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="70" cy="280" r="9" fill="#2563EB" stroke="#fff" stroke-width="3"/>
+        <g transform="translate(356 146)"><path d="M16 0C7 0 0 7 0 16c0 11 16 26 16 26s16-15 16-26C32 7 25 0 16 0z" fill="#16A34A"/><path d="M16 23c-5-3-7-6-7-8.5a3.5 3.5 0 0 1 7-1.5 3.5 3.5 0 0 1 7 1.5C23 17 21 20 16 23z" fill="#fff"/></g>
+        <g transform="translate(160 100)"><path d="M16 0C7 0 0 7 0 16c0 11 16 26 16 26s16-15 16-26C32 7 25 0 16 0z" fill="#DC2626"/><path d="M10 12h12v10H10z" fill="#fff"/><path d="M13 12v-3h6v3" stroke="#fff" stroke-width="2" fill="none"/></g>
+      </svg><span class="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></div>
+      <div class="txt"><p class="eyebrow">3D explanation</p><h3>How accessibility-aware routing works</h3><p>Scroll through one street: the nearest device is locked, the plan tries a better one first, and two helpers split up.</p><span class="link" style="font-weight:600">Open the interactive 3D story →</span></div>
+    </a>
+  </section>
+  <section class="block">
+    <h2>Four things worth running for.</h2>
+    <div class="strip" id="strip"></div>
+  </section>
+  <section class="block" style="background:var(--paper-2)">
+    <h2>Look closer.</h2>
+    <div class="cards" style="margin-top:28px">
+      <a class="card" href="improve.html"><h3>Make tonight better</h3><p>Where help is slow, what to check, what to open.</p></a>
+      <a class="card" href="how.html"><h3>How it works</h3><p>The idea as a scroll through one street.</p></a>
+      <a class="card" href="kit.html"><h3>The kit</h3><p>The four items.</p></a>
+      <a class="card" href="results.html"><h3>Results</h3><p>The tests, passes and failures.</p></a>
+      <a class="card" href="field.html"><h3>Field check</h3><p>Record what your team can really reach.</p></a>
+    </div>
+  </section>
   <section class="dust" id="dust"><div class="tag">Move through the cloud. It rebuilds when you leave.</div></section>
-  <section class="block stack"><p class="eyebrow">About</p><h1>Built to be checked.</h1>
+  <section class="block stack"><p class="eyebrow">About</p><h2>Built to be checked.</h2>
     <p class="lede">Fastest Reach asks a narrow question: when you are not sure a device can be reached, which one should you try, and should two helpers split up?</p></section>
   <section class="build" id="build" aria-label="How the project was put together"><div class="stick">
     <div><h2 style="font-size:clamp(28px,3.4vw,46px)">Scroll to build the finder.</h2></div>
     <div class="board" id="board"></div></div></section>
   <section class="block stack">
-    <h2>What this cannot do</h2>
+    <h2 id="limits">What this cannot do</h2>
     <ul style="padding-left:20px;max-width:70ch">
       <li>It cannot know whether a door is unlocked right now, or whether a device works.</li>
       <li>"Listed 24/7" is what a volunteer recorded. Nobody on this project has verified it.</li>
@@ -28,13 +80,26 @@
     <ul style="padding-left:20px;max-width:70ch">
       <li><a href="https://www.pulsepoint.org/near-registry">PulsePoint NEAR registry</a> already maps AEDs, naloxone, epinephrine and bleeding kits.</li>
       <li><a href="https://pubmed.ncbi.nlm.nih.gov/24030500/">Hansen et al., Circulation 2013</a> showed limited access sharply cuts real coverage.</li>
+      <li><a href="https://doi.org/10.1016/j.jacc.2016.03.609">Sun et al., JACC 2016</a> optimised where to place devices using both location and opening times.</li>
+      <li><a href="https://doi.org/10.1287/mnsc.2015.2312">Chan, Demirtas and Kwon, Management Science</a> modelled uncertain access and several responders when placing devices.</li>
+      <li><a href="https://doi.org/10.1161/CIRCOUTCOMES.113.000140">A crowdsourcing challenge</a> already had the public find and report AED locations.</li>
       <li><a href="https://www.sciencedirect.com/science/article/pii/S0360835221004198">Volunteer dispatch has been modelled</a>. Search-order methods under uncertainty are long established.</li>
     </ul>
-    <p class="small">Limited searches did not find this combination for uncertain AED access. That is not proof that nobody has built it.</p>
+    <p class="small">Limited searches did not find this combination for uncertain AED access, or a ranking of which device to go and verify first by how much it would change the search. That is not proof that nobody has built it.</p>
     <h2 style="margin-top:36px">SI disclosure</h2>
     <p>Claude, an SI tool made by Anthropic, helped choose and shape the idea, wrote the analysis code and this website, ran the tests and drafted the text. The team has to check the work, make its own decisions, do its own fieldwork and disclose this help in the submission.</p>
   </section>
+  <section class="block" style="background:var(--paper-2)">
+    <h2>How this stays safe</h2>
+    <div class="cards" style="margin-top:28px">
+      <div class="card"><h3>No invented medicine</h3><p>Every step is written in the page and linked to a source. No model writes instructions.</p></div>
+      <div class="card"><h3>Call comes first</h3><p>The 911 button is at the top of every card. The dispatcher outranks this page.</p></div>
+      <div class="card"><h3>Unsure means ask</h3><p>If your words match more than one card, or none, it shows you the choices instead of guessing.</p></div>
+      <div class="card"><h3>Not yet reviewed</h3><p>A certified first aid instructor still needs to check every card before anyone relies on it.</p></div>
+    </div>
+  </section>
 </main>
+<script type="module">import { shell } from "./assets/js/shell.js"; shell("about.html");</script>
 <script type="module" src="assets/js/about.js"></script>
 </body>
 </html>

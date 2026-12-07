@@ -9,7 +9,7 @@ const p = stage(pileEl, {fov:32, z:26, shadows:true});
 if (p){
   const {scene, camera, pointer} = p;
   const key = lights(scene, {key:2.8, fill:.8, shadows:true}); key.position.set(6,10,12);
-  const accents = [0xE4432D, 0x21C58B, 0xF2B01E, 0x3C7BF0]; let a = 0;
+  const accents = [0xDC2626, 0x21C58B, 0xF2B01E, 0x3C7BF0]; let a = 0;
   const white = mat(0xF1EEE6,.45), dark = mat(0x262C34,.5), accent = mat(accents[0],.38);
   const arm = rounded(1.9, .62, .5, .24), arm2 = rounded(.62, 1.9, .5, .24);
   const cross = m => { const g = new THREE.Group(); const x = new THREE.Mesh(arm,m), y = new THREE.Mesh(arm2,m); g.add(x,y); const z = new THREE.Mesh(new THREE.CapsuleGeometry(.3,1.25,6,16), m); z.rotation.x = Math.PI/2; g.add(z); return g; };
@@ -44,8 +44,8 @@ if (p){
 
 /* ---------- Effect 6: the device spins and changes its face mid-turn ---------- */
 const STATES = [
-  {name:"Open", bg:"#0F7A55", body:0xE4432D, line:"LISTED 24/7", text:"The record says it is available around the clock. Still not a promise: cabinets break and records age."},
-  {name:"Unknown", bg:"#C98A0B", body:0x15181B, line:"NO HOURS LISTED", text:"About this one the map is silent. Our model offers an estimate and says that it is an estimate."},
+  {name:"Open", bg:"#15803D", body:0xDC2626, line:"LISTED 24/7", text:"The record says it is available around the clock. Still not a promise: cabinets break and records age."},
+  {name:"Unknown", bg:"#C98A0B", body:0x0F172A, line:"NO HOURS LISTED", text:"About this one the map is silent. Our model offers an estimate and says that it is an estimate."},
   {name:"Locked", bg:"#4A525C", body:0x8D949C, line:"LIMITED HOURS", text:"The record gives hours that do not cover the whole day. At night we treat it as out of reach."}
 ];
 const flipEl = document.getElementById("flip");
@@ -59,14 +59,14 @@ if (f){
   const unit = new THREE.Group(); scene.add(unit);
   const shell3 = mat(STATES[0].body, .33, .1);
   const box = new THREE.Mesh(rounded(3.3, 3.1, 1.15, .55), shell3); box.castShadow = true;
-  const handle = new THREE.Mesh(new THREE.TorusGeometry(.78,.19,16,40,Math.PI), mat(0x15181B,.4)); handle.position.y = 1.55;
-  const faces = STATES.map(s => paint(768, 720, (c,w,h) => { c.fillStyle = "#F6F2E9"; c.beginPath(); c.roundRect(0,0,w,h,64); c.fill(); c.fillStyle = s.bg; c.beginPath(); c.moveTo(384,440); c.bezierCurveTo(130,270,190,80,384,200); c.bezierCurveTo(578,80,638,270,384,440); c.fill(); c.strokeStyle="#fff"; c.lineWidth=24; c.lineJoin="round"; c.beginPath(); c.moveTo(410,150); c.lineTo(340,265); c.lineTo(425,265); c.lineTo(355,385); c.stroke(); c.fillStyle="#15181B"; c.textAlign="center"; c.font="800 128px 'Bricolage Grotesque', sans-serif"; c.fillText("AED",384,566); c.font="600 40px 'IBM Plex Mono', monospace"; c.fillText(s.line,384,646); }));
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(.78,.19,16,40,Math.PI), mat(0x0F172A,.4)); handle.position.y = 1.55;
+  const faces = STATES.map(s => paint(768, 720, (c,w,h) => { c.fillStyle = "#FAF7F2"; c.beginPath(); c.roundRect(0,0,w,h,64); c.fill(); c.fillStyle = s.bg; c.beginPath(); c.moveTo(384,440); c.bezierCurveTo(130,270,190,80,384,200); c.bezierCurveTo(578,80,638,270,384,440); c.fill(); c.strokeStyle="#fff"; c.lineWidth=24; c.lineJoin="round"; c.beginPath(); c.moveTo(410,150); c.lineTo(340,265); c.lineTo(425,265); c.lineTo(355,385); c.stroke(); c.fillStyle="#0F172A"; c.textAlign="center"; c.font="800 128px 'Bricolage Grotesque', sans-serif"; c.fillText("AED",384,566); c.font="600 40px 'IBM Plex Mono', monospace"; c.fillText(s.line,384,646); }));
   const front = new THREE.MeshStandardMaterial({map:faces[0], transparent:true, roughness:.5});
   const label = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 2.53), front); label.position.z = .66;
   const back = label.clone(); back.position.z = -.66; back.rotation.y = Math.PI;
-  const latch = new THREE.Mesh(rounded(.9,.24,.2,.08), mat(0xF6F2E9)); latch.position.set(0,-1.5,.6);
+  const latch = new THREE.Mesh(rounded(.9,.24,.2,.08), mat(0xFAF7F2)); latch.position.set(0,-1.5,.6);
   unit.add(box, handle, label, back, latch);
-  const confetti = [...Array(26)].map((_,i) => { const m = new THREE.Mesh(i%2 ? new THREE.TorusGeometry(.18,.07,10,24) : rounded(.34,.12,.1,.05), mat(i%3 ? 0xF6F2E9 : 0x15181B)); m.position.set((Math.random()-.5)*11, (Math.random()-.5)*8, -2 - Math.random()*4); scene.add(m); return m; });
+  const confetti = [...Array(26)].map((_,i) => { const m = new THREE.Mesh(i%2 ? new THREE.TorusGeometry(.18,.07,10,24) : rounded(.34,.12,.1,.05), mat(i%3 ? 0xFAF7F2 : 0x0F172A)); m.position.set((Math.random()-.5)*11, (Math.random()-.5)*8, -2 - Math.random()*4); scene.add(m); return m; });
   document.fonts?.ready.then(() => faces.forEach(t => t.needsUpdate = true));
   f.onSize = (w,h) => { f.camera.position.z = Math.max(12.5, 12.5/(w/h)*.95); };
   let angle = 0, goal = 0, current = 0;
@@ -89,7 +89,7 @@ document.getElementById("states").addEventListener("click", e => {
 const ring = document.getElementById("ring"), cyl = document.getElementById("cyl");
 ring.innerHTML = Object.entries(ITEMS).flatMap(([k,v]) => [
   `<article class="solid" style="--c:${v.color}">${icon(k,120,"#fff")}<div><h3>${v.name}</h3><p>${v.use}</p></div></article>`,
-  `<article style="--c:${v.color}"><span class="mono">STEPS</span><div><h3>${v.short}</h3><p><a href="help.html#${k}">Open the card</a></p></div>${icon(k,64)}</article>`]).join("");
+  `<article style="--c:${v.color}"><span class="mono">STEPS</span><div><h3>${v.short}</h3><p><a href="index.html#${k}">Open the card</a></p></div>${icon(k,64)}</article>`]).join("");
 const N = ring.children.length, step = 360/N, radius = 400;
 [...ring.children].forEach((a,i) => a.style.transform = `rotateY(${i*step}deg) translateZ(${radius}px)`);
 let rot = 0, vr = 12, grab = null;

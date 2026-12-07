@@ -1,0 +1,52 @@
+{
+ "cells": 60,
+ "rows": [
+  {
+   "way": "Value of checking (ours)",
+   "mean_s": 474.4
+  },
+  {
+   "way": "Most uncertain first",
+   "mean_s": 475.4
+  },
+  {
+   "way": "Busiest spot first",
+   "mean_s": 475.8
+  },
+  {
+   "way": "Random",
+   "mean_s": 476.3
+  },
+  {
+   "way": "No checking",
+   "mean_s": 477.1
+  }
+ ],
+ "comparisons": [
+  {
+   "against": "Most uncertain first",
+   "saved_s": 1.0,
+   "low": 0.4,
+   "high": 1.6
+  },
+  {
+   "against": "Busiest spot first",
+   "saved_s": 1.3,
+   "low": 0.5,
+   "high": 2.5
+  },
+  {
+   "against": "Random",
+   "saved_s": 1.9,
+   "low": 1.1,
+   "high": 2.8
+  },
+  {
+   "against": "No checking",
+   "saved_s": 2.7,
+   "low": 1.6,
+   "high": 4.0
+  }
+ ],
+ "passed": true
+}

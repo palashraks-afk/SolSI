@@ -8,7 +8,7 @@ Student project for the 2027 Presidential SI Challenge.
 
 An entry in progress for the Presidential Super Intelligence (SI) Challenge. SI is the challenge's term for AI.
 
-**The nearest defibrillator may be locked.** Fastest Reach estimates which lifesaving item can actually be reached, plans the order to try them, and sends two helpers different ways.
+**The nearest defibrillator may be locked.** Fastest Reach estimates which lifesaving item can actually be reached, plans the order to try them, and sends two helpers different ways. Then it works on tomorrow: where help is slow, which device to go and check, and which one to ask to have opened.
 
 > A student research prototype. It has not been field verified or used in an emergency, and it has saved no lives. In a real emergency call 911.
 
@@ -18,17 +18,35 @@ An entry in progress for the Presidential Super Intelligence (SI) Challenge. SI 
 python -m http.server 5178 --directory site
 ```
 
-Open http://localhost:5178. The pages load 3D and map libraries, fonts and map tiles from the internet.
+Open http://localhost:5178. The pages load MapLibre GL, the 3D library, fonts and map tiles from the internet. The maps need WebGL; without it they show a notice and the panels still work.
 
 | Page | What it does |
 |---|---|
-| Find | Compares nearest-first with the planned order on real map records |
-| Steps | Fixed first-aid cards with sources, read aloud and a compression beat |
+| Help (front page) | U.S. 911 shortcut, editable dispatcher notes, exact device-label matching, and a separate practice demo |
+| Find equipment | Ten item and place types on real map records, on a tilting 3D map. Planned search order for things you fetch; numbered nearest list for ER, pharmacy and emergency phone. A walking-directions link (OpenStreetMap) is offered for a second person |
+| Community impact | Three layers for defibrillators at night: where help is slow, what to check first, what to open. Counts the people living in slow areas (WorldPop) and can show them as 3D bars |
 | How it works | The idea as a scroll-through street |
-| The kit | The four items |
-| Results | The pre-written tests, passes and failures, and what was checked afterwards |
+| The kit | The four main items |
+| Research & results | A dashboard (performance, calibration, simulation, field check) and the pre-written tests, passes and failures, and what was checked afterwards |
 | Field check | Record what a team can really reach, and export it |
-| About | Limits, related work, SI disclosure |
+| About | The pitch, links to the pages below, limits, related work, SI disclosure |
+
+### Help someone practice demo
+
+From Help, select **Try the practice demo**. Use **Tell 911 what you see** to write observations from the fictional allergy scenario. **Simulate 911 call** opens a practice dispatcher prompt and cannot dial. Use **Show me how to use this** to request an EpiPen card, then choose the exact name and cap wording on the label. The fictional device is **EpiPen Jr** with the clear cap marked **TWIST TO REMOVE CAP**.
+
+- Voice input requires a browser with on-device Web Speech recognition and an installed U.S. English language pack. Use the text fields and buttons if local speech or microphone access is unavailable. Card read-aloud needs an on-device English voice.
+- Notes, addresses and transcripts stay in the page. They clear when entering or leaving practice or navigating away. The Help page has no field submission, audio recording, or analytics.
+- Each new EpiPen card records its exact label match, official Instructions for Use, version, and review status in [help-cards.js](site/assets/js/help-cards.js). Both clear twist-cap cards and all existing first-aid cards are practice-only pending qualified clinical review. Other versions, trainers, and other auto-injectors have no matching device card in this build. Before enabling a card in the emergency flow, a qualified reviewer must check the specific version’s label match, steps, illustration, and spoken wording, and record their name, qualification, date, and approved version in the card data.
+- In a U.S. emergency, use **Call 911** and follow the dispatcher’s instructions first. [National 911 Program](https://www.911.gov/calling-911/)
+
+## Three layers
+
+1. **Now.** In an emergency: which to try, in what order, and how two helpers should split.
+2. **Check.** This week: which device with unknown access is most worth visiting, ranked by how much the answer would change where people run.
+3. **Fix.** This year: which device listed as closed at night would matter most if it could be reached all the time.
+
+Layer 3 is close to existing placement research ([Sun 2016](https://doi.org/10.1016/j.jacc.2016.03.609), [Chan and colleagues](https://doi.org/10.1287/mnsc.2015.2312)) and has not been tested here. For layer 2, our limited searches did not find this ranking used for AEDs.
 
 ## The problem
 
@@ -42,6 +60,12 @@ None of these studies tested this project.
 ## What is different
 
 Existing maps and registries, such as PulsePoint, show where devices are. This project treats "can I actually get it?" as unknown, estimates it when the record is silent, and plans a search order and a two-helper split around that doubt. Our searches did not find this combination. That is not proof nobody has built it.
+
+## Equipment directory
+
+Find includes a dated directory of 58,434 source records across 43 snapshots, plus the earlier model demos. It displays reported access and source attribution. Pedestrian-network estimates are available in parts of Redlands and Washington, DC. [Data coverage and limitations](research/data-release.md) · [Rebuild or refresh the data](data_pipeline/README.md)
+
+Find covers the 50 states, DC, and all five inhabited U.S. territories. Use browser location, a city or a ZIP area. The nationwide directory adds 98,701 source rows for emergency equipment, pharmacies, hospitals and fire/EMS facilities. [Nationwide data sources and methods](research/us-data-release.md)
 
 ## Results
 
@@ -62,18 +86,29 @@ In the same simulation (3,000 invented emergencies, 576 places): planning with t
 
 These were chosen after seeing the failure and need a new pre-written test.
 
+### A fourth test: what to check first
+
+[model/CHECK_PROTOCOL.md](model/CHECK_PROTOCOL.md) and the code were committed before it was run, once. Checking one device in ten in each of 60 map areas, chosen by value of checking, got a device back 1.9 s sooner than checking at random (95% interval 1.1 to 2.8) and 1.3 s sooner than checking the busiest spots (0.5 to 2.5). It passed its rule. **The gain is small**, it is a simulation, and these records had already been used for the earlier tests.
+
+### Second study: 14 models, much more training data
+
+Rules in [model/COMPARE_PROTOCOL.md](model/COMPARE_PROTOCOL.md) and the chosen model were committed before the fresh records were scored. Chosen by cross-validation on 67,990 records: logistic regression on tags, words and location (Brier 0.085 against 0.237 for the rule; balanced accuracy 88.8% against 65.0%). On 165 fresh records it beat the flat guess and the rule (passed), though two other candidates scored lower there. It is weak in Asia and in the US and Canada. The site now uses it for the 113,174 defibrillators with no listed hours. Full gaps: [research/gap-analysis.md](research/gap-analysis.md).
+
 ### Data limits
 
-Only 92 of the saved records are in the United States and Canada. Public maps listed 315 bleeding-control kits, 14 naloxone points and no epinephrine pens in the tags checked. "Listed 24/7" is what a volunteer recorded, and has not been verified by this project.
+The site covers all 181,327 defibrillators downloaded on 2026-12-06 (68,153 list hours). Only 92 of the first study's saved records are in the United States and Canada. Public maps listed 315 bleeding-control kits, 14 naloxone points and no epinephrine pens in the tags checked. "Listed 24/7" is what a volunteer recorded, and has not been verified by this project.
 
 ## Safety choices
 
 - Every page says to call 911 and that this is a prototype.
-- First-aid steps are fixed text with sources. No chatbot writes them. They have **not yet been reviewed by a certified instructor**.
-- Free-text matching refuses to guess when words fit more than one card.
+- First-aid and device cards use fixed, sourced text. The current cards await qualified clinical review and appear only in the practice demo.
+- Card search matches existing names locally, leaves multiple matches for the user to choose from, and requires an exact label selection for auto-injectors. Dispatcher notes never enter card search.
 - An unlisted device is never shown above 75% on the Find page.
 - A lone rescuer is told to start CPR and follow the dispatcher, not go searching.
 - Field records stay in the browser unless exported.
+- The model is used for defibrillators only. Pharmacy and ER points show distance, with a warning, not a search plan.
+- Routes on the map are straight lines and say so. Walking directions are an outside link, marked as for a second person; a lone rescuer is told to stay, call 911 and start CPR.
+- The "people in gaps" count is labelled as an estimate of where people live, with its source. No page claims lives saved.
 
 ## Rebuild the numbers
 
@@ -84,10 +119,27 @@ pip install numpy scipy scikit-learn
 python model/develop.py <data folder>   # model choice, development cities only
 python model/confirm.py <data folder>   # the pre-written tests
 python model/explore.py <data folder>   # checks made afterwards
+python model/check.py <data folder>     # the "check first" test
+python model/places.py                  # download the other item types
+python model/download.py <empty folder>             # every defibrillator worldwide
+python model/compare.py <data> <world> choose       # compare 14 models
+python model/compare.py <data> <world> confirm      # once, on fresh records
+python model/after.py <data>                        # checks made afterwards
+python model/worldmap.py <data> <world>             # the files the site loads
 node --test tests/*.mjs
 ```
 
-Device records are (c) OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright).
+## Data and map sources
+
+| What | Source | Licence |
+|---|---|---|
+| Device and place records | OpenStreetMap contributors, via Overpass | [ODbL](https://www.openstreetmap.org/copyright) |
+| Map tiles and 3D building heights | [OpenFreeMap](https://openfreemap.org) (no key), OpenMapTiles schema from OpenStreetMap | [OpenFreeMap terms](https://openfreemap.org/tos); © OpenMapTiles, © OpenStreetMap contributors |
+| Map library | [MapLibre GL JS](https://maplibre.org) 4.7.1 | BSD-3-Clause |
+| People per 100 m cell (Zurich, Copenhagen, London) | WorldPop 2020, constrained, UN-adjusted. Bondarenko et al. 2020, [doi:10.5258/SOTON/WP00685](https://doi.org/10.5258/SOTON/WP00685). Cut with `model/population.py` | CC BY 4.0 |
+| Walking directions (link only) | openstreetmap.org directions, FOSSGIS OSRM foot profile | Opens their site; nothing is sent from ours |
+
+WorldPop estimates where people live, not where they are at night. The page says so next to the number.
 
 ## Still to do (team work)
 

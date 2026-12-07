@@ -13,6 +13,10 @@ When the map does not give opening hours, how often can the device actually be r
 3. Visit in random order. Do not skip devices because they look hard.
 4. If the map lists very few devices, widen the area and say so. Also record devices found that are not on the map.
 
+## Do not use the "What to check" list to pick this sample
+
+That list is chosen to change search plans, not to be a fair sample, so accuracy measured on it would be biased. It is fine for extra visits afterwards. Record those separately.
+
 ## At each place
 
 - Visit between 6 pm and 9 pm, in pairs, with an adult's permission.

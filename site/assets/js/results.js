@@ -1,19 +1,20 @@
 import { shell, load, progress, still } from "./shell.js";
-import { THREE, stage, paint } from "./gl.js";
 shell("results.html");
+const graphics = await import("./gl.js").catch(() => null);
 
 const $ = id => document.getElementById(id), pct = v => (v*100).toFixed(1) + "%", n = v => v.toLocaleString("en-US");
 const mmss = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
 const model = await load("model").catch(() => null), route = await load("route").catch(() => null), explore = await load("explore").catch(() => null);
 
 /* ---------- Effect 7: a tunnel of record tiles that stretches with speed ---------- */
-const tunnel = $("tunnel"), s = stage($("tstage"), {fov:78, z:0});
+const tunnel = $("tunnel"), s = graphics?.stage($("tstage"), {fov:78, z:0});
 if (s){
+  const { THREE, paint } = graphics;
   const {scene, camera} = s;
-  scene.fog = new THREE.Fog(0xF6F2E9, 30, 100); scene.background = new THREE.Color(0xF6F2E9);
+  scene.fog = new THREE.Fog(0xFAF7F2, 30, 100); scene.background = new THREE.Color(0xFAF7F2);
   // Each tile is a small map cut from real labelled records.
   const pts = model ? model.dots : [];
-  const COLORS = [["#FFFFFF","#15181B"],["#E4432D","#ffffff"],["#0F7A55","#ffffff"],["#2456C9","#ffffff"],["#E8A317","#15181B"],["#222A33","#ffffff"]];
+  const COLORS = [["#FFFFFF","#0F172A"],["#DC2626","#ffffff"],["#15803D","#ffffff"],["#2456C9","#ffffff"],["#E8A317","#0F172A"],["#222A33","#ffffff"]];
   const faces = Array.from({length:18}, (_,k) => { const [bg,fg] = COLORS[k%COLORS.length]; const seed = pts.length ? pts[(k*211)%pts.length] : [47.4,8.5];
     return paint(320, 440, (c,w,h) => { c.fillStyle = bg; c.fillRect(0,0,w,h); const near = pts.filter(p => Math.abs(p[0]-seed[0]) < .6 && Math.abs(p[1]-seed[1]) < .8).slice(0,260);
       for (const p of near){ const x = w/2 + (p[1]-seed[1])/.8*w*.48, y = h*.45 - (p[0]-seed[0])/.6*h*.4; c.beginPath(); c.arc(x,y,p[2]?8:6,0,7); if (p[2]){ c.fillStyle = fg; c.fill(); } else { c.strokeStyle = fg; c.lineWidth = 3; c.stroke(); } }
@@ -77,3 +78,46 @@ if (model && route){
     $("x-table").innerHTML = `<tr><th>Region left out</th><th>Records</th><th>Rule, accuracy</th><th>Model, accuracy</th><th>Rule, AUC</th><th>Model, AUC</th></tr>` + explore.leave_region_out.map(r => `<tr><td>${r.region}</td><td class="num">${n(r.n)}</td><td class="num">${pct(r.rule)}</td><td class="num">${pct(r.model)}</td><td class="num">${r.rule_auc.toFixed(2)}</td><td class="num">${r.model_auc.toFixed(2)}</td></tr>`).join("");
   } else $("x-block").hidden = true;
 } else $("tests").innerHTML = "<p>The test files have not been generated yet.</p>";
+
+const check = await load("check").catch(() => null);
+if (check){
+  const by = name => check.comparisons.find(c => c.against === name);
+  const r = by("Random"), b = by("Busiest spot first");
+  $("k-sum").textContent = `A team can only visit a few devices. Choosing them by how much the answer would change the search order saved ${r.saved_s} seconds against choosing at random (95% interval ${r.low} to ${r.high}) and ${b.saved_s} seconds against checking the busiest spots (${b.low} to ${b.high}), across ${check.cells} map areas. ${check.passed ? "It passed the rule we set." : "It did not pass the rule we set."}`;
+  $("k-table").innerHTML = `<tr><th>How the one-in-ten were chosen</th><th>Average time to get a device back</th></tr>` + check.rows.map(x => `<tr><td>${x.way}</td><td class="num">${x.mean_s.toFixed(1)} s</td></tr>`).join("");
+} else $("k-block").hidden = true;
+
+
+async function renderDcCoverage() {
+  const table = document.getElementById("dc-coverage-table");
+  if (!table) return;
+  try {
+    const coverage = await load("coverage-dc");
+    const { dc_registry: registry, dc_osm: osm } = coverage.snapshots;
+    const fmt = new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 1 });
+    table.innerHTML = `<thead><tr><th scope="col">Straight-line radius</th><th scope="col">DC GIS registry</th><th scope="col">OpenStreetMap extract</th></tr></thead>
+      <tbody>${registry.thresholds.map((row, i) => `<tr><th scope="row">${row.radius_m} m</th>
+        <td>${fmt.format(row.share)}</td><td>${fmt.format(osm.thresholds[i].share)}</td></tr>`).join("")}</tbody>`;
+  } catch {
+    document.getElementById("dc-coverage-status").textContent = "The proximity analysis could not be loaded.";
+  }
+}
+
+renderDcCoverage();
+
+/* The second study: model comparison, the one run on fresh records, and weak spots. */
+const cmp = await load("compare").catch(() => null), after = await load("after").catch(() => null);
+if (cmp){
+  const rows = [...cmp.choosing].sort((a,b) => a.brier - b.brier), worst = Math.max(...rows.map(r => r.brier));
+  $("cmp-sum").textContent = `${n(cmp.choosing.length)} ways of estimating were compared on ${n(cmp.seen)} records. "${cmp.chosen}" was chosen: lowest error, with near-ties going to the simpler model.`;
+  $("cmp-chart").innerHTML = rows.map(r => `<div class="line${r.model === cmp.chosen ? " ours" : ""}"><span>${r.model}</span><div class="track"><div class="fill" style="--v:${r.brier/worst}"></div></div><span class="num">${r.brier.toFixed(3)}</span></div>`).join("");
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting){ $("cmp-chart").classList.add("on"); o.disconnect(); } }, {threshold:.2}).observe($("cmp-chart"));
+  const flat = cmp.comparisons[0], rule = cmp.comparisons[1];
+  $("cmp-fresh").textContent = `Only ${n(cmp.fresh)} fresh records with hours existed (${cmp.fresh_us} in the United States), because nearly all had been downloaded before. On them the chosen model beat a flat guess by ${flat.brier_gain} Brier (interval ${flat.low} to ${flat.high}) and the indoor rule by ${rule.brier_gain} (${rule.low} to ${rule.high}). ${cmp.passed ? "It passed the rule we set." : "It did not pass the rule we set."} It was not the lowest on these; we did not switch.`;
+  $("cmp-table").innerHTML = `<tr><th>On ${n(cmp.fresh)} fresh records</th><th>Brier (lower is better)</th><th>Balanced accuracy</th><th>AUC</th></tr>` + cmp.confirm.map(r => `<tr class="${r.model === cmp.chosen ? "ours" : ""}"><td>${r.model}</td><td class="num">${r.brier.toFixed(3)}</td><td class="num">${pct(r.balanced_accuracy)}</td><td class="num">${r.auc.toFixed(3)}</td></tr>`).join("");
+} else $("c-block").hidden = true;
+if (after){
+  const [near, split] = after.route.differences, h = after.route.h3;
+  $("a-sum").textContent = `By region it does much worse in Asia and on the ${n(after.regions.find(r => r.region.startsWith("United"))?.n || 0)} United States and Canada records than in Europe. In the same kind of route simulation, planning with it was ${h.saved_s} seconds sooner than with the rule (${h.low} to ${h.high}), ${near.saved_s} sooner than walking to the nearest, and two split helpers were ${split.saved_s} sooner.`;
+  $("a-table").innerHTML = `<tr><th>Region</th><th>Records</th><th>Rule, accuracy</th><th>Model, accuracy</th><th>Rule, Brier</th><th>Model, Brier</th></tr>` + after.regions.map(r => `<tr><td>${r.region}</td><td class="num">${n(r.n)}</td><td class="num">${pct(r.rule.balanced_accuracy)}</td><td class="num">${pct(r.model.balanced_accuracy)}</td><td class="num">${r.rule.brier.toFixed(3)}</td><td class="num">${r.model.brier.toFixed(3)}</td></tr>`).join("");
+} else $("a-block").hidden = true;

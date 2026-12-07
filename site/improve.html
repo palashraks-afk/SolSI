@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Community impact: Fastest Reach</title>
+<meta name="description" content="Where help is slow tonight, which defibrillator to check first, and which one to ask to have opened.">
+<link rel="icon" href="assets/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/reel.css">
+</head>
+<body>
+<main class="finder improve">
+  <div class="panel">
+    <h1>Community impact</h1>
+    <p class="sub" id="improve-description">Where help is slow at night, what to check, and what to ask to have opened. Defibrillators only.</p>
+    <div><label class="f" for="area">Area</label><select id="area"></select><button class="link" id="here" type="button">Or move the map anywhere, then use this part of the map</button></div>
+    <div class="layers" id="layer" role="group" aria-label="Layer">
+      <button data-v="now" aria-pressed="true">1. Where is it slow?</button>
+      <button data-v="check" aria-pressed="false">2. What to check</button>
+      <button data-v="fix" aria-pressed="false">3. What to open</button>
+    </div>
+    <div data-simulation><p class="f">Time to get a defibrillator back, at night</p><div class="key"><span><i style="background:#16A34A"></i>Covered, under 4 min</span><span><i style="background:#F59E0B"></i>Partial, 4 to 8 min</span><span><i style="background:#DC2626"></i>Gap, over 8 min</span></div></div>
+    <button class="toggle" id="people" type="button" aria-pressed="false" hidden><span class="sw" aria-hidden="true"></span>Show where people live, in 3D</button>
+    <div class="key" data-simulation><span><i style="background:#0F172A;border-radius:50%"></i>open 24/7</span><span><i style="background:#64748B;border-radius:50%"></i>closes</span><span><i style="background:#fff;border:1px solid #64748B;border-radius:50%"></i>no hours listed</span></div>
+    <div id="out" aria-live="polite"></div>
+    <details class="small" data-simulation><summary>What this assumes, and what was tested</summary>
+      <p style="margin-top:10px">Spots are spaced 150 m apart. The percentage counts every spot the same. The people figures use WorldPop 2020 (where people live, 100 m grid, CC BY 4.0, doi:10.5258/SOTON/WP00685), not where people are at night or where cardiac arrests happen. One helper, straight-line distance × 1.3 at 2.5 m/s, there and back, capped at 12 minutes. Chances are the same as on the Find page. Map records can be wrong or missing.</p>
+      <p id="tested" style="margin-top:8px"></p>
+      <p style="margin-top:8px">Choosing where to put devices or which to make accessible has been studied before (see <a href="about.html">About</a>). A gap here is a reason to ask a question, not proof that a building should change.</p>
+    </details>
+  </div>
+  <div id="map" aria-label="Map"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script type="module" src="assets/js/improve.js"></script>
+</body>
+</html>

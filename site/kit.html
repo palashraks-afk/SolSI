@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The kit: Fastest Reach</title>
 <link rel="icon" href="assets/logo.svg">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/reel.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
@@ -24,6 +24,7 @@
     <p class="small">Public maps list many defibrillators but only a handful of naloxone points, a few hundred bleeding kits, and no epinephrine pens in the tags we checked. The model was tested on defibrillators only.</p>
   </section>
 </main>
+<script type="module">import { shell } from "./assets/js/shell.js"; shell("kit.html");</script>
 <script type="module" src="assets/js/kit.js"></script>
 </body>
 </html>

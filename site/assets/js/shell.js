@@ -1,23 +1,44 @@
 // Shared header, footer and small helpers used by every page.
 export const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const PAGES = [["index.html","Home"],["find.html","Find"],["help.html","Steps"],["how.html","How it works"],["kit.html","The kit"],["results.html","Results"],["field.html","Field check"],["about.html","About"]];
+const PAGES = [["find.html","Find equipment"],["index.html","Help someone"],["results.html","Research & results"],["improve.html","Community impact"],["about.html","About"]];
 
-export const MARK = `<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><ellipse class="mring" cx="32" cy="60" rx="20" ry="7"/><g class="mpin"><path fill="#E4432D" d="M32 2C18.2 2 7 13 7 26.6 7 44 27.4 59.6 30.4 61.8a2.7 2.7 0 0 0 3.2 0C36.6 59.6 57 44 57 26.6 57 13 45.8 2 32 2Z"/><path class="mbolt" fill="#fff" d="M36.5 10 19.5 31.5h10.2L26 47l18.5-23H33.8Z"/></g></svg>`;
+export const MARK = `<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path fill="#DC2626" d="M24 5h16a4 4 0 0 1 4 4v11h11a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H44v11a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4V44H9a4 4 0 0 1-4-4V24a4 4 0 0 1 4-4h11V9a4 4 0 0 1 4-4z"/><path fill="#fff" d="M32 45c-9-5.6-12.5-11-12.5-15.4A6.2 6.2 0 0 1 32 26.8a6.2 6.2 0 0 1 12.5 2.8C44.5 34 41 39.4 32 45z"/></svg>`;
 
+export const WARN = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>`;
+const KIND = {"guide.html":"Practice","find.html":"Demo","improve.html":"Demo","field.html":"Team tool","results.html":"Research"};
+
+/** Safe to call twice: pages with 3D call it early so the header survives a library failure. */
 export function shell(current){
+  if (document.querySelector("header.nav")) return;
   const top = document.createElement("div");
-  top.innerHTML = `<div class="alarm"><b>Emergency? Call 911 now.</b><span>This is a student research prototype. Do not rely on it in a real emergency.</span></div>`;
+  // Find covers places outside the United States, so it names no single number there.
+  const emergency = current === "find.html" ? "Call your local emergency number now." : "Call 911 now.";
+  top.innerHTML = `<div class="alarm"><b>Emergency? ${emergency}</b><span>Fastest Reach is a research prototype, not a medical or dispatch service.</span>${KIND[current] ? `<span class="kind">${KIND[current]}</span>` : ""}</div>`;
   const head = document.createElement("header");
   head.className = "nav";
   head.innerHTML = `<a class="brand" href="index.html">${MARK}Fastest Reach</a>
-    <nav aria-label="Main">${PAGES.map(([h,t])=>`<a href="${h}"${h===current?' aria-current="page"':""}>${t}</a>`).join("")}</nav>`;
-  document.body.prepend(top.firstElementChild, head);
+    <nav aria-label="Main">${PAGES.map(([h,t])=>`<a href="${h}"${h===current?' aria-current="page"':""}>${t}</a>`).join("")}</nav>
+    <a class="proto" href="about.html#limits">${WARN}Research prototype</a>`;
+  const main = document.querySelector("main");
+  if (main){ main.id ||= "main"; main.tabIndex = -1; }
+  const skip = Object.assign(document.createElement("a"), {className:"skip", href:"#" + (main?.id || "main"), textContent:"Skip to content"});
+  document.body.prepend(skip, top.firstElementChild, head);
   const foot = document.createElement("footer");
-  foot.innerHTML = `<p><strong>Fastest Reach</strong> is a planning prototype for the Presidential Super Intelligence (SI) Challenge.</p>
-    <p>Device records © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL. Map records can be wrong, old or missing.</p>
-    <p>Claude (Anthropic), an SI tool, helped design the idea, analysis and this website. See <a href="about.html">About</a>.</p>`;
+  foot.innerHTML = `<div class="foot">
+      <div><a class="brand" href="index.html">${MARK}Fastest Reach</a><p>Which lifesaving item can you actually reach? A research prototype for the Presidential Super Intelligence (SI) Challenge. In an emergency, call 911.</p></div>
+      <div><h4>Product</h4>${PAGES.map(([h,t]) => `<a href="${h}">${t}</a>`).join("")}<a href="guide.html">Guide</a><a href="field.html">Field check</a></div>
+      <div><h4>Data</h4><a href="https://www.openstreetmap.org/copyright">Device records © OpenStreetMap contributors, ODbL</a><a href="https://openfreemap.org">Map tiles: OpenFreeMap, © OpenMapTiles</a><a href="https://doi.org/10.5258/SOTON/WP00685">Population: WorldPop 2020, CC BY 4.0</a></div>
+      <div><h4>Honesty</h4><p>Records can be wrong, old or missing. Nothing here is live. Claude (Anthropic), an SI tool, helped build it: see <a href="about.html">About</a>.</p></div>
+    </div>`;
   document.body.append(foot);
-  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+  addEventListener("scroll", () => head.classList.toggle("lifted", scrollY > 8), { passive: true });
+  // On phones the nav scrolls sideways: bring the current page's link into view.
+  const nav = head.querySelector("nav"), here = nav?.querySelector("[aria-current]");
+  if (here && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = here.offsetLeft - (nav.clientWidth - here.offsetWidth) / 2;
+  if (!still) reveal();
+  // Motion effects from the team's reference reels (reel.js), trimmed to fit this look.
+  import("./reel.js").then(m => m.reel(current)).catch(e => console.error("motion layer", e));
+  if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
 /** Runs frame(t, dt) only while el is on screen and the tab is visible. */
@@ -37,3 +58,27 @@ export function progress(section){
   return span <= 0 ? 1 : Math.min(1, Math.max(0, -r.top / span));
 }
 export const load = name => fetch(`data/${name}.json`).then(r => { if (!r.ok) throw new Error(name); return r.json(); });
+
+/** Fades sections up as they scroll into view. Content added later is picked up too. */
+const RV = ".block h2,.block>.lede,.block>p,.card,.feature,.test,.panelbox,.stat,.item,.notice,.explain,.chart,.scroll-x,.dash-head";
+function reveal(){
+  document.documentElement.classList.add("js-reveal");
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+  const scan = () => {
+    let k = 0;
+    for (const el of document.querySelectorAll(RV)){
+      if (el.classList.contains("rv") || el.closest(".stick,.finder")) continue;
+      el.classList.add("rv"); el.style.setProperty("--rd", `${(k++ % 4) * 70}ms`); io.observe(el);
+    }
+  };
+  scan();
+  new MutationObserver(scan).observe(document.querySelector("main") || document.body, { childList: true, subtree: true });
+}
+
+/** Counts a number up to its value. */
+export function countUp(el, to, fmt = v => Math.round(v).toLocaleString("en-US"), ms = 900){
+  if (still){ el.textContent = fmt(to); return; }
+  const t0 = performance.now();
+  const tick = t => { const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(to * e); if (k < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}

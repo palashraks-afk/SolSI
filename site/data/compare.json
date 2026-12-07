@@ -1,0 +1,265 @@
+{
+ "seen": 67990,
+ "fresh": 165,
+ "fresh_squares": 55,
+ "fresh_share247": 0.7212,
+ "fresh_us": 2,
+ "chosen": "Logistic: tags, words, place",
+ "choosing": [
+  {
+   "model": "Flat guess",
+   "brier": 0.2556,
+   "balanced_accuracy": 0.5,
+   "auc": 0.397
+  },
+  {
+   "model": "Indoor means limited (rule)",
+   "brier": 0.2372,
+   "balanced_accuracy": 0.6501,
+   "auc": 0.5351
+  },
+  {
+   "model": "Nearby devices only",
+   "brier": 0.2555,
+   "balanced_accuracy": 0.5004,
+   "auc": 0.3976
+  },
+  {
+   "model": "Logistic: tags",
+   "brier": 0.1222,
+   "balanced_accuracy": 0.8475,
+   "auc": 0.9015
+  },
+  {
+   "model": "Naive Bayes: words",
+   "brier": 0.1501,
+   "balanced_accuracy": 0.7857,
+   "auc": 0.8831
+  },
+  {
+   "model": "Logistic: tags and words",
+   "brier": 0.0906,
+   "balanced_accuracy": 0.8814,
+   "auc": 0.9431
+  },
+  {
+   "model": "Logistic: tags, words, place",
+   "brier": 0.0849,
+   "balanced_accuracy": 0.8884,
+   "auc": 0.9513
+  },
+  {
+   "model": "Random forest",
+   "brier": 0.0952,
+   "balanced_accuracy": 0.818,
+   "auc": 0.9467
+  },
+  {
+   "model": "Extra trees",
+   "brier": 0.0912,
+   "balanced_accuracy": 0.8286,
+   "auc": 0.9464
+  },
+  {
+   "model": "Gradient boosting",
+   "brier": 0.09,
+   "balanced_accuracy": 0.8599,
+   "auc": 0.9498
+  },
+  {
+   "model": "XGBoost: tags and place",
+   "brier": 0.1027,
+   "balanced_accuracy": 0.8305,
+   "auc": 0.938
+  },
+  {
+   "model": "XGBoost: tags, words, place",
+   "brier": 0.0927,
+   "balanced_accuracy": 0.8423,
+   "auc": 0.9499
+  },
+  {
+   "model": "Neural network",
+   "brier": 0.0959,
+   "balanced_accuracy": 0.8691,
+   "auc": 0.9453
+  },
+  {
+   "model": "Average of the three best",
+   "brier": 0.0839,
+   "balanced_accuracy": 0.8903,
+   "auc": 0.9535
+  }
+ ],
+ "confirm": [
+  {
+   "model": "Flat guess",
+   "brier": 0.2419,
+   "balanced_accuracy": 0.5,
+   "auc": 0.5
+  },
+  {
+   "model": "Indoor means limited (rule)",
+   "brier": 0.1597,
+   "balanced_accuracy": 0.8201,
+   "auc": 0.8201
+  },
+  {
+   "model": "Nearby devices only",
+   "brier": 0.2455,
+   "balanced_accuracy": 0.5091,
+   "auc": 0.4918
+  },
+  {
+   "model": "Logistic: tags",
+   "brier": 0.0582,
+   "balanced_accuracy": 0.9362,
+   "auc": 0.9706
+  },
+  {
+   "model": "Naive Bayes: words",
+   "brier": 0.108,
+   "balanced_accuracy": 0.8209,
+   "auc": 0.9065
+  },
+  {
+   "model": "Logistic: tags and words",
+   "brier": 0.052,
+   "balanced_accuracy": 0.8945,
+   "auc": 0.9814
+  },
+  {
+   "model": "Logistic: tags, words, place",
+   "brier": 0.066,
+   "balanced_accuracy": 0.8636,
+   "auc": 0.9768
+  },
+  {
+   "model": "Random forest",
+   "brier": 0.0621,
+   "balanced_accuracy": 0.9071,
+   "auc": 0.9812
+  },
+  {
+   "model": "Extra trees",
+   "brier": 0.0582,
+   "balanced_accuracy": 0.9071,
+   "auc": 0.9854
+  },
+  {
+   "model": "Gradient boosting",
+   "brier": 0.0574,
+   "balanced_accuracy": 0.857,
+   "auc": 0.9795
+  },
+  {
+   "model": "XGBoost: tags and place",
+   "brier": 0.0739,
+   "balanced_accuracy": 0.8878,
+   "auc": 0.97
+  },
+  {
+   "model": "XGBoost: tags, words, place",
+   "brier": 0.0623,
+   "balanced_accuracy": 0.9071,
+   "auc": 0.9772
+  },
+  {
+   "model": "Neural network",
+   "brier": 0.0775,
+   "balanced_accuracy": 0.8703,
+   "auc": 0.9565
+  },
+  {
+   "model": "Average of the three best",
+   "brier": 0.0506,
+   "balanced_accuracy": 0.9222,
+   "auc": 0.9852
+  },
+  {
+   "model": "First study model (five cities only)",
+   "brier": 0.0939,
+   "balanced_accuracy": 0.6739,
+   "auc": 0.9766
+  }
+ ],
+ "comparisons": [
+  {
+   "against": "Flat guess",
+   "brier_gain": 0.1759,
+   "low": 0.1199,
+   "high": 0.2136
+  },
+  {
+   "against": "Indoor means limited (rule)",
+   "brier_gain": 0.0937,
+   "low": 0.0383,
+   "high": 0.1337
+  },
+  {
+   "against": "First study model (five cities only)",
+   "brier_gain": 0.0279,
+   "low": 0.0077,
+   "high": 0.0599
+  },
+  {
+   "against": "Logistic: tags and words",
+   "brier_gain": -0.014,
+   "low": -0.0605,
+   "high": 0.0244
+  }
+ ],
+ "calibration": [
+  {
+   "predicted": 0.029,
+   "actual": 0.0,
+   "n": 18
+  },
+  {
+   "predicted": 0.137,
+   "actual": 0.167,
+   "n": 6
+  },
+  {
+   "predicted": 0.25,
+   "actual": 0.0,
+   "n": 2
+  },
+  {
+   "predicted": 0.357,
+   "actual": 0.2,
+   "n": 5
+  },
+  {
+   "predicted": 0.47,
+   "actual": 0.25,
+   "n": 4
+  },
+  {
+   "predicted": 0.533,
+   "actual": 0.2,
+   "n": 5
+  },
+  {
+   "predicted": 0.658,
+   "actual": 0.0,
+   "n": 3
+  },
+  {
+   "predicted": 0.751,
+   "actual": 0.429,
+   "n": 7
+  },
+  {
+   "predicted": 0.858,
+   "actual": 0.75,
+   "n": 4
+  },
+  {
+   "predicted": 0.985,
+   "actual": 0.982,
+   "n": 111
+  }
+ ],
+ "passed": true
+}
