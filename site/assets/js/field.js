@@ -1,5 +1,5 @@
 import { shell } from "./shell.js";
-import { ITEMS } from "./icons.js";
+import { ALL as ITEMS } from "./icons.js";
 import { read, write, clean, esc } from "./store.js";
 shell("field.html");
 document.querySelector("footer").style.display = "none";
@@ -17,7 +17,8 @@ function draw(){
   layer.clearLayers();
   for (const r of rows) L.circleMarker([r.lat,r.lon], {radius:9, color:"#fff", weight:2, fillOpacity:1, fillColor:ITEMS[r.kind].color}).bindTooltip(`${ITEMS[r.kind].name}: ${LABEL[r.reach]}`).addTo(layer);
 }
-map?.on("click", e => { spot = e.latlng; mark?.remove(); mark = L.marker(spot).addTo(map); $("spot").textContent = `Spot: ${spot.lat.toFixed(5)}, ${spot.lng.toFixed(5)}`; $("add").disabled = false; });
+function choose(at){ spot = at; mark?.remove(); mark = L.marker(spot).addTo(map); $("spot").textContent = `Spot: ${spot.lat.toFixed(5)}, ${spot.lng.toFixed(5)}`; $("add").disabled = false; }
+map?.on("click", e => choose(e.latlng));
 $("form").addEventListener("submit", e => {
   e.preventDefault(); if (!spot) return;
   const r = clean({kind:$("kind").value, reach:$("reach").value, hours:$("hours").value, where:$("where").value, lat:spot.lat, lon:spot.lng, checked:new Date().toISOString().slice(0,16).replace("T"," ")});
@@ -34,3 +35,6 @@ $("import").onchange = async e => {
   catch { $("spot").textContent = "That file could not be read."; }
 };
 draw();
+// A link from the Improve page can pre-select the spot: field.html#lat,lon
+const [lat, lon] = location.hash.slice(1).split(",").map(Number);
+if (map && Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180){ map.setView([lat, lon], 17); choose(L.latLng(lat, lon)); }

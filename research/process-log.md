@@ -11,6 +11,9 @@ Dated by the project history. Written by Claude (an SI tool) from the work done 
 7. **Overconfidence.** The model's highest scores were right far less often than claimed, so the Find page now holds estimates for unlisted devices at 75% or below.
 8. **Looked again, labelled as such.** Training on many regions ranks devices much better (AUC 0.86 against 0.75 when a whole region is left out) but hard yes-or-no calls beat the rule in only 4 of 13 regions.
 
+9. **From finding to fixing.** Added "what to check" and "what to open". The checking order passed a test written first, by only about 2 seconds. We report the size.
+10. **A teammate changed the front page.** Emergency help now comes first and the pitch moved to About. New work was built on that change.
+
 ## What we would do next
 
 - Pre-register a new test of the many-region model on records added to the map after today.

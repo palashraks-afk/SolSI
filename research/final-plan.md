@@ -2,7 +2,7 @@
 
 **One line:** in an emergency, show the lifesaving help you can actually reach, in the order to try it.
 
-**Status:** the defibrillator part is built and tested. The wider list below is a plan; items marked "to add" are not on the site yet.
+**Status (updated 2026-12-06):** the item types and the extra cards below are now built, plus a new Improve page (now, check, fix). The model is still for defibrillators only.
 
 ## 1. What it covers
 
@@ -14,18 +14,18 @@
 | Naloxone | Opioid overdose | 6 box points + 6 vending | 4 + 6 | Yes |
 | Epinephrine pen | Severe allergy | none in the tags checked | none | Yes, empty until recorded |
 | Bleeding-control kit | Heavy bleeding | 316 | 5 | Yes |
-| First-aid kit | Minor injury | 1,282 | 129 | To add |
-| Fire extinguisher | Small fire | 21,517 | 1,027 | To add |
-| Life ring | Person in water | 16,850 | 303 | To add |
-| Emergency phone | No mobile signal | 74,711 | 10,340 | To add |
-| Emergency room entrance | Any serious emergency | 4,197 | 389 | To add |
-| Pharmacy | Naloxone without a prescription, if stocked | 445,559 | 20,601 | To add |
+| First-aid kit | Minor injury | 1,282 | 129 | Yes, no model |
+| Fire extinguisher | Small fire | 21,517 | 1,027 | Yes, no model |
+| Life ring | Person in water | 16,850 | 303 | Yes, no model |
+| Emergency phone | No mobile signal | 74,711 | 10,340 | Yes, no model |
+| Emergency room entrance | Any serious emergency | 4,197 | 389 | Yes, no model |
+| Pharmacy | Naloxone without a prescription, if stocked | 445,559 | 20,601 | Yes, no model |
 
 Counts are OpenStreetMap tag counts from taginfo on 2026-12-06. A pharmacy count does not show what it stocks.
 
 Left out on purpose: fire hydrants (for firefighters), and map "shelters" and drinking water (not emergency equipment as tagged).
 
-### B. Emergencies with no object to fetch (steps and "call 911" only, to add)
+### B. Emergencies with no object to fetch (steps and "call 911" only, built)
 
 Stroke, choking, seizure, heat stroke, burns, drowning, poisoning. Each needs a named source and instructor review before it goes on the site.
 
@@ -68,7 +68,7 @@ Do not open cabinets, take or test equipment, or enter restricted areas.
 | Dec 7 | Office hours, 4 PM Pacific: ask if this fits Trailblazer. Start registration |
 | Dec 8 | Update the field protocol; ask an instructor to review; get parent permission |
 | Dec 9 to 13 | Field visits |
-| Dec 9 to 12 | Claude adds the new item types and cards |
+| Dec 9 to 12 | Team reads every new card and source |
 | Dec 13 to 15 | Instructor changes; user testing |
 | Dec 16 | Analyse field data once; update Results |
 | Dec 18, 2 PM | Registration closes (finish well before) |
@@ -78,13 +78,13 @@ Do not open cabinets, take or test equipment, or enter restricted areas.
 
 ## 5. Scores
 
-These are Claude's estimates, not judges' scores. "If done" assumes every fix happens **and** the field check shows something useful. If it shows nothing, expect little change.
+These are Claude's estimates, not judges' scores. "If done" assumes every fix happens **and** the field check shows something useful.
 
 | Criterion | Now | If done |
 |---|---|---|
 | Impact | 8.5 | 9 |
 | Creativity | 9 | 9 |
-| Novelty | 8.5 | 9 |
+| Novelty | 9 | 9 |
 | Fit to the brief | 8 | 8.5 |
 | Scientific rigor | 9.5 | 9.5 |
 | Depth of real data | 9.5 | 9.5 |
@@ -92,12 +92,12 @@ These are Claude's estimates, not judges' scores. "If done" assumes every fix ha
 | Profile fit (biomedical) | 8.5 | 8.5 |
 | Visual and interactive | 9 | 9 |
 | Technical depth | 9 | 9 |
-| Uniqueness | 8.5 | 9 |
-| **Mean** | **8.8** | **9.0** |
+| Uniqueness | 9 | 9 |
+| **Mean** | **8.9** | **9.0** |
 
 | Rubric | Now | If done |
 |---|---|---|
-| Standard | 88 | about 91 |
-| Trailblazer | 85 | about 89 |
+| Standard | 89 | about 91 |
+| Trailblazer | 86 | about 89 |
 
-Current scores assume a good video that does not exist yet. Trailblazer also has two pass/fail items, originality and national reach, and both remain risks.
+Novelty and uniqueness rose half a point for the checking order. It is a known method (value of information) applied to a new job, its tested gain is about 2 seconds, and the searches were limited. The eleven first-aid cards are still unreviewed, which is now a bigger safety gap than before. Scores assume a good video that does not exist yet. Trailblazer also has two pass/fail items, originality and national reach, and both remain risks.

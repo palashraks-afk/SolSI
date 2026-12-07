@@ -77,3 +77,11 @@ if (model && route){
     $("x-table").innerHTML = `<tr><th>Region left out</th><th>Records</th><th>Rule, accuracy</th><th>Model, accuracy</th><th>Rule, AUC</th><th>Model, AUC</th></tr>` + explore.leave_region_out.map(r => `<tr><td>${r.region}</td><td class="num">${n(r.n)}</td><td class="num">${pct(r.rule)}</td><td class="num">${pct(r.model)}</td><td class="num">${r.rule_auc.toFixed(2)}</td><td class="num">${r.model_auc.toFixed(2)}</td></tr>`).join("");
   } else $("x-block").hidden = true;
 } else $("tests").innerHTML = "<p>The test files have not been generated yet.</p>";
+
+const check = await load("check").catch(() => null);
+if (check){
+  const by = name => check.comparisons.find(c => c.against === name);
+  const r = by("Random"), b = by("Busiest spot first");
+  $("k-sum").textContent = `A team can only visit a few devices. Choosing them by how much the answer would change the search order saved ${r.saved_s} seconds against choosing at random (95% interval ${r.low} to ${r.high}) and ${b.saved_s} seconds against checking the busiest spots (${b.low} to ${b.high}), across ${check.cells} map areas. ${check.passed ? "It passed the rule we set." : "It did not pass the rule we set."}`;
+  $("k-table").innerHTML = `<tr><th>How the one-in-ten were chosen</th><th>Average time to get a device back</th></tr>` + check.rows.map(x => `<tr><td>${x.way}</td><td class="num">${x.mean_s.toFixed(1)} s</td></tr>`).join("");
+} else $("k-block").hidden = true;

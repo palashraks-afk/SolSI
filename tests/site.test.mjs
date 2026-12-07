@@ -5,6 +5,8 @@ import { execFileSync } from "node:child_process";
 import { plan, score, expected, nearest } from "../site/assets/js/route.js";
 import { match } from "../site/assets/js/match.js";
 import { clean } from "../site/assets/js/store.js";
+import { prepare, best, layers, spots } from "../site/assets/js/value.js";
+import { merge } from "../site/assets/js/chance.js";
 
 let seed = 9; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const world = () => { const home = [47.37, 8.54]; return { home, devices: Array.from({ length: 6 }, () => ({ pos: [47.37 + (rnd() - .5) * .006, 8.54 + (rnd() - .5) * .008], p: .03 + rnd() * .94 })) }; };
@@ -43,4 +45,37 @@ test("imported field files cannot smuggle bad records", () => {
   assert.equal(clean({ kind: "rocket", reach: "yes", lat: 1, lon: 1 }), null);
   assert.equal(clean({ kind: "aed", reach: "yes", lat: "x", lon: 1 }), null);
   assert.equal(clean({ kind: "aed", reach: "yes", lat: 34, lon: -117, where: "a".repeat(999) }).where.length, 120);
+});
+
+test("checking a device never makes the expected time worse, and the fast scorer matches the planner", () => {
+  for (let i = 0; i < 60; i++) {
+    const { home, devices } = world(), c = prepare(home, devices), p = c.near.map(j => devices[j].p), now = best(c.orders, p);
+    assert.ok(Math.abs(now - Math.min(720, score(home, plan(home, devices, 1)))) < .5);
+    p.forEach((v, j) => {
+      const at = x => { const q = p.slice(); q[j] = x; return best(c.orders, q); };
+      assert.ok(now - (v * at(1) + (1 - v) * at(0)) > -1e-6);
+      assert.ok(at(.97) <= now + 1e-6 || v > .97);
+    });
+  }
+});
+test("layers only rank the right devices", () => {
+  const { home, devices } = world();
+  devices.forEach((d, i) => { d.unknown = i < 3; d.shut = i >= 3; });
+  const r = layers(devices, spots([home[0] - .004, home[1] - .006, home[0] + .004, home[1] + .006]).points);
+  assert.ok(r.check.every(v => devices[v.i].unknown));
+  assert.ok(r.open.every(v => devices[v.i].shut));
+  assert.ok(r.times.every(t => t > 0 && t <= 720));
+});
+test("a checked place replaces the map record beside it", () => {
+  const out = merge([{ lat: 34, lon: -117 }, { lat: 34.01, lon: -117 }], [{ lat: 34.00001, lon: -117, field: "yes" }]);
+  assert.equal(out.length, 2);
+  assert.ok(out.some(d => d.field === "yes"));
+});
+test("other emergencies match their own card, and heat stroke is not a stroke", () => {
+  assert.deepEqual(match("grandma's face is drooping and her speech is slurred"), ["stroke"]);
+  assert.deepEqual(match("I think it is heat stroke"), ["heat"]);
+  assert.deepEqual(match("he is choking"), ["choking"]);
+  assert.deepEqual(match("she is having a seizure"), ["seizure"]);
+  assert.deepEqual(match("my brother swallowed bleach"), ["poison"]);
+  assert.deepEqual(match("bad burn on my arm"), ["burn"]);
 });

@@ -209,8 +209,8 @@ tr.ours td{font-weight:700;background:#E4432D14}
 .steps li::before{content:counter(s);display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--ink);color:#fff;font:600 18px var(--mono)}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
 .pulse{width:26px;height:26px;border-radius:50%;background:var(--red);display:inline-block}
-.itembar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.itembar button{display:grid;justify-items:center;gap:4px;padding:10px 4px;border:2px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;font:600 12px var(--body);color:var(--ink)}
+.itembar{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.itembar button{display:grid;justify-items:center;gap:4px;padding:10px 4px;border:2px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;font:600 11px var(--body);color:var(--ink)}
 .itembar button[aria-pressed="true"]{border-color:var(--ink);background:var(--paper-2)}
 #form{display:grid;gap:8px}
 #form input,#form select{padding:11px;border:2px solid var(--ink);border-radius:10px;font:400 15px var(--body);background:#fff;width:100%}
@@ -240,3 +240,13 @@ tr.ours td{font-weight:700;background:#E4432D14}
   .fly,.tunnel,.build{height:auto}
   .btn,a.card{transition:none}
 }
+
+/* other emergencies, list items, improve page */
+.more{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.more button,.layers button{font:600 15px var(--body);padding:10px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff8;color:var(--ink);cursor:pointer}
+.more button[aria-pressed="true"],.layers button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.layers{display:flex;gap:6px;flex-wrap:wrap}
+body.listing #time,body.listing #helpers,body.listing label[for="time"],body.listing .fetching{display:none}
+.key{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--ink-2)}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+@media (max-width:900px){.finder.improve #map{order:1;height:60svh;min-height:360px}}

@@ -8,7 +8,7 @@ Student project for the 2027 Presidential SI Challenge.
 
 An entry in progress for the Presidential Super Intelligence (SI) Challenge. SI is the challenge's term for AI.
 
-**The nearest defibrillator may be locked.** Fastest Reach estimates which lifesaving item can actually be reached, plans the order to try them, and sends two helpers different ways.
+**The nearest defibrillator may be locked.** Fastest Reach estimates which lifesaving item can actually be reached, plans the order to try them, and sends two helpers different ways. Then it works on tomorrow: where help is slow, which device to go and check, and which one to ask to have opened.
 
 > A student research prototype. It has not been field verified or used in an emergency, and it has saved no lives. In a real emergency call 911.
 
@@ -22,13 +22,22 @@ Open http://localhost:5178. The pages load 3D and map libraries, fonts and map t
 
 | Page | What it does |
 |---|---|
-| Help (front page) | Call 911, then fixed first-aid cards with sources, read aloud and a compression beat |
-| Find | Compares nearest-first with the planned order on real map records |
+| Help (front page) | Call 911, then fixed first-aid cards with sources for 11 situations, read aloud and a compression beat |
+| Find | Ten item and place types on real map records. Planned search order for things you fetch; nearest list for ER, pharmacy and emergency phone |
+| Improve | Three layers for defibrillators at night: where help is slow, what to check first, what to open |
 | How it works | The idea as a scroll-through street |
-| The kit | The four items |
+| The kit | The four main items |
 | Results | The pre-written tests, passes and failures, and what was checked afterwards |
 | Field check | Record what a team can really reach, and export it |
 | About | The pitch, links to the pages below, limits, related work, SI disclosure |
+
+## Three layers
+
+1. **Now.** In an emergency: which to try, in what order, and how two helpers should split.
+2. **Check.** This week: which device with unknown access is most worth visiting, ranked by how much the answer would change where people run.
+3. **Fix.** This year: which device listed as closed at night would matter most if it could be reached all the time.
+
+Layer 3 is close to existing placement research ([Sun 2016](https://doi.org/10.1016/j.jacc.2016.03.609), [Chan and colleagues](https://doi.org/10.1287/mnsc.2015.2312)) and has not been tested here. For layer 2, our limited searches did not find this ranking used for AEDs.
 
 ## The problem
 
@@ -62,6 +71,10 @@ In the same simulation (3,000 invented emergencies, 576 places): planning with t
 
 These were chosen after seeing the failure and need a new pre-written test.
 
+### A fourth test: what to check first
+
+[model/CHECK_PROTOCOL.md](model/CHECK_PROTOCOL.md) and the code were committed before it was run, once. Checking one device in ten in each of 60 map areas, chosen by value of checking, got a device back 1.9 s sooner than checking at random (95% interval 1.1 to 2.8) and 1.3 s sooner than checking the busiest spots (0.5 to 2.5). It passed its rule. **The gain is small**, it is a simulation, and these records had already been used for the earlier tests.
+
 ### Data limits
 
 Only 92 of the saved records are in the United States and Canada. Public maps listed 315 bleeding-control kits, 14 naloxone points and no epinephrine pens in the tags checked. "Listed 24/7" is what a volunteer recorded, and has not been verified by this project.
@@ -69,11 +82,12 @@ Only 92 of the saved records are in the United States and Canada. Public maps li
 ## Safety choices
 
 - Every page says to call 911 and that this is a prototype.
-- First-aid steps are fixed text with sources. No chatbot writes them. They have **not yet been reviewed by a certified instructor**.
+- First-aid steps are fixed text with sources. No chatbot writes them. They have **not yet been reviewed by a certified instructor**. The seven added situations cite MedlinePlus (US National Library of Medicine).
 - Free-text matching refuses to guess when words fit more than one card.
 - An unlisted device is never shown above 75% on the Find page.
 - A lone rescuer is told to start CPR and follow the dispatcher, not go searching.
 - Field records stay in the browser unless exported.
+- The model is used for defibrillators only. Pharmacy and ER points show distance, with a warning, not a search plan.
 
 ## Rebuild the numbers
 
@@ -84,6 +98,8 @@ pip install numpy scipy scikit-learn
 python model/develop.py <data folder>   # model choice, development cities only
 python model/confirm.py <data folder>   # the pre-written tests
 python model/explore.py <data folder>   # checks made afterwards
+python model/check.py <data folder>     # the "check first" test
+python model/places.py                  # download the other item types
 node --test tests/*.mjs
 ```
 
