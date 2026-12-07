@@ -7,7 +7,6 @@ import { createCardView } from "./card-view.js";
 shell("index.html");
 
 const $ = id => document.getElementById(id);
-const report = $("report-title").querySelector("button");
 const device = $("device-title").querySelector("button");
 const note = $("observations");
 const locationField = $("landmark");
@@ -120,23 +119,26 @@ const stopRequest = bindDictation({
   onText: ({ uncertain }) => findCard({ uncertain }),
 });
 
+function stopVoice(stop, statusId) {
+  stop();
+  const status = $(statusId);
+  if (status.textContent.startsWith("Listening")) status.textContent = "";
+}
+
+// Both fields stay available when the device panel is open. Start one mic session at a time.
+$("speak-note").addEventListener("click", () => stopVoice(stopRequest, "request-voice-status"), true);
+$("speak-request").addEventListener("click", () => stopVoice(stopNote, "note-voice-status"), true);
+
 function cancelSpeech() {
-  stopNote();
-  stopRequest();
-  for (const id of ["note-voice-status", "request-voice-status"]) {
-    const status = $(id);
-    if (status.textContent.startsWith("Listening")) status.textContent = "";
-  }
+  stopVoice(stopNote, "note-voice-status");
+  stopVoice(stopRequest, "request-voice-status");
   cardView.stopAudio();
 }
 
-function setPath(active) {
+function setDeviceOpen(open) {
   cancelSpeech();
-  for (const button of [report, device]) {
-    const expanded = button === active;
-    button.setAttribute("aria-expanded", String(expanded));
-    $(button.getAttribute("aria-controls")).hidden = !expanded;
-  }
+  device.setAttribute("aria-expanded", String(open));
+  $("device-panel").hidden = !open;
 }
 
 function clearPrivateFields() {
@@ -148,9 +150,6 @@ function clearPrivateFields() {
 
 function setPractice(enabled) {
   clearPrivateFields();
-  const bystander = document.querySelector('input[value="bystander"]');
-  bystander.checked = true;
-  bystander.dispatchEvent(new Event("change", { bubbles: true }));
   practice = enabled;
   document.body.classList.toggle("help-practice", practice);
   $("real-call").hidden = practice;
@@ -159,20 +158,16 @@ function setPractice(enabled) {
   $("simulated-response").textContent = "";
   library.hidden = !practice;
   library.open = false;
-  practiceToggle.textContent = practice ? "Exit practice demo" : "Try the practice demo";
-  $("help-title").textContent = practice ? "Practice demo" : "Help someone";
-  setPath(null);
+  practiceToggle.hidden = practice;
+  $("exit-practice").hidden = !practice;
+  $("help-title").textContent = practice ? "Practice demo" : "Emergency help";
+  $("report-title").textContent = practice ? "Practice dispatcher note" : "What to tell 911";
+  $("call-first").textContent = practice ? "Try a fictional emergency." : "Call first. Follow the dispatcher.";
+  setDeviceOpen(false);
   $("help-title").focus();
 }
 
-for (const button of [report, device]) {
-  button.addEventListener("click", () => setPath(button.getAttribute("aria-expanded") === "true" ? null : button));
-}
-document.querySelector("fieldset").addEventListener("change", event => {
-  $("note-prompt").textContent = event.target.value === "self"
-    ? "Describe what you feel in your own words. Leave unknown details blank."
-    : "Describe what you see or hear in your own words. Leave unknown details blank.";
-});
+device.addEventListener("click", () => setDeviceOpen(device.getAttribute("aria-expanded") !== "true"));
 $("search-cards").addEventListener("click", () => {
   stopRequest();
   findCard({ moveFocus: true });
@@ -190,16 +185,17 @@ request.addEventListener("input", () => {
 $("real-call").querySelector("a").addEventListener("click", cancelSpeech);
 $("simulate-call").addEventListener("click", () => {
   $("simulated-response").textContent = "Practice dispatcher: Where are you, and what is happening? Read your note when you’re ready.";
-  setPath(report);
-  report.focus();
+  cancelSpeech();
+  $("report-title").focus();
 });
-practiceToggle.addEventListener("click", () => setPractice(!practice));
+practiceToggle.addEventListener("click", () => setPractice(true));
+$("exit-practice").addEventListener("click", () => setPractice(false));
 document.addEventListener("visibilitychange", () => { if (document.hidden) cancelSpeech(); });
 window.addEventListener("pagehide", clearPrivateFields);
 
 // Historical Help anchors can open the chooser, with instructions behind the same review gate.
 const oldCard = location.hash.slice(1);
 if (oldCard === "epinephrine" || Object.hasOwn(FIRST_AID, oldCard)) {
-  setPath(device);
+  setDeviceOpen(true);
   if (oldCard === "epinephrine") openPicker(false);
 }

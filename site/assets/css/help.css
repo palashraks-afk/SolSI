@@ -10,7 +10,6 @@
 .help-callbar{position:sticky;top:0;z-index:5;background:var(--paper);padding:6px 0}
 .help-callbar .call{background:var(--help-red);padding:11px;min-height:48px;font-size:22px}
 .help-callbar p{font-size:13.5px;margin:4px 0 0;line-height:1.3}
-.help-priority{font-weight:700}
 .help #practice-call .call{background:var(--help-blue);width:100%;border:0;cursor:pointer}
 .help-path,.help-scenario{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);box-shadow:var(--shadow)}
 .help-scenario{padding:16px;background:var(--primary-soft);border-color:#9FD0C8}
@@ -20,9 +19,6 @@
 .help-path h2 button[aria-expanded="true"]::after{transform:rotate(225deg);margin:5px 4px 0}
 .help-panel{display:grid;gap:10px;padding:4px 16px 18px}
 .help-panel label,.help-panel legend{font-weight:700}
-.help-panel fieldset{margin:0;padding:6px 0;border:0;display:flex;gap:4px 16px;flex-wrap:wrap;min-width:0}
-.help-panel fieldset label{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600;cursor:pointer}
-.help-panel input[type="radio"]{width:20px;height:20px;margin:0;accent-color:var(--help-blue)}
 .help-panel input[type="text"],.help-panel textarea{width:100%;min-width:0;min-height:46px;padding:10px 12px;border:1.5px solid var(--ink-2);border-radius:8px;background:#fff;color:var(--ink);font:400 17px/1.4 var(--body)}
 .help-panel textarea{resize:vertical}
 .help-panel p,.help-picker p{font-size:15px}
@@ -30,7 +26,7 @@
 .help-search .btn,.help-choices .btn{justify-content:center}
 .help-status{color:var(--help-blue);font-weight:600}
 .help-status:empty,#card-result:empty,#simulated-response:empty{margin:0;height:0}
-.help-choices,.help-links{display:flex;gap:8px;flex-wrap:wrap}
+.help-choices{display:flex;gap:8px;flex-wrap:wrap}
 .help-choices .btn{min-height:44px;padding:9px 12px;text-align:left;justify-content:flex-start}
 .help-choices .btn[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff}
 .help-choices .btn .model-label{display:block;font-size:14px;font-weight:400}
@@ -41,13 +37,9 @@
 .help .steps li{grid-template-columns:32px minmax(0,1fr);gap:10px;font-size:16px}
 .help .steps li::before{width:32px;height:32px}
 .help .steps .read-status:empty{display:none}
-.help-links{align-items:center;gap:6px 18px}
-.help-links a{display:inline-flex;align-items:center;min-height:44px}
 @media (min-width:600px){.help-search{grid-template-columns:minmax(0,1fr) auto auto}}
 
 .help-page .alarm{display:none}
-.help .help-explore{border-top:1px solid var(--line);margin-top:12px;padding-top:18px;display:grid;gap:12px}
-.help-explore h2{font-size:20px}
 .first-aid{max-width:930px}
 .first-aid-notice{background:#fff7e7;border:1px solid #eed29c;border-radius:12px;padding:12px 15px;color:#654217}
 .first-aid #card-list{display:grid;gap:20px}
@@ -69,3 +61,35 @@
 .model-controls{display:flex;gap:6px;flex-wrap:wrap}
 .model-controls button{min-width:44px;min-height:44px;padding:5px 10px;border:1px solid #b4cbd0;border-radius:8px;background:#fff;color:var(--ink);font:600 15px var(--body);cursor:pointer}
 .model-controls button:hover,.model-controls button[aria-pressed="true"]{background:#d9efed;border-color:#1d6b64;color:#144843}
+
+/* The emergency page keeps calling and the optional note ahead of every other action. */
+.emergency-page header.nav .proto{color:var(--ink-2);border-color:var(--line);background:none}
+.emergency-page footer{display:none}
+.emergency-help{--help-red:#b5241b;max-width:738px;padding-top:clamp(15px,4vw,34px);gap:14px}
+.emergency-help .emergency-intro{display:grid;gap:5px}
+.emergency-help h1{font-size:clamp(32px,6vw,49px);letter-spacing:-.035em}
+.emergency-intro > p{font-size:clamp(15px,3.4vw,17px);color:var(--ink-2)}
+.emergency-help .help-callbar{padding:7px 0 9px}
+.emergency-help .help-callbar .call{display:grid;place-items:center;min-height:58px;padding:10px 16px;border-radius:12px;font-size:clamp(22px,5vw,26px);font-weight:800;box-shadow:0 3px 0 #801711}
+.emergency-help .help-callbar .call:hover{background:#981d16}
+.emergency-help #practice-call .call{box-shadow:0 3px 0 #103263}
+.emergency-help #practice-call .call:hover{background:#133c75}
+.emergency-help .help-callbar p{margin-top:8px;color:var(--ink-2);line-height:1.35}
+.dispatcher-note{display:grid;gap:8px;background:var(--surface,#fff);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,3vw,22px);box-shadow:0 2px 8px #0f172a0a}
+.dispatcher-note .note-header{display:grid;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:3px}
+.dispatcher-note h2{font-size:clamp(22px,4vw,27px);scroll-margin-top:125px}
+.dispatcher-note p{font-size:15px;color:var(--ink-2);line-height:1.4}
+.dispatcher-note label{font-weight:700;line-height:1.3}
+.dispatcher-note label span{font-weight:400;color:var(--ink-2)}
+.dispatcher-note input,.dispatcher-note textarea{width:100%;min-height:46px;min-width:0;padding:10px 12px;border:1px solid #72808c;border-radius:8px;background:#fff;color:var(--ink);font:400 17px/1.4 var(--body);scroll-margin-block:105px 24px}
+.dispatcher-note textarea{resize:vertical}
+.dispatcher-note .note-voice{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-bottom:3px}
+.dispatcher-note .btn{min-height:44px;padding:6px 13px;color:#124a55;font-size:15px}
+.dispatcher-note .help-status{color:var(--help-blue);flex-basis:100%}
+.dispatcher-note .help-status:empty,.dispatcher-note #simulated-response:empty{display:none}
+.dispatcher-note #simulated-response{padding:6px 8px;border-radius:6px;background:#e7f0ff;color:#153a69}
+.emergency-help .device-path{background:transparent}
+.emergency-help .device-path h2 button{min-height:48px;padding:10px 14px;font-size:16px}
+.practice-entry{justify-self:start;display:inline-flex;align-items:center;min-height:44px;padding:4px 1px;border:0;background:transparent;color:var(--ink-2);font:600 15px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+@media(min-width:600px){.dispatcher-note textarea{min-height:104px}}
