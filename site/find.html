@@ -5,7 +5,7 @@
 <title>Find equipment: Fastest Reach</title>
 <link rel="icon" href="assets/logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
 <link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/reel.css">
 </head>
 <body>
@@ -28,6 +28,8 @@
       <button class="btn ghost wide" id="go" type="button" style="margin-top:8px">Plan from map centre <span aria-hidden="true">→</span></button>
       <p class="small" style="margin-top:6px">Or click the map.</p></div>
     <div><label class="f" for="area">Area</label><select id="area"></select></div>
+    <div><label class="f" for="facility-mode">Facility leads</label>
+      <select id="facility-mode"><option value="off">Equipment records only</option><option value="law">Show law-based leads</option><option value="all">Show all facility leads</option></select></div>
     <div class="fetching"><p class="f" id="time-l">Time</p><div class="seg" id="time" role="group" aria-labelledby="time-l"><button data-v="night" aria-pressed="true">Night</button><button data-v="day" aria-pressed="false">Weekday daytime</button></div></div>
     <div class="fetching"><p class="f" id="help-l">People free to fetch</p><div class="seg" id="helpers" role="group" aria-labelledby="help-l"><button data-v="1" aria-pressed="true">One</button><button data-v="2" aria-pressed="false">Two</button></div></div>
     <details id="route-assumptions" class="small"><summary>What the numbers assume</summary>
@@ -41,9 +43,10 @@
   <aside class="side" aria-label="Selected equipment and plan">
     <div id="sel"><h2>Selected equipment</h2><p class="empty" style="margin-top:10px">Loading…</p></div>
     <div id="out" aria-live="polite"></div>
+    <section id="facility-results" aria-live="polite"></section>
   </aside>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="vendor/maplibre/maplibre-gl.js"></script>
 <script type="module" src="assets/js/find.js"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 // Offline copy of the core pages: network first, last good copy when offline.
 // Only this site's own files are stored; map tiles and libraries from other hosts are not.
-const CACHE = "fr-v5";
+const CACHE = "fr-v6";
 const CORE = [
   "./find.html",
   "./",
@@ -15,6 +15,12 @@ const CORE = [
   "./assets/css/style.css",
   "./assets/js/find.js",
   "./assets/js/map.js",
+  "./assets/js/facility-leads.js",
+  "./data/facility-policy.json",
+  "./data/facility-index.json",
+  "./data/map-land.json",
+  "./vendor/maplibre/maplibre-gl.js",
+  "./vendor/maplibre/maplibre-gl.css",
   "./assets/js/world.js",
   "./assets/js/shell.js",
   "./assets/js/icons.js",
