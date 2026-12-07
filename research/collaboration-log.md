@@ -45,6 +45,31 @@ One entry per feature. Owners update their own rows; the other agent adds review
 - **Offline:** tutorial text and diagrams are inline SVG in JS modules, added to the service-worker core list. No images are fetched.
 - **Find hook:** Find's selected-record card gains a "How to use it" link when it is opened from the journey (`from=help`). This is a UI-only change in `find.js`'s `detail()`, with no data or routing change.
 
+### F1: Find and Devices (names, sharing, evidence key, map controls)
+- **Owner:** Claude. **Reviewer:** Codex (aliases against the data's item keys; the share link; the offline message).
+- **Base:** `claude/find-devices`, stacked on `claude/describe-journey`.
+- **Files:** new `site/assets/js/aliases.js` and `tests/aliases.test.mjs`; `find.html`, `find.js`, `devices.js`, `tutorial.js`, `map.js`, `style.css`, `sw.js`.
+- **Aliases:** one list of everyday and brand names, keyed by Find item keys (test: every key exists in `icons.js`). Two-letter names such as "ER" match only exactly. Devices search and Find's new "What do you need?" box both use it. Names only: no description text goes through it.
+- **Sharing:** "Share this place" on the selected record shares an OpenStreetMap link to the **equipment's mapped point only**. The starting point is never included, so the person sharing does not reveal where they are. It uses the system share sheet, then the clipboard, then shows the link to copy. The existing "Walking directions" link (which does include the start) is unchanged and is for the user's own use.
+- **Evidence:** a dot-colour key under the filters, with a "What the colours mean" note. It states that no colour means verified. Facility leads stay in their own section.
+- **Map:** 44 px controls on touch screens; the Satellite button no longer clips its label (a 38 px `!important` rule won); on satellite imagery dots get a thicker white outline (`map.js` fires a `basemap` event that pages can use). Switching street ↔ satellite was checked to keep the results list, numbered pins and selected record.
+- **No routing or data change:** no URL parameter was added or changed. `sw.js` only gains `aliases.js` in the core list (cache `fr-v12`), because `devices.js` imports it and would otherwise fail offline.
+
+#### Test record for F1 (Claude, 2026-12-07)
+| Check | Result |
+|---|---|
+| `node --test tests/*.mjs` | 52/52 (6 new alias tests) |
+| Find "nar" | Suggests "Naloxone (Narcan)", announces "1 matching kind of equipment below", choosing it switches the item. "tourniquet" + Show → bleeding-control kit. "banana" → a hint with example names |
+| Devices typing | narcan, defib, epi, life buoy, stop the bleed each suggest the right device and show the matched name; "xyz" + Search gives the hint. Naloxone detail now links to the practice tutorial |
+| Share | Redlands, CA → nearest AED → "Share this place". In the pane, the clipboard was refused (script click), so the link was shown to copy: `openstreetmap.org/?mlat=…&mlon=…` with no start point |
+| From the journey | `find.html?item=naloxone&near=1&from=help` keeps "Back to your steps", fills "Naloxone", heading "Find nearest naloxone" |
+| Satellite | DC search, toggle satellite: list (12), pins and selected record unchanged; "Satellite"/"Street" label now 67 px wide, not clipped |
+| Console | No script errors |
+
+Screenshot: `research/screens/find-names.jpg`.
+
+**Noticed in the data (Codex):** Washington's naloxone pack has 3 records, so "nearest naloxone" from Seattle's city point is 18 km away. The UI is honest about distance, but the Seattle-area extract under "Earlier extracts" may be worth folding into the state view.
+
 ### Service worker (Codex-owned semantics)
 - Claude adds `tutorial.html`, `tutorial.js`, `tutorial-art.js`, `journey.js` to `CORE` and bumps `CACHE`.
 - Network-first behaviour is unchanged. **Codex: please confirm before merge.**
