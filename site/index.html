@@ -17,21 +17,35 @@
     <button type="button" class="practice-entry" id="exit-practice" hidden>Exit practice</button>
   </div>
   <div class="help-callbar">
-    <div id="real-call" hidden>
-      <a class="call" id="live-911-link">Call 911</a>
+    <div id="real-call">
+      <a class="call" id="live-911-link" href="tel:911">Call 911</a>
       <p>Outside the U.S., call your local emergency number.</p>
     </div>
-    <div id="practice-call">
+    <div id="practice-call" hidden>
       <button type="button" class="call" id="simulate-call">Simulate 911 call</button>
       <p id="simulation-label">Demo mode. This button cannot dial.</p>
       <noscript><p>In a real emergency, dial your emergency number directly on your phone.</p></noscript>
     </div>
   </div>
+  <script>
+    // The live call action is available while the application modules load.
+    if (/^(?:localhost|\[::1\])$|\.localhost$|\.local$|^127\.|\.preview\.chatgpt\.site$/i.test(location.hostname) ||
+        location.protocol !== "https:") {
+      document.getElementById("live-911-link").removeAttribute("href");
+      document.getElementById("real-call").hidden = true;
+      document.getElementById("practice-call").hidden = false;
+    }
+  </script>
 
   <section id="practice-scenario" class="help-scenario" aria-labelledby="scenario-title" hidden>
     <h2 id="scenario-title">Fictional allergy scenario</h2>
     <p>At the bike racks outside Maple Center, you see Riley’s lips swelling after a snack. Riley says, “My throat feels tight.” The device says “EpiPen Jr” and “TWIST TO REMOVE CAP.”</p>
     <p>Describe it below as you would in a real emergency, then follow the steps.</p>
+    <div class="row">
+      <button type="button" class="btn ghost" data-sample="epinephrine">Use the allergy example</button>
+      <button type="button" class="btn ghost" data-sample="aed">AED example</button>
+      <button type="button" class="btn ghost" data-sample="naloxone">Naloxone example</button>
+    </div>
   </section>
 
   <form class="describe" id="describe" aria-labelledby="help-title" novalidate>
@@ -54,7 +68,7 @@
     </div>
   </form>
 
-  <section id="journey" class="journey" aria-labelledby="may-title" hidden tabindex="-1"></section>
+  <section id="journey" class="journey" aria-labelledby="may-title" aria-live="polite" hidden tabindex="-1"></section>
 
   <section class="dispatcher-note" aria-labelledby="report-title">
     <div class="note-header">

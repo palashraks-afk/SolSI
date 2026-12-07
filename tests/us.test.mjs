@@ -21,7 +21,7 @@ test("hospital directory has sourced facility points in all 50 states and DC", (
   assert.deepEqual(hospitalPacks.map(row => row.jurisdiction).sort(), codes);
   for (const row of hospitalPacks) {
     if (!["AS", "GU", "MP", "VI", "PR"].includes(row.jurisdiction)) assert.ok(row.counts.hospital > 0, row.key);
-    const pack = json(`regions/${row.key}`);
+    const pack = json(`regions/${row.path ?? row.key}`);
     assert.equal(pack.records.length + pack.coverage.without_unique_address_match, pack.coverage.reporting_emergency_services);
     assert.ok(pack.records.every(device => ["facility_point", "address_geocode"].includes(device.coordinate_kind)));
   }
@@ -35,8 +35,9 @@ test("national fire and EMS coverage includes an attributed feed in every jurisd
 
 test("Census boundaries resolve local, noncontiguous, territory and near-border coordinates", () => {
   for (const [point, expected] of [
-    [[34.0556, -117.1825], "ca"], [[61.2181, -149.90], "ak"], [[21.307, -157.858], "hi"],
-    [[18.4655, -66.1057], "pr"], [[13.48, 144.75], "gu"], [[-14.28, -170.69], "as"], [[18.3411, -64.9307], "vi"], [[38.9072, -77.0369], "dc"],
+    [[34.0556, -117.1825], "ca"], [[61.2181, -149.90], "ak"], [[52.85, 173.18], "ak"], [[21.307, -157.858], "hi"],
+    [[18.4655, -66.1057], "pr"], [[13.48, 144.75], "gu"], [[-14.28, -170.69], "as"], [[18.3411, -64.9307], "vi"],
+    [[15.214, 145.718], "mp"], [[38.9072, -77.0369], "dc"],
   ]) assert.equal(statesNear(features, point, 10_000)[0]?.code, expected);
   assert.ok(statesNear(features, [40.73, -74], 40_000).some(entry => entry.code === "nj"));
   assert.deepEqual(statesNear(features, [51.5072, -.1276], 40_000), []);

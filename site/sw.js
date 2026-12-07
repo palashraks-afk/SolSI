@@ -1,10 +1,13 @@
 // Offline copy of the core pages: network first, last good copy when offline.
 // Only this site's own files are stored; map tiles and libraries from other hosts are not.
-const CACHE = "fr-v12";
+const CACHE = "fr-v13";
 const CORE = [
   "./find.html",
   "./first-aid.html",
   "./devices.html",
+  "./tutorial.html",
+  "./assets/js/tutorial.js",
+  "./assets/js/tutorial-art.js",
   "./assets/js/devices.js",
   "./assets/js/aliases.js",
   "./assets/css/devices.css",
@@ -15,15 +18,16 @@ const CORE = [
   "./",
   "./index.html",
   "./assets/js/help.js",
-  "./assets/js/journey.js",
-  "./assets/js/triage.js",
-  "./tutorial.html",
-  "./assets/js/tutorial.js",
-  "./assets/js/tutorial-art.js",
   "./assets/js/help-cards.js",
   "./assets/js/help-speech.js",
+  "./assets/js/assessment.js",
+  "./assets/js/journey.js",
+  "./assets/js/triage.js",
+  "./assets/js/brain.js",
+  "./assets/js/directory-evidence.js",
   "./assets/js/match.js",
   "./assets/css/help.css",
+  "./assets/css/reel.css",
   "./data/region-index.json",
   "./data/areas.json",
   "./assets/css/style.css",
@@ -44,6 +48,13 @@ const CORE = [
   "./assets/js/walk.js",
   "./assets/js/us-location.js",
   "./data/us-states.json",
+  "./guide.html",
+  "./assets/css/guide.css",
+  "./assets/js/guide.js",
+  "./assets/js/cards.js",
+  "./assets/js/session.js",
+  "./assets/js/reel.js",
+  "./data/guide.json",
 ];
 
 self.addEventListener("install", event => {
@@ -51,26 +62,28 @@ self.addEventListener("install", event => {
 });
 
 self.addEventListener("activate", event => event.waitUntil(
-  caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()),
+  caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE && /^fr-(?:v\d+|integration-v\d+)$/.test(key))
+    .map(key => caches.delete(key)))).then(() => self.clients.claim()),
 ));
 
 async function networkFirst(request, url) {
   const cache = await caches.open(CACHE);
+  const cacheKey = request.mode === "navigate" ? new URL(url.pathname, url) : request;
   try {
     const response = await fetch(request);
     if (response.ok) {
-      await cache.put(request, response.clone()).catch(() => {});
+      await cache.put(cacheKey, response.clone()).catch(() => {});
     } else if (response.status >= 500) {
       throw new Error("Server unavailable");
     }
     return response;
   } catch {
-    const cached = await cache.match(request);
+    const cached = await cache.match(cacheKey);
     if (cached) return cached;
     if (request.mode === "navigate") {
       const scope = new URL(self.registration.scope);
       const page = url.pathname === scope.pathname ? "index.html" : url.pathname.slice(scope.pathname.length);
-      if (page === "index.html" || page === "find.html" || page === "first-aid.html" || page === "devices.html" || page === "tutorial.html") {
+      if (page === "index.html" || page === "find.html" || page === "first-aid.html" || page === "devices.html") {
         const fallback = await cache.match(new URL(page, scope));
         if (fallback) return fallback;
       }

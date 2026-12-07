@@ -15,7 +15,7 @@ const LAND_CREDIT = "Natural Earth · U.S. Census Bureau";
 const STREET_CREDIT = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
 const SATELLITE_CREDIT = '<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS The National Map</a>';
 
-function localStyle() {
+function localStyle(localOnly = false) {
   return {
     version: 8,
     sources: {
@@ -29,7 +29,7 @@ function localStyle() {
         paint: { "fill-color": "#dfebc9", "fill-outline-color": "#8ca69a" } },
       { id: "overview-states", type: "fill", source: "land", filter: ["has", "state"],
         paint: { "fill-color": "#e8e6bc", "fill-outline-color": "#97a88a" } },
-      { id: "basemap-street", type: "raster", source: "street" },
+      { id: "basemap-street", type: "raster", source: "street", layout: { visibility: localOnly ? "none" : "visible" } },
       { id: "basemap-satellite", type: "raster", source: "satellite", layout: { visibility: "none" } },
     ],
   };
@@ -74,7 +74,7 @@ export function makeMap(el, { center, zoom = 14, pitch = 0, bearing = 0, buildin
   let map;
   try {
     map = new maplibregl.Map({
-      container: el, style: raster ? localStyle() : STYLE, center: ll(center), zoom, pitch, bearing, maxPitch: 70,
+      container: el, style: raster ? localStyle(true) : STYLE, center: ll(center), zoom, pitch, bearing, maxPitch: 70,
       attributionControl: { compact: true }, fadeDuration: ms(250), dragRotate: true, touchPitch: true,
     });
   } catch {
@@ -113,21 +113,18 @@ export function basemapControl(map) {
   if (!map.getLayer("basemap-street")) return;
   const box = document.createElement("div");
   box.className = "maplibregl-ctrl maplibregl-ctrl-group basemap-control";
-  const button = document.createElement("button");
-  button.type = "button";
-  button.textContent = "Satellite";
-  button.setAttribute("aria-pressed", "false");
-  button.setAttribute("aria-label", "Satellite imagery");
-  button.addEventListener("click", () => {
-    const active = button.getAttribute("aria-pressed") !== "true";
-    map.setLayoutProperty("basemap-satellite", "visibility", active ? "visible" : "none");
-    map.setLayoutProperty("basemap-street", "visibility", active ? "none" : "visible");
-    button.setAttribute("aria-pressed", String(active));
-    button.textContent = active ? "Street" : "Satellite";
+  const select = document.createElement("select");
+  select.setAttribute("aria-label", "Map detail. Online maps share the viewed area with the tile provider.");
+  select.append(new Option("Local overview", "local"), new Option("Online streets (OSM)", "street"),
+    new Option("Online imagery (USGS)", "satellite"));
+  select.addEventListener("change", () => {
+    for (const kind of ["street", "satellite"]) {
+      map.setLayoutProperty("basemap-" + kind, "visibility", select.value === kind ? "visible" : "none");
+    }
     // Pages can restyle their own layers for imagery (for example stronger outlines on dots).
-    map.fire("basemap", { satellite: active });
+    map.fire("basemap", { satellite: select.value === "satellite" });
   });
-  box.append(button);
+  box.append(select);
   map.addControl({ onAdd: () => box, onRemove: () => box.remove() }, "top-right");
 }
 

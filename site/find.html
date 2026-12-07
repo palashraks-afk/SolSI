@@ -14,6 +14,8 @@
     <a class="back-to-cards" id="back-to-steps" href="index.html#journey" hidden>← Back to your steps</a>
     <h1 id="finder-heading">AED map</h1>
     <p class="sub" id="finder-intro">Search for mapped defibrillators by location. Availability may have changed.</p>
+    <p id="lookup-next" class="small" hidden>In an emergency, call your local emergency number and follow the dispatcher. Stay with the person. A second helper can use this directory.</p>
+    <p class="small">Optional online maps send the area shown to the tile provider.</p>
     <form id="equipment-search" class="locate equipment-search" role="search" autocomplete="off">
       <label class="f" for="equipment-name">What do you need?</label>
       <div class="searchbox"><input id="equipment-name" maxlength="60" placeholder="AED, Narcan, EpiPen, tourniquet…" aria-describedby="equipment-status" autocorrect="off" spellcheck="false"><button class="btn" type="submit">Show</button></div>
@@ -24,8 +26,8 @@
       <form id="us-location" class="locate" role="search">
         <label class="sr" for="us-place">U.S. city, ZIP code or coordinates</label>
         <div class="searchbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="us-place" maxlength="90" autocomplete="off" placeholder="U.S. city, state or ZIP"><button class="btn" type="submit">Search</button></div>
-        <button class="btn ghost wide" id="use-location" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Use my location</button>
+          <input id="us-place" maxlength="90" autocomplete="off" placeholder="U.S. city, state or ZIP"><button class="btn" type="submit" disabled>Search</button></div>
+        <button class="btn ghost wide" id="use-location" type="button" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Use my location</button>
       </form>
       <p id="location-status" class="small" role="status"></p>
       <a class="btn ghost" id="near-results-link" href="#results" hidden>See closest result</a>

@@ -3,11 +3,12 @@ import { ALL_CARDS } from "./cards.js";
 import { understand, words } from "./brain.js";
 import { ACTIONS, clock, hhmm, report } from "./session.js";
 import { toast } from "./reel.js";
+import { bindDictation } from "./help-speech.js";
 shell("guide.html");
 document.querySelector("footer").style.display = "none";
 
 const $ = id => document.getElementById(id), feed = $("feed"), chips = $("chips");
-let s, queue = Promise.resolve(), timers = [], beat = null, audio = null, speaking = false, listening = null, voiceOn = false, run = 0;
+let s, queue = Promise.resolve(), timers = [], beat = null, audio = null, speaking = false, voiceOn = false, run = 0;
 const blank = () => ({started:null, key:null, step:0, said:[], log:[], asked:false});
 
 /* ---------- talking ---------- */
@@ -33,7 +34,10 @@ function say(text, extra = ""){
 }
 function speak(text){
   if (!voiceOn || !window.speechSynthesis) return;
+  const voice = speechSynthesis.getVoices().find(candidate => candidate.localService && /^en\b/i.test(candidate.lang));
+  if (!voice) return;
   const u = new SpeechSynthesisUtterance(text);
+  u.voice = voice;
   u.onstart = () => speaking = true; u.onend = u.onerror = () => speaking = false;
   speechSynthesis.cancel(); speechSynthesis.speak(u);
 }
@@ -49,10 +53,12 @@ function offer(list){
 /* ---------- the conversation ---------- */
 const note = what => { s.started ||= Date.now(); s.log.push({at:Date.now(), what}); drawLog(); };
 function start(){
-  run++; queue = Promise.resolve(); s = blank(); feed.innerHTML = ""; stopBeat(); timers = []; $("timers").innerHTML = ""; $("actions").innerHTML = ""; speechSynthesis?.cancel();
+  clearInput();
+  $("practice-call-status").textContent = "";
+  run++; queue = Promise.resolve(); s = blank(); feed.innerHTML = ""; stopBeat(); timers = []; $("timers").innerHTML = ""; $("actions").innerHTML = ""; window.speechSynthesis?.cancel();
   $("now").innerHTML = `<p class="eyebrow">Now</p><p class="lede">The step to do next appears here, large.</p>`;
   $("why").innerHTML = `<p class="small">Nothing yet.</p>`; drawLog();
-  say("I'm here. If anyone is in danger, call 911 first. What is happening?");
+  say("Describe what happens in your fictional scenario.");
   offer([["Someone is not breathing", () => open("aed")], ["Chest pain", () => open("heart")], ["Heavy bleeding", () => open("bleed")], ["Choking", () => ageFirst()], ["Something else", () => list()]]);
 }
 function ageFirst(){
@@ -122,7 +128,7 @@ function drawActions(){
   const box = $("actions"), c = ALL_CARDS[s.key];
   box.innerHTML = "";
   const add = (label, fn, kind = "ghost") => { const b = document.createElement("button"); b.type = "button"; b.className = "btn " + kind; b.textContent = label; b.onclick = () => fn(b); box.append(b); };
-  add("911 called", b => { note("911 called"); b.disabled = true; b.textContent = "911 call noted"; });
+  add("Mark simulated call", b => { note("Simulated 911 call"); b.disabled = true; b.textContent = "Practice call noted"; });
   for (const a of ACTIONS[s.key] || []) add(a.label, () => {
     note(a.label); toast(`Noted at ${hhmm(Date.now())}`);
     if (a.stops) timers = [];
@@ -130,7 +136,6 @@ function drawActions(){
     drawTimers();
   });
   if (c.beat) add("Start 110 beat", toggleBeat, "");
-  if (s.key === "poison") box.insertAdjacentHTML("beforeend", `<a class="btn" href="tel:18002221222">Call Poison Help</a>`);
   const find = {aed:"aed", cpr_child:"aed", cpr_infant:"aed", naloxone:"naloxone", epinephrine:"epinephrine", bleed:"bleed", drowning:"lifering"}[s.key];
   if (find) box.insertAdjacentHTML("beforeend", `<a class="btn ghost" href="find.html?item=${find}" target="_blank" rel="noopener">Find one nearby</a>`);
 }
@@ -166,34 +171,42 @@ function drawLog(){
 const notes = () => report({started:s.started, card:s.key && ALL_CARDS[s.key].title, said:s.said, log:s.log, step:s.key ? s.step+1 : 0, steps:s.key ? ALL_CARDS[s.key].steps.length : 0});
 $("copy").onclick = async () => { try { await navigator.clipboard.writeText(notes()); toast("Notes copied"); } catch { toast("Copy was blocked. Select the timeline by hand."); } };
 $("reset").onclick = start;
+$("call").onclick = () => {
+  $("practice-call-status").textContent = "Practice dispatcher: Where are you, and what is happening?";
+  note("Simulated 911 call");
+};
 $("now").addEventListener("click", e => { const b = e.target.closest("button[data-by]"); if (b) move(+b.dataset.by); });
-$("ask").addEventListener("submit", e => { e.preventDefault(); const v = $("words").value; $("words").value = ""; hear(v); });
+$("ask").addEventListener("submit", e => { e.preventDefault(); const v = $("words").value; clearInput(); hear(v); });
 $("voice").onclick = () => {
+  if (!voiceOn && !window.speechSynthesis?.getVoices().some(voice => voice.localService && /^en\b/i.test(voice.lang))) {
+    toast("An on-device read-aloud voice is unavailable.");
+    return;
+  }
   voiceOn = !voiceOn; $("voice").textContent = voiceOn ? "Voice on" : "Voice off"; $("voice").setAttribute("aria-pressed", String(voiceOn));
-  if (voiceOn && s.key) speak(ALL_CARDS[s.key].steps[s.step]); else speechSynthesis?.cancel();
+  if (voiceOn && s.key) speak(ALL_CARDS[s.key].steps[s.step]); else window.speechSynthesis?.cancel();
 };
 
 /* ---------- listening ---------- */
-const Rec = window.SpeechRecognition || window.webkitSpeechRecognition, mic = $("mic");
-if (!Rec){ mic.disabled = true; $("micnote").textContent = "This browser cannot listen. Type instead. Typing stays on this device."; }
-mic.onclick = () => {
-  if (listening){ listening.stop(); return; }
-  speechSynthesis?.cancel();
-  listening = new Rec(); listening.lang = "en-US"; listening.interimResults = true;
-  listening.onresult = e => { const r = e.results[e.results.length-1]; $("words").value = r[0].transcript; if (r.isFinal){ $("words").value = ""; hear(r[0].transcript); } };
-  listening.onerror = e => toast(e.error === "not-allowed" ? "Microphone not allowed. You can type." : "Did not catch that. Try again or type.");
-  listening.onend = () => { listening = null; mic.setAttribute("aria-pressed", "false"); };
-  mic.setAttribute("aria-pressed", "true"); listening.start();
-};
+const mic = $("mic");
+const stopDictation = bindDictation({ button: mic, field: $("words"), status: $("micnote") });
+function clearInput() {
+  stopDictation();
+  $("words").value = "";
+  $("micnote").textContent = "";
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopDictation(); });
+window.addEventListener("pagehide", start);
 
 /* ---------- the orb: calm when idle, ripples when listening or speaking ---------- */
 const orb = $("orb"), g = orb.getContext("2d");
 let energy = 0;
 loop(orb, (t, dt) => {
+  const listening = mic.getAttribute("aria-pressed") === "true";
   const goal = listening ? 1 : speaking || feed.querySelector(".typing") ? .65 : .18;
   energy += (goal - energy)*Math.min(1, dt*6);
   const label = listening ? "Listening." : speaking ? "Speaking." : s?.key ? "Following: " + ALL_CARDS[s.key].title : "Ready. Say or type what is happening.";
   if ($("state").textContent !== label) $("state").textContent = label;
+  if (!g) return;
   g.clearRect(0,0,144,144);
   [["#0F7A55",.35,4.2,57],["#C98A0B",.6,2.1,52],["#E4432D",1,0,45]].forEach(([color, alpha, phase, size]) => {
     g.beginPath(); g.fillStyle = color; g.globalAlpha = alpha;
@@ -211,5 +224,3 @@ load("guide").then(r => {
   $("tested").textContent = `Tested once on ${r.n} phrases saved before the model was built: ${r.guide.right} right outright, ${r.guide.asked_with} asked and offered the right card, ${r.guide.asked_without} asked without it, ${r.guide.wrong} opened a wrong card. Keyword rules alone: ${r.rules.right} right and ${r.rules.wrong} wrong. The same SI tool wrote the test and training phrases, so real use will likely be worse.`;
 }).catch(() => {});
 start();
-const q = new URLSearchParams(location.search).get("say");
-if (q) hear(q);

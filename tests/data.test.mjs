@@ -16,7 +16,7 @@ test("every shipped region reconciles its counts, resource IDs and provenance", 
   assert.ok(index.regions.length >= 30);
   assert.equal(new Set(index.regions.map(entry => entry.key)).size, index.regions.length);
   for (const entry of index.regions) {
-    const snapshot = json(`regions/${entry.key}`);
+    const snapshot = json(`regions/${entry.path ?? entry.key}`);
     assert.equal(snapshot.schema_version, 1);
     assert.equal(snapshot.source.id, entry.source_id);
     assert.match(snapshot.source.license_url, /^https:/);
