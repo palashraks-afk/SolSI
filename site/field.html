@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field check: Fastest Reach</title>
+<link rel="icon" href="assets/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Mono:wght@500;600&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="finder">
+  <div class="panel">
+    <h1>Field check</h1>
+    <p class="small">For your team. Click the map where you saw an item, record what you found, then export the file. Entries stay in this browser. Only visit places you are allowed in, and record no names or health details.</p>
+    <form id="form">
+      <label class="f" for="kind">Item</label><select id="kind"><option value="aed">Defibrillator (AED)</option><option value="naloxone">Naloxone</option><option value="epinephrine">Epinephrine pen</option><option value="bleed">Bleeding control kit</option></select>
+      <label class="f" for="reach">Could you reach it?</label><select id="reach"><option value="yes">Yes, right then</option><option value="staff">Only by asking staff</option><option value="locked">No, locked or closed</option><option value="missing">Not there</option></select>
+      <label class="f" for="hours">Posted hours</label><input id="hours" placeholder="24/7, or Mo-Fr 08:00-16:00">
+      <label class="f" for="where">Where exactly</label><input id="where" maxlength="120" placeholder="Inside main entrance, left wall">
+      <p class="small" id="spot">No spot chosen yet.</p>
+      <button class="btn red" id="add" disabled>Add record</button>
+    </form>
+    <div class="row"><button class="btn ghost" id="export">Export file</button><label class="btn ghost">Import file<input type="file" id="import" accept=".json,.geojson" hidden></label></div>
+    <div id="summary"></div>
+    <ol class="route" id="list"></ol>
+  </div>
+  <div id="map" aria-label="Map"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module" src="assets/js/field.js"></script>
+</body>
+</html>
