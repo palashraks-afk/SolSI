@@ -121,6 +121,8 @@ export function basemapControl(map) {
     for (const kind of ["street", "satellite"]) {
       map.setLayoutProperty("basemap-" + kind, "visibility", select.value === kind ? "visible" : "none");
     }
+    // Pages can restyle their own layers for imagery (for example stronger outlines on dots).
+    map.fire("basemap", { satellite: select.value === "satellite" });
   });
   box.append(select);
   map.addControl({ onAdd: () => box, onRemove: () => box.remove() }, "top-right");

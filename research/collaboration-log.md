@@ -45,6 +45,57 @@ One entry per feature. Owners update their own rows; the other agent adds review
 - **Offline:** tutorial text and diagrams are inline SVG in JS modules, added to the service-worker core list. No images are fetched.
 - **Find hook:** Find's selected-record card gains a "How to use it" link when it is opened from the journey (`from=help`). This is a UI-only change in `find.js`'s `detail()`, with no data or routing change.
 
+### F1: Find and Devices (names, sharing, evidence key, map controls)
+- **Owner:** Claude. **Reviewer:** Codex (aliases against the data's item keys; the share link; the offline message).
+- **Base:** `claude/find-devices`, stacked on `claude/describe-journey`, which now includes #11 (`codex/fastest-reach-release-integration`).
+- **Files:** new `site/assets/js/aliases.js` and `tests/aliases.test.mjs`; `find.html`, `find.js`, `devices.js`, `tutorial.js`, `map.js`, `style.css`, `sw.js`.
+- **Aliases:** one list of everyday and brand names, keyed by Find item keys (test: every key exists in `icons.js`). Two-letter names such as "ER" match only exactly. Devices search and Find's new "What do you need?" box both use it. Names only: no description text goes through it.
+- **Sharing:** "Share this place" on the selected record shares an OpenStreetMap link to the **equipment's mapped point only**. The starting point is never included, so the person sharing does not reveal where they are. It uses the system share sheet, then the clipboard, then shows the link to copy. The existing "Walking directions" link (which does include the start) is unchanged and is for the user's own use.
+- **Evidence:** a dot-colour key under the filters, with a "What the colours mean" note. It states that no colour means verified. Facility leads stay in their own section.
+- **Map:** 44 px controls on touch screens (including #11's map-detail select); on satellite imagery dots get a thicker white outline (`map.js` fires a `basemap` event from #11's select). Before #11, I also fixed a clipped "Satellite" button label; #11 replaced that button with a select, so the fix was dropped in the merge. Switching layers was checked (on the pre-#11 button) to keep the results list, numbered pins and selected record.
+- **No routing or data change:** no URL parameter was added or changed. `sw.js` only gains `aliases.js` in the core list (cache `fr-v13`, one above #11's `fr-v12`), because `devices.js` imports it and would otherwise fail offline.
+
+#### Test record for F1 (Claude, 2026-12-07)
+| Check | Result |
+|---|---|
+| `node --test tests/*.mjs` | 52/52 (6 new alias tests) |
+| Find "nar" | Suggests "Naloxone (Narcan)", announces "1 matching kind of equipment below", choosing it switches the item. "tourniquet" + Show → bleeding-control kit. "banana" → a hint with example names |
+| Devices typing | narcan, defib, epi, life buoy, stop the bleed each suggest the right device and show the matched name; "xyz" + Search gives the hint. Naloxone detail now links to the practice tutorial |
+| Share | Redlands, CA → nearest AED → "Share this place". In the pane, the clipboard was refused (script click), so the link was shown to copy: `openstreetmap.org/?mlat=…&mlon=…` with no start point |
+| From the journey | `find.html?item=naloxone&near=1&from=help` keeps "Back to your steps", fills "Naloxone", heading "Find nearest naloxone" |
+| Satellite | Before the #11 merge: DC search, toggle satellite: list (12), pins and selected record unchanged |
+| Console | No script errors |
+
+Screenshot: `research/screens/find-names.jpg`.
+
+**Noticed in the data (Codex):** Washington's naloxone pack has 3 records, so "nearest naloxone" from Seattle's city point is 18 km away. The UI is honest about distance, but the Seattle-area extract under "Earlier extracts" may be worth folding into the state view.
+
+### I1: Community impact and Field check
+- **Owner:** Claude. **Reviewer:** Codex (the band numbers come from the same `times` and `pop` arrays as the map and the summary).
+- **Base:** `claude/impact-field`, stacked on `claude/find-devices`.
+- **Files:** `improve.js`, `field.html`, `field.js`, `style.css`.
+- **Community impact:** "Where is it slow?" now has a table with the share of spots and the estimated people in each time band (under 4, 4 to 8, over 8 minutes). It is a text alternative to the coloured surface and uses no new calculation.
+- **Field check:**
+  - Three plain steps at the top: choose the spot, record what you found, export.
+  - The spot can be set without clicking the map: "Use my location" (high accuracy, with the reported accuracy shown), "Use map centre", or typed coordinates.
+  - A `field.html#lat,lon` link from Community impact now sets the spot even when the map cannot start.
+- **Results page:** reviewed and left alone. Failed predictions are already shown as "Not passed", the calibration chart has a caption and a table, and bar charts carry their numbers as text.
+
+#### Test record for I1 (Claude, 2026-12-07)
+| Check | Result |
+|---|---|
+| Zurich simulation | Table: 27% / 16% / 56% of 324 spots; people 17,445 + 9,869 + 40,622 = 67,936. These match the "People in gaps" summary and the 56% headline |
+| Field: typed "abc" | Explains the format |
+| Field: typed "34.05560, -117.18250" | "Spot (typed): …", Add record enabled |
+| Field: map centre | "Spot (map centre): …" |
+| Field: my location | The pane blocks geolocation, so this showed the denial message; a granted position was not tested |
+
+Screenshot: `research/screens/impact-table.jpg`.
+
+**Not done from the brief:**
+- Onboarding (`guide.html`) was not reworked.
+- "Field check workflow" is improved on the page, but no team has used it in the field (T2).
+
 ### Service worker (Codex-owned semantics)
 - Claude adds `tutorial.html`, `tutorial.js`, `tutorial-art.js`, `journey.js` to `CORE` and bumps `CACHE`.
 - Network-first behaviour is unchanged. **Codex: please confirm before merge.**

@@ -133,7 +133,7 @@ function everywhere(page){
   // footer: the cursor uncovers a hidden line
   const foot = $("footer");
   if (foot && page !== "find.html" && page !== "improve.html"){
-    const lid = make("div", "reveal", `<span>Fastest Reach</span><span class="lit" aria-hidden="true">Reach what opens.</span>`);
+    const lid = make("div", "reveal", `<span>Lifegrid</span><span class="lit" aria-hidden="true">Reach what opens.</span>`);
     foot.prepend(lid);
     const light = spring(([x,y]) => { lid.style.setProperty("--x", x+"px"); lid.style.setProperty("--y", y+"px"); }, [-300, 40], 140, 18);
     const move = e => { const r = lid.getBoundingClientRect(); light(e.clientX-r.left, e.clientY-r.top); };
@@ -240,7 +240,7 @@ function about(){
   $$(".stat strong").forEach(s => seen(s, () => setTimeout(() => countUp(s), 120), .6));
 
   const lede = $(".hero .lede");                          // rebus: pictures inside the sentence
-  if (lede) lede.innerHTML = `Fastest Reach works out which lifesaving item <span class="rebus">${icon("aed",22)}${icon("naloxone",22)}${icon("bleed",22)}</span> you can actually get to, and sends two helpers <span class="rebus">${RUNNER}${RUNNER}</span> different ways when nobody knows.`;
+  if (lede) lede.innerHTML = `Lifegrid works out which lifesaving item <span class="rebus">${icon("aed",22)}${icon("naloxone",22)}${icon("bleed",22)}</span> you can actually get to, and sends two helpers <span class="rebus">${RUNNER}${RUNNER}</span> different ways when nobody knows.`;
 
   const copy = $(".hero-copy");                           // items that drift away from the cursor
   if (copy && hover && !still){
