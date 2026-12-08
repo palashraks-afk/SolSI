@@ -18,7 +18,7 @@ An entry in progress for the Presidential Super Intelligence (SI) Challenge. SI 
 python -m http.server 5178 --directory site
 ```
 
-Open http://localhost:5178. On localhost the call button simulates 911 and never opens a phone app. A public HTTPS deployment enables the live 911 link outside practice mode. Find uses bundled MapLibre and a local overview. OpenStreetMap street tiles and USGS imagery are optional. The list works when the interactive map is unavailable. Downloaded practice cards retain their text and local canvas visuals offline.
+Open http://localhost:5178. On localhost the call button simulates 911 and never opens a phone app. A public HTTPS deployment enables the live 911 link outside practice mode. Find uses bundled MapLibre and a local overview. OpenStreetMap street tiles show by default; USGS imagery and the local overview are choices. Tilting an online map shows 3D buildings. The list works when the interactive map is unavailable. Downloaded practice cards retain their text and local canvas visuals offline.
 
 | Page | What it does |
 |---|---|
