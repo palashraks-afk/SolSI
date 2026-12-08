@@ -146,13 +146,13 @@ export function basemapControl(map) {
     show("basemap-street", select.value === "street");
     for (const id of ["basemap-satellite-base", "basemap-satellite", "basemap-satellite-close"]) show(id, satellite);
     // The coarse state outlines overshoot the coast and would show beside the photos.
-    for (const id of ["overview-land", "overview-states"]) show(id, !satellite);
+    show("overview-states", !satellite);
     map.setPaintProperty("overview-water", "background-color", satellite ? SEA.satellite : SEA.map);
     buildings();
     // Pages can restyle their own layers for imagery (for example stronger outlines on dots).
     map.fire("basemap", { satellite });
   };
-  select.value = "street";
+  select.value = "local";
   select.addEventListener("change", apply);
   map.on("pitchend", buildings);
   apply();

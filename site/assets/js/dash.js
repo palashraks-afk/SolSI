@@ -34,7 +34,7 @@ const TABS = {
       `H1 <b>failed</b>: the difference was ${(model.h1.difference*100).toFixed(1)} points, 95% interval ${(model.h1.interval[0]*100).toFixed(1)} to ${(model.h1.interval[1]*100).toFixed(1)}, so it may be zero.`) : empty("The model results file has not been generated."),
   calibration,
   simulation: () => route ? bars("Average time to get a device back", `${n(route.trials)} invented emergencies in ${route.places} places. Lower is better. A simulation, not a rescue.`,
-      route.rows.map(r => [r.policy, r.mean_s, r.policy.includes("our model")]), v => `${Math.floor(v/60)}:${String(v%60).padStart(2,"0")}`,
+      route.rows.map(r => [r.policy, r.mean_s, r.policy.includes("our model")]), v => `${Math.floor(Math.round(v)/60)}:${String(Math.round(v)%60).padStart(2,"0")}`,
       `Assumes running at ${route.assumptions.speed_mps} m/s along a path ${route.assumptions.detour} times the straight line.`) : empty("The simulation file has not been generated."),
   field: () => empty(`<p style="font-weight:600;color:var(--ink)">No field observations yet.</p><p style="margin-top:6px">The team has not carried out the field check, so there is nothing real to compare the estimates with.</p><p style="margin-top:12px"><a class="btn ghost" href="field.html">Open Field check</a></p>`)
 };

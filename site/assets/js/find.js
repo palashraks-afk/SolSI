@@ -120,10 +120,11 @@ const restricted = row => ["conflicting", "restricted"].includes(listingEvidence
 function evidence(row) {
   const check = listingEvidence(row);
   if (check.access === "conflicting") return [C.grey, "Source records disagree · access unknown"];
-  if (row.field) return [C.grey, `Team observation at the time checked: ${fieldLabels[row.field]}`];
+  if (row.field) return [check.access === "field-reported" ? C.ok : C.grey, `Team observation at the time checked: ${fieldLabels[row.field]}`];
   if (check.access === "restricted") return [C.grey, `Restricted access: ${row.access}`];
   if (row.provider_listed) return [C.warn, "Listed naloxone provider · current stock unknown"];
   if (row.reported_equipment) return [C.warn, "Listed in a city equipment inventory · access unknown"];
+  if (check.access === "source-reported-public") return [C.ok, "Source reports public access · confirm current hours"];
   if (row.hours === "24/7") return [C.warn, "Source lists 24/7 · current access unknown"];
   if (row.hours) return [C.grey, `Listed hours: ${row.hours}`];
   return [C.warn, row.access ? `Reported access: ${row.access} · hours unknown` : "Access and hours unknown"];
@@ -401,13 +402,13 @@ async function sharePlace(row) {
   const lat = row.lat.toFixed(5), lon = row.lon.toFixed(5);
   const url = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=19/${lat}/${lon}`;
   const what = ITEMS[state.item].name;
-  const text = [what, row.name, row.where].filter(Boolean).join(" · ") + ". Mapped point from Lifegrid. Access and hours may have changed.";
+  const text = what + " · Mapped point from Lifegrid. Access and hours may have changed.";
   const status = $("share-status");
   if (navigator.share) {
-    try { await navigator.share({ title: what, text, url }); status.textContent = "Shared. Your location was not included."; return; }
+    try { await navigator.share({ title: what, text, url }); status.textContent = "Shared the selected map point."; return; }
     catch (error) { if (error?.name === "AbortError") return; }
   }
-  try { await navigator.clipboard.writeText(`${text}\n${url}`); status.textContent = "Link copied. Your location was not included."; }
+  try { await navigator.clipboard.writeText(`${text}\n${url}`); status.textContent = "Copied the link to the selected map point."; }
   catch { status.innerHTML = `Copy this link: <a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a>`; }
 }
 
