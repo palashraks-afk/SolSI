@@ -2,7 +2,7 @@ import { shell, load } from "./shell.js";
 import { read, esc } from "./store.js";
 import { chance, merge } from "./chance.js";
 import { layers, spots, peopleAt } from "./value.js";
-import { makeMap, tiltButton, pin, hoverLabel, data, FC, point, ll, ms } from "./map.js";
+import { makeMap, tiltButton, pin, rankPins, hoverLabel, data, FC, point, ll, ms } from "./map.js";
 import { CITIES, defibrillators } from "./world.js";
 // Neighbourhood simulation: every mapped defibrillator near each city (world.js, reel-design branch).
 // U.S. state record coverage: ChatGPT's state snapshots (region-index), counted, not simulated.
@@ -15,7 +15,7 @@ const stateAreas = new Map();
 const LABELS = { sim: ["1. Where is it slow?", "2. What to check", "3. What to open"], state: ["Record coverage", "Missing hours", "Reported schedules"] };
 let request = 0;
 const GREEN = "#16A34A", AMBER = "#F59E0B", RED = "#DC2626", INK = "#0F172A", GREY = "#64748B";
-let layer = "now", people3d = false, state = null, pins = [];
+let layer = "now", people3d = false, state = null, pins = [], unrank = () => {};
 const mins = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
 const where = d => d.where ? esc(d.where) : "No description on the map";
 const n = v => Math.round(v).toLocaleString("en-US");
@@ -59,6 +59,7 @@ function clearSim(){
   for (const id of ["heat", "bars"]) data(map, id, FC([]));
   if (map.getLayer("cover")) map.setPaintProperty("cover", "raster-opacity", 0);
   map.setLayoutProperty("heat-3d", "visibility", "none");
+  unrank(); unrank = () => {};
   pins.forEach(p => p.remove()); pins = [];
 }
 function paintMap(){
@@ -83,6 +84,7 @@ function paintMap(){
   const show3d = people3d && !!pop && !few;
   map.setLayoutProperty("heat-3d", "visibility", show3d ? "visible" : "none");
   if (map.getLayer("cover")) map.setPaintProperty("cover", "raster-opacity", few ? 0 : show3d ? .12 : layer === "now" ? .5 : .2);
+  unrank(); unrank = () => {};
   pins.forEach(p => p.remove()); pins = [];
   if (layer !== "now" && !few){
     const checking = layer === "check";
@@ -90,6 +92,7 @@ function paintMap(){
       const d = devices[v.i];
       pins.push(pin(map, d.pos, `<span class="stop" style="--c:${checking ? "#2563EB" : "#B91C1C"};--d:${150 + r*120}ms" title="${where(d)}"><b>${r+1}</b></span>`));
     });
+    unrank = rankPins(map, pins);
   }
 }
 

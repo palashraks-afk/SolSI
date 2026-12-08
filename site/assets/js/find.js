@@ -13,7 +13,7 @@ import { equipmentLinks } from "./assessment.js";
 import { additionalJurisdiction, addListing, listingEvidence, listingVariants, NEARBY_RADIUS, rankListings } from "./directory-evidence.js";
 import { CITIES, defibrillators } from "./world.js";
 import { findEquipment } from "./aliases.js";
-import { makeMap, basemapControl, tiltButton, pin, grow, hoverLabel, data, FC, point, line, ll, ms } from "./map.js";
+import { makeMap, basemapControl, tiltButton, pin, rankPins, grow, hoverLabel, data, FC, point, line, ll, ms } from "./map.js";
 
 shell("find.html");
 document.querySelector("footer").style.display = "none";
@@ -215,7 +215,8 @@ async function devicesFor(area, item, pinned) {
 /* ---------- map ---------- */
 const { map, ready } = makeMap($("map"), { center: country.center, zoom: 3.2, pitch: 0, bearing: 0, raster: true });
 let markers = [];
-const clearMarkers = () => { markers.forEach(m => m.remove()); markers = []; };
+let unrank = () => {};
+const clearMarkers = () => { unrank(); unrank = () => {}; markers.forEach(m => m.remove()); markers = []; };
 ready.then(m => {
   if (!m) return;
   basemapControl(m);
@@ -286,6 +287,7 @@ function drawMap() {
       mk.getElement().addEventListener("click", e => { e.stopPropagation(); detail(row, true); });
       markers.push(mk);
     });
+    unrank = rankPins(map, markers.slice(1));
     if (state.fit) {
       const focusCount = nearestLookup && state.pinned ? 1 : 5;
       fit([state.home, ...state.ranked.slice(0, focusCount).map(({ row }) => position(row))]);

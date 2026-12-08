@@ -2,6 +2,7 @@
 // Zoom is continuous, so points and lines scale smoothly instead of jumping between levels.
 // Tiles: OpenFreeMap, free with no key (openfreemap.org/tos). Data © OpenMapTiles, © OpenStreetMap contributors.
 import { still } from "./shell.js";
+import { declutter } from "./declutter.js";
 
 const STYLE = "https://tiles.openfreemap.org/styles/positron";
 export const ll = ([lat, lon]) => [lon, lat];
@@ -171,6 +172,18 @@ export function pin(map, pos, html, anchor = "bottom"){
   const el = document.createElement("div");
   el.className = "pin-wrap"; el.innerHTML = html;
   return new maplibregl.Marker({ element: el, anchor }).setLngLat(ll(pos)).addTo(map);
+}
+
+/** Ranked pins, best first: the best stays on top, and a pin that would cover a better one hides until you zoom in. Returns a function that stops it. */
+export function rankPins(map, list, gap = 26){
+  list.forEach((m, i) => { m.getElement().style.zIndex = String(list.length - i); });
+  const update = () => {
+    const shown = declutter(list.map(m => map.project(m.getLngLat())), gap);
+    list.forEach((m, i) => { m.getElement().style.visibility = shown[i] ? "" : "hidden"; });
+  };
+  update();
+  map.on("move", update);
+  return () => map.off("move", update);
 }
 
 /** Grows a line from start to end by animating a gradient along it (source needs lineMetrics). */
