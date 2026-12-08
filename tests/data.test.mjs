@@ -16,7 +16,7 @@ test("every shipped region reconciles its counts, resource IDs and provenance", 
   assert.ok(index.regions.length >= 30);
   assert.equal(new Set(index.regions.map(entry => entry.key)).size, index.regions.length);
   for (const entry of index.regions) {
-    const snapshot = json(`regions/${entry.key}`);
+    const snapshot = json(`regions/${entry.path ?? entry.key}`);
     assert.equal(snapshot.schema_version, 1);
     assert.equal(snapshot.source.id, entry.source_id);
     assert.match(snapshot.source.license_url, /^https:/);
@@ -32,7 +32,11 @@ test("every shipped region reconciles its counts, resource IDs and provenance", 
       ids.add(id);
       assert.ok(Number.isFinite(row.lat) && Math.abs(row.lat) <= 90);
       assert.ok(Number.isFinite(row.lon) && Math.abs(row.lon) <= 180);
-      if (row.kind === "naloxone" && entry.source_id !== "osm") assert.equal(entry.source_id, "manitoba");
+      if (row.kind === "naloxone" && entry.source_id.startsWith("naloxone-")) assert.equal(row.provider_listed, true);
+      if (entry.source_id.startsWith("equipment-")) {
+        assert.equal(row.reported_equipment, true);
+        assert.ok(["aed", "bleed"].includes(row.kind));
+      }
       actual[row.kind] = (actual[row.kind] ?? 0) + 1;
     }
     assert.deepEqual(actual, entry.counts);

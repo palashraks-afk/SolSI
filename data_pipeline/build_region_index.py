@@ -12,6 +12,11 @@ PILOTS = {"inland_osm": "redlands", "dc_osm": "dc", "dc_registry": "dc"}
 
 
 def main():
+    index_path = ROOT / "region-index.json"
+    if index_path.exists():
+        active = json.loads(index_path.read_text(encoding="utf-8"))
+        if any("refresh" in entry or "path" in entry for entry in active["regions"]):
+            raise ValueError("The active index uses staged refreshes. Use refresh_directory.py to publish changes.")
     regions = []
     for path in sorted((ROOT / "regions").glob("*.json")):
         region = json.loads(path.read_text(encoding="utf-8"))
@@ -27,7 +32,7 @@ def main():
             entry["walk"] = pilot
         regions.append(entry)
     regions.sort(key=lambda region: region["title"])
-    compact_write(ROOT / "region-index.json", {"schema_version": 1, "regions": regions})
+    compact_write(index_path, {"schema_version": 1, "regions": regions})
 
 
 if __name__ == "__main__":

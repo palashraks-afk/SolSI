@@ -2,85 +2,98 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Help someone | Fastest Reach</title>
-<meta name="description" content="Call 911, prepare a note for the dispatcher, or find a device card in Fastest Reach.">
+<title>Describe what’s happening | Lifegrid</title>
+<meta name="description" content="Call 911, describe what is happening, and see what it may be, what to do now, what equipment may help, where to find it and how to use it.">
 <link rel="icon" href="assets/logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/help.css">
 </head>
-<body class="help-page">
-<main class="helper help">
-  <h1 id="help-title" tabindex="-1">Help someone</h1>
+<body class="help-page emergency-page">
+<main class="helper help emergency-help journey-page">
+  <div class="emergency-intro">
+    <h1 id="help-title" tabindex="-1">Describe what’s happening</h1>
+    <p id="call-first">If someone could be in danger, call first. Follow the dispatcher.</p>
+    <button type="button" class="practice-entry" id="exit-practice" hidden>Exit practice</button>
+  </div>
   <div class="help-callbar">
     <div id="real-call">
-      <a class="call" href="tel:911">Call 911</a>
-      <p>U.S. emergency number. Elsewhere, call your local emergency number.</p>
+      <a class="call" id="live-911-link" href="tel:911">Call 911</a>
+      <p>Outside the U.S., call your local emergency number.</p>
     </div>
     <div id="practice-call" hidden>
       <button type="button" class="call" id="simulate-call">Simulate 911 call</button>
-      <p>Practice only. No call will be placed.</p>
+      <p id="simulation-label">Demo mode. This button cannot dial.</p>
+      <noscript><p>In a real emergency, dial your emergency number directly on your phone.</p></noscript>
     </div>
   </div>
-  <p class="help-priority">Follow the dispatcher’s instructions first.</p>
+  <script>
+    // The live call action is available while the application modules load.
+    if (/^(?:localhost|\[::1\])$|\.localhost$|\.local$|^127\.|\.preview\.chatgpt\.site$/i.test(location.hostname) ||
+        location.protocol !== "https:") {
+      document.getElementById("live-911-link").removeAttribute("href");
+      document.getElementById("real-call").hidden = true;
+      document.getElementById("practice-call").hidden = false;
+    }
+  </script>
 
-  <div id="practice-scenario" class="help-scenario" hidden>
-    <h2>Fictional allergy scenario</h2>
-    <p>At the bike racks outside Maple Center, you see Riley’s lips swelling after a snack. Riley says, “My throat feels tight.” The label on the device says “EpiPen Jr” and “TWIST TO REMOVE CAP.”</p>
-    <p>Try making a note and simulating the call. Then try finding the matching practice card.</p>
-    <p id="simulated-response" role="status"></p>
-  </div>
-
-  <section class="help-path">
-    <h2 id="report-title"><button type="button" aria-expanded="false" aria-controls="report-panel">Tell 911 what you see</button></h2>
-    <div id="report-panel" class="help-panel" hidden>
-      <fieldset>
-        <legend>Who is describing what happened?</legend>
-        <label><input type="radio" name="speaker" value="bystander" checked> I’m helping someone</label>
-        <label><input type="radio" name="speaker" value="self"> I’m the one feeling symptoms</label>
-      </fieldset>
-      <label for="observations">Note to read to the dispatcher</label>
-      <p id="note-prompt">Describe what you see or hear in your own words. Leave unknown details blank.</p>
-      <textarea id="observations" rows="4" autocomplete="off" autocorrect="off" spellcheck="false" aria-describedby="note-prompt"></textarea>
-      <div class="row"><button type="button" class="btn ghost" id="speak-note" aria-pressed="false">Speak your note</button></div>
-      <p class="help-status" id="note-voice-status" role="status"></p>
-      <label for="landmark">Address or landmark (optional)</label>
-      <input id="landmark" type="text" autocomplete="off" autocorrect="off" spellcheck="false">
-      <p>Read the location and your note when the dispatcher asks. You can call with both fields blank.</p>
+  <section id="practice-scenario" class="help-scenario" aria-labelledby="scenario-title" hidden>
+    <h2 id="scenario-title">Fictional allergy scenario</h2>
+    <p>At the bike racks outside Maple Center, you see Riley’s lips swelling after a snack. Riley says, “My throat feels tight.” The device says “EpiPen Jr” and “TWIST TO REMOVE CAP.”</p>
+    <p>Describe it below as you would in a real emergency, then follow the steps.</p>
+    <div class="row">
+      <button type="button" class="btn ghost" data-sample="epinephrine">Use the allergy example</button>
+      <button type="button" class="btn ghost" data-sample="aed">AED example</button>
+      <button type="button" class="btn ghost" data-sample="naloxone">Naloxone example</button>
     </div>
   </section>
 
-  <section class="help-path">
-    <h2 id="device-title"><button type="button" aria-expanded="false" aria-controls="device-panel">Show me how to use this</button></h2>
-    <div id="device-panel" class="help-panel" hidden>
-      <label for="card-request">Request a card</label>
-      <div class="help-search">
-        <input id="card-request" type="text" placeholder="Where does this EpiPen go?" autocomplete="off" autocorrect="off" spellcheck="false">
-        <button type="button" class="btn" id="search-cards">Find a card</button>
-        <button type="button" class="btn ghost" id="speak-request" aria-pressed="false">Speak your request</button>
-      </div>
-      <p class="help-status" id="request-voice-status" role="status"></p>
-      <p class="help-status" id="match-status" role="status"></p>
-      <div class="help-choices" id="card-choices" role="group" aria-label="Card choices"></div>
-      <section id="device-picker" class="help-picker" aria-labelledby="device-picker-title" hidden>
-        <h3 id="device-picker-title" tabindex="-1">Which exact auto-injector is on the label?</h3>
-        <p>Match the name and cap wording on the device itself.</p>
-        <div id="models" class="help-choices" role="group" aria-label="Auto-injector models"></div>
-      </section>
-      <div id="card-result"></div>
-      <details id="practice-library" hidden>
-        <summary>Other first-aid practice cards</summary>
-        <div id="legacy-cards" class="help-choices" role="group" aria-label="First-aid practice cards"></div>
-      </details>
+  <form class="describe" id="describe" aria-labelledby="help-title" novalidate>
+    <fieldset class="who">
+      <legend>Who needs help?</legend>
+      <label><input type="radio" name="who" value="bystander" checked> Someone else</label>
+      <label><input type="radio" name="who" value="self"> Me</label>
+    </fieldset>
+    <label for="observations" id="observations-label">What’s happening?</label>
+    <p id="note-prompt">Use your own words for what you see, hear, or feel.</p>
+    <textarea id="observations" rows="3" maxlength="600" autocomplete="off" autocorrect="off" spellcheck="false" aria-describedby="note-prompt" placeholder="For example: my dad collapsed and isn’t breathing"></textarea>
+    <div class="describe-actions">
+      <button type="submit" class="btn" id="assess">Get next steps</button>
+      <button type="button" class="btn ghost" id="speak-note" aria-pressed="false">Speak instead</button>
     </div>
+    <p class="help-status" id="note-voice-status" role="status"></p>
+    <div class="describe-summary" id="describe-summary" hidden>
+      <p><span class="sr">Your description: </span><span id="summary-text"></span></p>
+      <button type="button" class="btn ghost" id="edit-description">Edit</button>
+    </div>
+  </form>
+
+  <section id="journey" class="journey" aria-labelledby="may-title" aria-live="polite" hidden tabindex="-1"></section>
+
+  <section class="dispatcher-note" aria-labelledby="report-title">
+    <div class="note-header">
+      <h2 id="report-title" tabindex="-1">What to tell 911</h2>
+      <p>Your words above, plus where you are. Read it when 911 asks.</p>
+      <p id="simulated-response" role="status"></p>
+    </div>
+    <label for="landmark">Address or landmark <span>(optional)</span></label>
+    <input id="landmark" type="text" autocomplete="off" autocorrect="off" spellcheck="false">
+    <pre class="note-preview" id="note-preview" aria-label="Your note" hidden></pre>
+    <div class="note-tools">
+      <button type="button" class="btn ghost" id="copy-note">Copy note</button>
+      <button type="button" class="btn ghost" id="clear-note">Clear everything</button>
+      <p class="help-status" id="note-status" role="status"></p>
+    </div>
+    <p class="small">Nothing you type leaves this device. It is cleared when you leave the page.</p>
   </section>
 
-  <div class="help-links">
-    <button type="button" class="btn ghost" id="toggle-practice">Try the practice demo</button>
-    <a href="guide.html" id="practice-guide" hidden>Practise with the talking guide</a>
-    <a href="find.html?item=aed">Find an AED</a>
-    <a href="improve.html">Check first</a>
-  </div>
+  <nav class="help-more" aria-label="More help">
+    <a href="first-aid.html">First-aid cards</a>
+    <a href="tutorial.html">How to use equipment</a>
+    <a href="find.html?item=aed">Find equipment</a>
+    <a href="devices.html">What devices look like</a>
+  </nav>
+  <button type="button" class="practice-entry" id="toggle-practice">Try the practice demo</button>
 </main>
 <script type="module" src="assets/js/help.js"></script>
 </body>

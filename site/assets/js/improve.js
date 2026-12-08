@@ -108,7 +108,7 @@ async function open(){
   if (regional){
     $("people").hidden = true;
     try {
-      const snapshot = await load(`regions/${key}`);
+      const snapshot = await load(`regions/${regional.path ?? key}`);
       if (ticket !== request) return;
       const records = snapshot.records.filter(row => row.kind === "aed");
       state = { key, regional, records, source: snapshot.source };
@@ -144,6 +144,7 @@ function drawState(){
   out.innerHTML = `<div class="verdict"><div class="big">${records.length.toLocaleString()}</div><p>AED records in the state's OpenStreetMap snapshot.</p></div>
     ${records.length ? `<div class="kv"><div><span>No hours listed</span><b class="num">${noHours.length.toLocaleString()}</b><small>${share}% of records</small></div><div><span>Listed 24/7</span><b class="num">${always.toLocaleString()}</b><small>as the source says</small></div></div>` : "<p>No AED rows in this snapshot. The underlying map may be incomplete.</p>"}
     <p class="small">Schedules describe the source. Physical access and opening times still need field checks.</p>
+    ${regional.refresh?.status === "stale" ? '<p class="small">The latest refresh could not replace this snapshot with current data.</p>' : ""}
     ${layer !== "now" ? `<p class="small" style="margin-top:12px">Up to 10 example records near the state's centre.</p><ol class="route">${state.shown.slice(0, 10).map(row =>
       `<li style="--c:${row.hours === "24/7" ? GREEN : row.hours ? GREY : AMBER}"><h4>${esc(row.name || row.where || "Mapped AED")}</h4>${esc(row.hours || "No hours listed")}<br><a class="link" href="field.html#${row.lat},${row.lon}">Record an observation</a></li>`).join("")}</ol>` : ""}
     <p class="small">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ${esc(date ?? "")} · <a href="find.html?area=${encodeURIComponent(key)}&amp;item=aed">Explore this state's AED records</a></p>`;
@@ -167,7 +168,15 @@ function draw(){
       peopleNote = `<div class="kv"><div><span>People in gaps</span><b class="num" data-count="${Math.round(gap)}">${n(gap)}</b><small>over 8 min, of ${n(total)} in the box</small></div><div><span>Partial coverage</span><b class="num">${n(part)}</b><small>4 to 8 min</small></div></div>
         <p class="small">Population: <a href="https://doi.org/10.5258/SOTON/WP00685">WorldPop 2020</a>, 100 m grid, CC BY 4.0. An estimate of where people live, not where they are at night or where arrests happen.</p>`;
     }
-    out.innerHTML = `<div class="verdict"><div class="big">${Math.round(slow*100)}%</div><p>of spots here expect more than 8 minutes to get a defibrillator and bring it back at night.</p><p class="small">Typical spot: ${mid >= 719 ? "12+ minutes" : mins(mid)}. ${inside} devices mapped in the box.</p></div>${peopleNote}`;
+    // The same numbers as the coloured map, as a table for anyone who cannot see the colours.
+    const bands = [["Covered, under 4 min", t => t < 240], ["Partial, 4 to 8 min", t => t >= 240 && t < 480], ["Gap, over 8 min", t => t >= 480]];
+    const rows = bands.map(([name, inBand]) => {
+      const idx = times.map((t, i) => inBand(t) ? i : -1).filter(i => i >= 0);
+      return `<tr><th scope="row">${name}</th><td class="num">${Math.round(100 * idx.length / times.length)}%</td>${pop ? `<td class="num">${n(idx.reduce((a, i) => a + pop[i], 0))}</td>` : ""}</tr>`;
+    }).join("");
+    const table = `<div class="scroll-x"><table class="band-table"><caption>The map as a table: time to get a defibrillator back at night, ${times.length.toLocaleString()} spots 150 m apart</caption>
+      <thead><tr><th scope="col">Time</th><th scope="col">Share of spots</th>${pop ? `<th scope="col">People living there (estimate)</th>` : ""}</tr></thead><tbody>${rows}</tbody></table></div>`;
+    out.innerHTML = `<div class="verdict"><div class="big">${Math.round(slow*100)}%</div><p>of spots here expect more than 8 minutes to get a defibrillator and bring it back at night.</p><p class="small">Typical spot: ${mid >= 719 ? "12+ minutes" : mins(mid)}. ${inside} devices mapped in the box.</p></div>${peopleNote}${table}`;
     return;
   }
   const checking = layer === "check", list = (checking ? state.check : state.open).slice(0, 5);

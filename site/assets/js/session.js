@@ -21,7 +21,7 @@ export const hhmm = t => new Date(t).toLocaleTimeString("en-US", {hour:"2-digit"
 
 /** Plain-text handover. Only what was actually tapped or said, nothing inferred. */
 export function report({started, card, said, log, step, steps}){
-  const lines = ["Fastest Reach guide: notes for emergency responders", "Prototype. Check everything with the person who was there.", ""];
+  const lines = ["Lifegrid guide: notes for emergency responders", "Prototype. Check everything with the person who was there.", ""];
   if (started) lines.push(`Session started ${hhmm(started)}`);
   if (said.length) lines.push(`In the helper's words: "${said[0]}"`);
   if (card) lines.push(`Card followed: ${card}`);

@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { contains, createWalkGraph, metres } from "../site/assets/js/walk.js";
+import { contains, createWalkGraph, metres, WALK_SPEED } from "../site/assets/js/walk.js";
 
 const read = name => JSON.parse(readFileSync(new URL(`../site/data/${name}.json`, import.meta.url)));
 const cases = {
@@ -26,7 +26,7 @@ function compare(key, { region, origins }) {
   const points = new Map();
   for (const row of resource.records) {
     const point = [row.lat, row.lon];
-    if (contains(graph.bounds, point) && !["private", "no"].includes(row.access)) {
+    if (row.kind === "aed" && contains(graph.bounds, point) && !["private", "no"].includes(row.access)) {
       points.set(point.join(","), point);
     }
   }
@@ -56,6 +56,9 @@ function compare(key, { region, origins }) {
   }
   return {
     region,
+    method: "mapped outdoor graph compared with 1.3 × straight-line distance",
+    walkingMetresPerSecond: WALK_SPEED,
+    coverage: "Graph and mapped AED coordinates only. Entrances and physical walk durations are unverified.",
     origins: origins.length,
     originsWithoutSnap,
     candidateCoordinates: candidateCoordinates.length,

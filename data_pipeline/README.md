@@ -57,3 +57,24 @@ node --test tests/*.mjs
 [The region configuration](regions.json) maps each app key to its PBF extract and coverage bounds where clipped. A PBF may be hundreds of megabytes. Keep originals outside the served site and archive them by digest when reproducing a release. The fetch command checks the download, format header and size before replacing the cached file. Snapshot builders write complete files through temporary files. A failed scrape or import leaves the previous snapshot available. Run one writer per output file and review the diff, coordinates and counts before publishing.
 
 Rebuild all three public registry snapshots with `python data_pipeline/build_public_regions.py --fetched-on YYYY-MM-DD`. If you change either DC snapshot, rebuild the dashboard analysis from [the Census ZIP](https://www2.census.gov/programs-surveys/decennial/2020/data/01-Redistricting_File--PL_94-171/District_of_Columbia/dc2020.pl.zip) using `python data_pipeline/build_dc_coverage.py /path/to/dc2020.pl.zip`. Rebuild the index last. The application fetches only the selected snapshots and caches successful loads for offline reuse. [Release coverage and limitations](../research/data-release.md)
+
+## Southern California and staged publication
+
+Reproduce the dated AED scope with the Overpass response archived by its SHA-256. A new Overpass request will use the provider's current map. Keep raw responses outside the served site.
+
+```sh
+python data_pipeline/build_socal_aeds.py --fetched-on 2026-12-07 --raw /path/to/overpass.json
+node data_pipeline/audit_directory.mjs 2026-12-07
+node data_pipeline/compare_walk.mjs
+```
+
+Use each source importer to build candidate files outside the served data directory. Then use the staged publisher on Linux to validate and publish replacements for existing index keys. The file names must match the keys.
+
+```sh
+python data_pipeline/refresh_directory.py publish --checked-on YYYY-MM-DD /staging/us-ca.json /staging/equipment-socal-osm.json
+python data_pipeline/refresh_directory.py rollback MANIFEST_SHA256
+```
+
+A run is bounded by a candidate count and bytes per file. Each valid replacement is stored by content hash. The tool switches the shared index atomically after preparing all candidate results. Failed or stale sources retain an explicit stale state, and a failed region retains its last snapshot. Exit code 2 reports at least one stale region. Retry individual candidates or run the same batch again. The JSON result gives the previous and active manifest hashes. Publish the index and referenced assets as part of the same site deployment and retain the archived manifests and files for rollback.
+
+The index retains existing stable keys. The optional `path` identifies an immutable asset and `refresh` gives its last publication attempt. Keep original region assets intact so older manifests can still resolve them. Run the original index builder on a fresh staging copy when adding sources.

@@ -38,3 +38,7 @@ Device: id, type, lat, lon, source_id, source_url, license, fetched_at, observed
 
 ## Definition of done
 Documented reproducible test command and results, fixtures and failure cases, source rights and attribution, accessible mobile behavior, honest uncertainty, clear prototype status, no regressions; review by other agent and team. Medical content requires instructor review. No invented data, quotes, field observations or results. Preserve original research and version new experiments.
+
+## Current work log
+
+Use the [shared collaboration log](collaboration-log.md) for the integration base, assignments and acceptance evidence.

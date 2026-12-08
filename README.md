@@ -4,11 +4,11 @@ Student project for the 2027 Presidential SI Challenge.
 
 ---
 
-# Fastest Reach
+# Lifegrid
 
 An entry in progress for the Presidential Super Intelligence (SI) Challenge. SI is the challenge's term for AI.
 
-**The nearest defibrillator may be locked.** Fastest Reach estimates which lifesaving item can actually be reached, plans the order to try them, and sends two helpers different ways. Then it works on tomorrow: where help is slow, which device to go and check, and which one to ask to have opened.
+**The nearest defibrillator may be locked.** Lifegrid estimates which lifesaving item can actually be reached, plans the order to try them, and sends two helpers different ways. Then it works on tomorrow: where help is slow, which device to go and check, and which one to ask to have opened.
 
 > A student research prototype. It has not been field verified or used in an emergency, and it has saved no lives. In a real emergency call 911.
 
@@ -18,12 +18,14 @@ An entry in progress for the Presidential Super Intelligence (SI) Challenge. SI 
 python -m http.server 5178 --directory site
 ```
 
-Open http://localhost:5178. The pages load MapLibre GL, the 3D library, fonts and map tiles from the internet. The maps need WebGL; without it they show a notice and the panels still work.
+Open http://localhost:5178. On localhost the call button simulates 911 and never opens a phone app. A public HTTPS deployment enables the live 911 link outside practice mode. Find uses bundled MapLibre and a local overview. OpenStreetMap street tiles and USGS imagery are optional. The list works when the interactive map is unavailable. Downloaded practice cards retain their text and local canvas visuals offline.
 
 | Page | What it does |
 |---|---|
-| Help (front page) | U.S. 911 shortcut, editable dispatcher notes, exact device-label matching, and a separate practice demo |
-| Find equipment | Ten item and place types on real map records, on a tilting 3D map. Planned search order for things you fetch; numbered nearest list for ER, pharmacy and emergency phone. A walking-directions link (OpenStreetMap) is offered for a second person |
+| Help | Describe what’s happening in text or with on-device speech. The emergency action is available immediately. The local assessment can suggest a possible condition or show uncertainty. |
+| AED Map | Search mapped defibrillators by location or browse by area. Other equipment and places are available under a disclosure. |
+| First-aid Cards | Choose a situation such as seizure to read the fixed steps. Practice cards for AEDs, nasal naloxone, tourniquets, life rings and supported EpiPen models include rotatable 3D illustrations. |
+| Devices | Browse or search for emergency equipment by name. See 3D models, mapped locations, and related practice cards. |
 | Community impact | Three layers for defibrillators at night: where help is slow, what to check first, what to open. Counts the people living in slow areas (WorldPop) and can show them as 3D bars |
 | How it works | The idea as a scroll-through street |
 | The kit | The four main items |
@@ -31,9 +33,13 @@ Open http://localhost:5178. The pages load MapLibre GL, the 3D library, fonts an
 | Field check | Record what a team can really reach, and export it |
 | About | The pitch, links to the pages below, limits, related work, SI disclosure |
 
+### First-aid Cards
+
+Open **First-aid Cards** and choose a situation. Steps that mention equipment with mapped listings include a **Find nearest** link. Find keeps the equipment type selected. Choose **Use my location**, enter a city, ZIP or coordinates, or pick a point on the map. Nearby results use access evidence and labeled distance estimates. For **EpiPen or EpiPen Jr**, match both the name and the cap wording, then choose **Full body** in the 3D viewer to see the outer thighs marked on a complete figure. Drag the object to turn it, or use the arrow buttons or keyboard arrow keys. The models and steps are for practice while they await clinical review.
+
 ### Help someone practice demo
 
-From Help, select **Try the practice demo**. Use **Tell 911 what you see** to write observations from the fictional allergy scenario. **Simulate 911 call** opens a practice dispatcher prompt and cannot dial. Use **Show me how to use this** to request an EpiPen card, then choose the exact name and cap wording on the label. The fictional device is **EpiPen Jr** with the clear cap marked **TWIST TO REMOVE CAP**.
+From Help, select **Try the practice demo**. Use **Describe the practice scenario** for the fictional allergy case, or choose the AED or naloxone example to try the description-to-Find handoff. **Simulate 911 call** opens a practice dispatcher prompt and cannot dial. Open **Devices** and choose **Epinephrine auto-injector**, then match the exact name and cap wording on the label. The fictional device is **EpiPen Jr** with the clear cap marked **TWIST TO REMOVE CAP**.
 
 - Voice input requires a browser with on-device Web Speech recognition and an installed U.S. English language pack. Use the text fields and buttons if local speech or microphone access is unavailable. Card read-aloud needs an on-device English voice.
 - Notes, addresses and transcripts stay in the page. They clear when entering or leaving practice or navigating away. The Help page has no field submission, audio recording, or analytics.
@@ -63,9 +69,7 @@ Existing maps and registries, such as PulsePoint, show where devices are. This p
 
 ## Equipment directory
 
-Find includes a dated directory of 58,434 source records across 43 snapshots, plus the earlier model demos. It displays reported access and source attribution. Pedestrian-network estimates are available in parts of Redlands and Washington, DC. [Data coverage and limitations](research/data-release.md) · [Rebuild or refresh the data](data_pipeline/README.md)
-
-Find covers the 50 states, DC, and all five inhabited U.S. territories. Use browser location, a city or a ZIP area. The nationwide directory adds 98,701 source rows for emergency equipment, pharmacies, hospitals and fire/EMS facilities. [Nationwide data sources and methods](research/us-data-release.md)
+Find indexes 165,914 source rows in 217 dated regional snapshots and covers all 50 states, DC, and the five inhabited U.S. territories. It includes city equipment inventories, public-health provider listings, and 208 Southern California OpenStreetMap AED nodes from the December 7 query. Counts are source rows. Access and stock can change, and facility leads are shown separately from equipment. Pedestrian-network estimates cover parts of Redlands and Washington, DC. [Coverage audit](research/directory-audit-2026-12-07.json) · [Source notes](research/equipment-evidence.md) · [Rebuild or refresh the data](data_pipeline/README.md)
 
 ## Results
 
@@ -100,14 +104,14 @@ The site covers all 181,327 defibrillators downloaded on 2026-12-06 (68,153 list
 
 ## Safety choices
 
-- Every page says to call 911 and that this is a prototype.
+- Help labels 911 as the U.S. emergency number and directs users elsewhere to their local emergency number. Practice calls are simulated.
 - First-aid and device cards use fixed, sourced text. The current cards await qualified clinical review and appear only in the practice demo.
 - Card search matches existing names locally, leaves multiple matches for the user to choose from, and requires an exact label selection for auto-injectors. Dispatcher notes never enter card search.
 - An unlisted device is never shown above 75% on the Find page.
 - A lone rescuer is told to start CPR and follow the dispatcher, not go searching.
 - Field records stay in the browser unless exported.
 - The model is used for defibrillators only. Pharmacy and ER points show distance, with a warning, not a search plan.
-- Routes on the map are straight lines and say so. Walking directions are an outside link, marked as for a second person; a lone rescuer is told to stay, call 911 and start CPR.
+- Find labels straight-line distance and outdoor pedestrian estimates. Walking directions send the chosen start and destination to OpenStreetMap only when selected. The help flow keeps dispatcher and stay-with-person guidance visible.
 - The "people in gaps" count is labelled as an estimate of where people live, with its source. No page claims lives saved.
 
 ## Rebuild the numbers

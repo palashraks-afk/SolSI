@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "checkedOn": "2026-12-07",
+  "types": {
+    "public_school": "Public K–12 school",
+    "school": "School",
+    "college": "College or university",
+    "town_hall": "City or town hall",
+    "capitol": "State capitol",
+    "courthouse": "Courthouse",
+    "police": "Police facility",
+    "campground": "Campground",
+    "visitor": "Visitor center",
+    "ranger": "Ranger station",
+    "hospital": "Hospital",
+    "station": "Fire or EMS facility",
+    "pharmacy": "Pharmacy",
+    "library": "Library",
+    "community": "Community center",
+    "clinic": "Clinic",
+    "casino": "Casino",
+    "transit": "Transit station",
+    "gym": "Fitness center",
+    "sports": "Sports venue",
+    "pool": "Pool or water park",
+    "marina": "Marina",
+    "lifeguard": "Lifeguard facility",
+    "beach": "Beach",
+    "rest_area": "Roadside rest area",
+    "airport": "Airport terminal"
+  },
+  "possible": {
+    "aed": {
+      "public_school": "Ask school staff about the campus AED and access.",
+      "school": "Ask school staff about an AED.",
+      "college": "Check campus safety for public-facing AEDs.",
+      "town_hall": "Ask reception about a public AED.",
+      "capitol": "Ask reception or security about an AED.",
+      "courthouse": "Ask security about an AED.",
+      "library": "Ask library staff about an AED.",
+      "community": "Ask facility staff about an AED.",
+      "casino": "Ask security about an AED.",
+      "gym": "Ask staff whether an AED is available and who can access it.",
+      "sports": "Ask venue staff or athletic trainers about an AED.",
+      "pool": "Ask pool staff whether an AED is available.",
+      "transit": "Ask station staff about an AED.",
+      "airport": "Check the airport's terminal AED directory.",
+      "hospital": "Contact the facility or follow the dispatcher."
+    },
+    "naloxone": {
+      "pharmacy": "Ask if naloxone is currently in stock, and ask about cost.",
+      "station": "Ask about a naloxone distribution program. A responder's supply may be restricted.",
+      "hospital": "Ask whether the hospital participates in take-home distribution.",
+      "clinic": "Ask whether this clinic offers take-home naloxone."
+    },
+    "epinephrine": {
+      "public_school": "Ask the school nurse about emergency epinephrine and access rules.",
+      "school": "Ask the school nurse about a school emergency supply.",
+      "hospital": "Follow the dispatcher or contact the facility about emergency care.",
+      "clinic": "Ask staff whether trained clinicians have emergency epinephrine.",
+      "pharmacy": "Call the pharmacy to check availability and prescription fill requirements."
+    },
+    "bleed": {
+      "school": "Ask staff whether a bleeding-control kit is available.",
+      "public_school": "Ask school staff about bleeding-control stations.",
+      "college": "Ask campus safety about bleeding-control kits.",
+      "sports": "Ask venue staff or athletic trainers about a bleeding-control kit.",
+      "airport": "Check with airport operations about trauma-kit locations.",
+      "station": "Ask about public access to bleeding-control kits.",
+      "courthouse": "Ask security whether a trauma kit is present."
+    },
+    "firstaid": {
+      "public_school": "Ask the school office or nurse about a first-aid kit.",
+      "school": "Ask the school office about a first-aid kit.",
+      "college": "Ask campus facilities about first-aid supplies.",
+      "clinic": "Ask about first-aid supplies and access.",
+      "town_hall": "Ask staff about a public-facing first-aid kit.",
+      "library": "Ask library staff about first-aid supplies.",
+      "community": "Ask facility staff about first-aid supplies.",
+      "gym": "Ask staff about a first-aid kit.",
+      "sports": "Ask venue staff about first-aid supplies.",
+      "pool": "Ask the lifeguard or staff about first-aid supplies.",
+      "lifeguard": "Ask lifeguards about their first-aid station.",
+      "ranger": "Ask park staff about first-aid supplies.",
+      "visitor": "Ask visitor-center staff about first-aid supplies.",
+      "campground": "Ask the campground host or operator about first-aid supplies."
+    },
+    "extinguisher": {
+      "public_school": "Ask school staff about equipment and access rules.",
+      "school": "Ask the school office about equipment.",
+      "college": "Ask campus facilities about equipment locations.",
+      "town_hall": "Ask staff about marked fire safety equipment.",
+      "courthouse": "Ask facility staff about equipment locations.",
+      "library": "Ask staff about equipment locations.",
+      "community": "Ask facility staff about equipment locations.",
+      "sports": "Ask venue staff about equipment locations.",
+      "airport": "Ask terminal staff about equipment locations.",
+      "station": "Ask the fire service about public equipment or safety information.",
+      "marina": "Ask marina staff about marked fire safety equipment."
+    },
+    "lifering": {
+      "pool": "Ask staff whether a ring or other rescue flotation is available.",
+      "lifeguard": "Ask lifeguards about throw flotation and safe rescue equipment.",
+      "beach": "Look for a staffed lifeguard station or an identified rescue buoy.",
+      "marina": "Ask about marked rescue flotation on the docks."
+    },
+    "phone": {
+      "college": "Check campus safety for an emergency-phone map.",
+      "transit": "Ask about passenger assistance or emergency call points.",
+      "airport": "Ask about public emergency call points.",
+      "rest_area": "Check whether there is a working emergency call point.",
+      "ranger": "Ask park staff about emergency communication options.",
+      "visitor": "Ask staff where emergency communication is available.",
+      "pool": "Ask pool staff whether a working emergency phone can be accessed."
+    }
+  },
+  "laws": [
+    {
+      "state": "NY",
+      "type": "public_school",
+      "item": "aed",
+      "level": "required",
+      "citation": "New York Education Law § 917",
+      "url": "https://codes.findlaw.com/ny/education-law/edn-sect-917/",
+      "scope": "Covered public education bodies and charter schools must provide and maintain on-site AED equipment in each instructional school facility. Confirm with staff and follow visitor procedures."
+    },
+    {
+      "state": "CA",
+      "type": "public_school",
+      "item": "epinephrine",
+      "level": "required",
+      "citation": "California Education Code § 49414",
+      "url": "https://codes.findlaw.com/ca/education-code/edc-sect-49414/",
+      "scope": "Local educational agencies must provide emergency epinephrine delivery systems at school sites. The law does not establish a specific injector brand, device form, or public access."
+    },
+    {
+      "state": "IL",
+      "type": "public_school",
+      "item": "naloxone",
+      "level": "required",
+      "citation": "105 ILCS 5/22-30",
+      "url": "https://codes.findlaw.com/il/chapter-105-schools/il-st-sect-105-5-22-30/",
+      "scope": "Covered schools must maintain an opioid antagonist, with a reasonable-effort provision during shortages. The exact product, supply and access are unknown."
+    },
+    {
+      "state": "TX",
+      "type": "public_school",
+      "item": "bleed",
+      "level": "required",
+      "citation": "Texas Education Code § 38.030",
+      "url": "https://capitol.texas.gov/tlodocs/86R/billtext/html/HB00496F.htm",
+      "effectiveOn": "2019-06-15",
+      "effectiveDateSource": "https://capitol.texas.gov/BillLookup/History.aspx?LegSess=86R&Bill=HB496",
+      "scope": "School districts and open-enrollment charter schools must provide for campus bleeding-control stations for staff and volunteers. Public access requires checking."
+    },
+    {
+      "state": "TX",
+      "type": "public_school",
+      "item": "aed",
+      "level": "conditional",
+      "citation": "Texas Education Code § 38.017",
+      "url": "https://codes.findlaw.com/tx/education-code/educ-sect-38-017/",
+      "scope": "School district campuses are covered. This listing does not establish district operation or another qualifying status for every school."
+    },
+    {
+      "state": "CA",
+      "type": "public_school",
+      "item": "aed",
+      "level": "conditional",
+      "citation": "California Education Code § 35179.6",
+      "url": "https://codes.findlaw.com/ca/education-code/edc-sect-35179-6/",
+      "scope": "The mandate applies to schools participating in qualifying interscholastic athletics. The facility directory does not include participation."
+    },
+    {
+      "state": "CA",
+      "type": "gym",
+      "item": "aed",
+      "level": "conditional",
+      "citation": "California Health and Safety Code § 104113",
+      "url": "https://codes.findlaw.com/ca/health-and-safety-code/hsc-sect-104113/",
+      "scope": "Qualifying health studios must acquire and maintain an AED. The map category alone does not establish legal coverage, staffed operating hours or access."
+    },
+    {
+      "state": "MA",
+      "type": "gym",
+      "item": "aed",
+      "level": "conditional",
+      "citation": "Massachusetts General Laws ch. 93 § 78A",
+      "url": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXV/Chapter93/Section78A",
+      "scope": "A qualifying health club must have an AED and a provider during staffed business hours. Confirm that this facility is covered and staffed."
+    },
+    {
+      "state": "NY",
+      "type": "gym",
+      "item": "aed",
+      "level": "conditional",
+      "citation": "New York General Business Law § 627-a",
+      "url": "https://codes.findlaw.com/ny/general-business-law/gbs-sect-627-a/",
+      "scope": "The requirement applies to qualifying health clubs with 50 or more members. Membership is not available in this directory."
+    },
+    {
+      "state": "CA",
+      "type": "pool",
+      "item": "lifering",
+      "level": "conditional",
+      "citation": "California Code of Regulations, tit. 22 § 65540(a)",
+      "url": "https://www.law.cornell.edu/regulations/california/22-CCR-65540",
+      "scope": "A covered public pool must have a life ring and rescue pole. An enforcing agent can exempt a qualifying spa from the life-ring requirement."
+    },
+    {
+      "state": "CA",
+      "type": "pool",
+      "item": "firstaid",
+      "level": "conditional",
+      "citation": "California Code of Regulations, tit. 22 § 65540(b)",
+      "url": "https://www.law.cornell.edu/regulations/california/22-CCR-65540",
+      "scope": "The additional first-aid kit requirement applies to public pool areas with lifeguard personnel on duty."
+    },
+    {
+      "state": "CA",
+      "type": "pool",
+      "item": "phone",
+      "level": "conditional",
+      "citation": "California Code of Regulations, tit. 22 § 65540(b)",
+      "url": "https://www.law.cornell.edu/regulations/california/22-CCR-65540",
+      "scope": "The additional operating-telephone requirement applies to public pool areas with lifeguard personnel on duty."
+    }
+  ],
+  "general": {
+    "firstaid": {
+      "citation": "OSHA 29 CFR 1910.151",
+      "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.151",
+      "scope": "Workplace first-aid rules depend on the circumstances. Employee supplies may not be available to visitors."
+    },
+    "extinguisher": {
+      "citation": "OSHA 29 CFR 1910.157",
+      "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.157",
+      "scope": "Portable extinguisher obligations depend on workplace use and evacuation policies. A public lead has no site-specific compliance determination."
+    }
+  }
+}

@@ -10,36 +10,122 @@ export const FC = features => ({ type: "FeatureCollection", features });
 export const point = (pos, props = {}) => ({ type: "Feature", properties: props, geometry: { type: "Point", coordinates: ll(pos) } });
 export const line = (list, props = {}) => ({ type: "Feature", properties: props, geometry: { type: "LineString", coordinates: list.map(ll) } });
 
-/** Shows a calm notice inside the map box when WebGL or the tiles are unavailable. */
-function fail(el, why){
-  el.classList.add("map-off");
-  el.innerHTML = `<div class="map-note"><b>The map could not load.</b><span>${why} The panels still work.</span></div>`;
+const LAND = "./data/map-land.json";
+const LAND_CREDIT = "Natural Earth · U.S. Census Bureau";
+const STREET_CREDIT = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
+const SATELLITE_CREDIT = '<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS The National Map</a>';
+
+function localStyle(localOnly = false) {
+  return {
+    version: 8,
+    sources: {
+      land: { type: "geojson", data: LAND, attribution: LAND_CREDIT },
+      street: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 19, attribution: STREET_CREDIT },
+      satellite: { type: "raster", tiles: ["https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 16, attribution: SATELLITE_CREDIT },
+    },
+    layers: [
+      { id: "overview-water", type: "background", paint: { "background-color": "#b4dbe9" } },
+      { id: "overview-land", type: "fill", source: "land", filter: ["!", ["has", "state"]],
+        paint: { "fill-color": "#dfebc9", "fill-outline-color": "#8ca69a" } },
+      { id: "overview-states", type: "fill", source: "land", filter: ["has", "state"],
+        paint: { "fill-color": "#e8e6bc", "fill-outline-color": "#97a88a" } },
+      { id: "basemap-street", type: "raster", source: "street", layout: { visibility: localOnly ? "none" : "visible" } },
+      { id: "basemap-satellite", type: "raster", source: "satellite", layout: { visibility: "none" } },
+    ],
+  };
 }
 
-/**
- * Creates the map and resolves once its style is ready. Returns null if WebGL or the library is missing.
- * opts: center [lat, lon], zoom, pitch, buildings (adds 3D buildings from OpenMapTiles render_height).
- */
-export function makeMap(el, { center, zoom = 14, pitch = 0, bearing = 0, buildings = true } = {}){
-  if (!window.maplibregl){ fail(el, "The map library did not download."); return { map: null, ready: Promise.resolve(null) }; }
+/** Draw a local geography overview for browsers without WebGL. */
+function fail(el, why) {
+  el.classList.add("map-off");
+  el.style.backgroundColor = "#b4dbe9";
+  el.innerHTML = `<canvas aria-hidden="true" width="900" height="450" class="map-overview"></canvas>
+    <div class="map-note"><b>Interactive map unavailable</b><span>${why} Search and results are still available.</span></div>`;
+  const canvas = el.querySelector("canvas");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  fetch(LAND).then(response => response.json()).then(({ features }) => {
+    ctx.fillStyle = "#dfebc9";
+    ctx.strokeStyle = "#8ca69a";
+    for (const feature of features) {
+      const g = feature.geometry;
+      const polygons = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
+      for (const polygon of polygons) {
+        ctx.beginPath();
+        for (const ring of polygon) {
+          ring.forEach(([lon, lat], index) => {
+            const x = (lon + 180) * 2.5, y = (90 - lat) * 2.5;
+            if (index === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.closePath();
+        }
+        ctx.fill("evenodd");
+        ctx.stroke();
+      }
+    }
+  }).catch(() => {});
+}
+
+export function makeMap(el, { center, zoom = 14, pitch = 0, bearing = 0, buildings = true, raster = false } = {}) {
+  if (!window.maplibregl) {
+    fail(el, "The map library could not load.");
+    return { map: null, ready: Promise.resolve(null) };
+  }
   let map;
   try {
-    map = new maplibregl.Map({ container: el, style: STYLE, center: ll(center), zoom, pitch, bearing, maxPitch: 70,
-      attributionControl: { compact: true }, fadeDuration: ms(250), dragRotate: true, touchPitch: true });
-  } catch { fail(el, "This browser has WebGL turned off."); return { map: null, ready: Promise.resolve(null) }; }
-  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
-  map.scrollZoom.setWheelZoomRate(1/300);
-  const ready = new Promise(resolve => {
-    let done = false;
-    map.once("load", () => {
-      done = true;
-      tone(map);
-      if (buildings) addBuildings(map);
-      resolve(map);
+    map = new maplibregl.Map({
+      container: el, style: raster ? localStyle(true) : STYLE, center: ll(center), zoom, pitch, bearing, maxPitch: 70,
+      attributionControl: { compact: true }, fadeDuration: ms(250), dragRotate: true, touchPitch: true,
     });
-    map.on("error", e => { if (!done && /style|Failed to fetch|NetworkError/i.test(String(e?.error?.message))){ done = true; fail(el, "The map tiles did not download. Check the connection."); resolve(null); } });
+  } catch {
+    fail(el, "This browser could not start WebGL.");
+    return { map: null, ready: Promise.resolve(null) };
+  }
+  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
+  map.scrollZoom.setWheelZoomRate(1 / 300);
+  const ready = new Promise(resolve => {
+    let settled = false, fallback = raster, timer;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (!fallback) {
+        tone(map);
+        if (buildings) addBuildings(map);
+      }
+      resolve(map);
+    };
+    const useFallback = () => {
+      if (fallback || settled) return;
+      fallback = true;
+      map.setStyle(localStyle());
+    };
+    map.on("style.load", finish);
+    map.on("error", event => {
+      if (!settled && /style|Failed to fetch|NetworkError|403/i.test(String(event?.error?.message))) useFallback();
+    });
+    if (!raster) timer = setTimeout(useFallback, 3500);
   });
   return { map, ready };
+}
+
+export function basemapControl(map) {
+  if (!map.getLayer("basemap-street")) return;
+  const box = document.createElement("div");
+  box.className = "maplibregl-ctrl maplibregl-ctrl-group basemap-control";
+  const select = document.createElement("select");
+  select.setAttribute("aria-label", "Map detail. Online maps share the viewed area with the tile provider.");
+  select.append(new Option("Local overview", "local"), new Option("Online streets (OSM)", "street"),
+    new Option("Online imagery (USGS)", "satellite"));
+  select.addEventListener("change", () => {
+    for (const kind of ["street", "satellite"]) {
+      map.setLayoutProperty("basemap-" + kind, "visibility", select.value === kind ? "visible" : "none");
+    }
+    // Pages can restyle their own layers for imagery (for example stronger outlines on dots).
+    map.fire("basemap", { satellite: select.value === "satellite" });
+  });
+  box.append(select);
+  map.addControl({ onAdd: () => box, onRemove: () => box.remove() }, "top-right");
 }
 
 /** Warmer water and parks, quieter labels, in line with the site's palette. */

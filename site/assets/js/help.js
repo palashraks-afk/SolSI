@@ -1,308 +1,246 @@
 import { shell } from "./shell.js";
-import { ITEMS } from "./icons.js";
-import { matchCardNames } from "./match.js";
-import { DEVICES, FIRST_AID, canShowCard, isApproved } from "./help-cards.js";
+import { FIRST_AID } from "./help-cards.js";
 import { bindDictation } from "./help-speech.js";
+import { icon } from "./icons.js";
+import { assess, emergencyFirst, equipmentLinks } from "./assessment.js";
+import { handoverNote, journeyPlan, PRACTICE_SCENARIOS } from "./journey.js";
+
+const oldCard = location.hash.slice(1);
+if (oldCard === "epinephrine") location.replace("devices.html#epinephrine");
+else if (Object.hasOwn(FIRST_AID, oldCard)) location.replace("first-aid.html#" + oldCard);
 
 shell("index.html");
-
 const $ = id => document.getElementById(id);
-const report = $("report-title").querySelector("button");
-const device = $("device-title").querySelector("button");
 const note = $("observations");
-const locationField = $("landmark");
-const request = $("card-request");
-const result = $("card-result");
-const picker = $("device-picker");
-const modelGroup = $("models");
-const choices = $("card-choices");
-const library = $("practice-library");
-const matchStatus = $("match-status");
-const practiceToggle = $("toggle-practice");
+const address = $("landmark");
+const voiceStatus = $("note-voice-status");
+const journey = $("journey");
+const liveLink = $("live-911-link");
+const canDial = liveLink.hasAttribute("href");
+const PRACTICE_RETURN = "fr-practice-example-v1";
+let inPractice = false;
+let lastPlan = null;
+let breathing;
+let revision = 0;
 
-let practice = false;
-let beat = null;
-let audio = null;
-let reading = null;
+const esc = value => String(value).replace(/[&<>"']/g, ch =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+const who = () => document.querySelector('input[name="who"]:checked').value;
+const stopNote = bindDictation({ button: $("speak-note"), field: note, status: voiceStatus,
+  append: true, onText: noteChanged });
 
-function stopAudio() {
-  clearInterval(beat);
-  beat = null;
-  if (reading) {
-    reading = null;
-    window.speechSynthesis?.cancel();
-  }
-  const beatButton = $("practice-beat");
-  if (beatButton) {
-    beatButton.textContent = "Start 110 beat";
-    $("practice-pulse").hidden = true;
-  }
-  const readButton = $("read-card");
-  if (readButton) readButton.textContent = "Read aloud";
+function updateCallButton() {
+  const live = canDial && !inPractice;
+  if (live) liveLink.setAttribute("href", "tel:911");
+  else liveLink.removeAttribute("href");
+  $("real-call").hidden = !live;
+  $("practice-call").hidden = live;
+  $("simulation-label").textContent = inPractice ? "Practice only. This button cannot dial." : "Demo mode. This button cannot dial.";
 }
 
-function resetCard() {
-  stopAudio();
-  result.replaceChildren();
-  picker.hidden = true;
-  for (const button of document.querySelectorAll("#card-choices button, #models button, #legacy-cards button")) {
-    button.setAttribute("aria-pressed", "false");
-  }
-}
-
-function choice(box, title, action, subtitle) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "btn ghost";
-  button.textContent = title;
-  button.setAttribute("aria-pressed", "false");
-  if (subtitle) {
-    const line = document.createElement("span");
-    line.className = "model-label";
-    line.textContent = subtitle;
-    button.append(line);
-  }
-  button.addEventListener("click", () => {
-    cancelSpeech();
-    action(button);
-  });
-  box.append(button);
-  return button;
-}
-
-function showMessage(title, description, moveFocus = true) {
-  result.innerHTML = `<article class="steps" style="--c:#0F172A"><h3 tabindex="-1"></h3><p></p></article>`;
-  const heading = result.querySelector("h3");
-  heading.textContent = title;
-  result.querySelector("p").textContent = description;
-  if (moveFocus) heading.focus();
-}
-
-function readCard(card) {
-  const speech = window.speechSynthesis;
-  const status = $("read-status");
-  if (reading) {
-    stopAudio();
-    return;
-  }
-  const voice = speech?.getVoices().find(candidate => candidate.localService && /^en\b/i.test(candidate.lang));
-  if (!voice || !window.SpeechSynthesisUtterance) {
-    status.textContent = "An on-device read-aloud voice is unavailable. The card text is above.";
-    return;
-  }
-  stopAudio();
-  status.textContent = "";
-  const prefix = practice ? "Practice only. Awaiting clinical review where marked. " : "Follow the dispatcher’s instructions first. ";
-  const utterance = new SpeechSynthesisUtterance(prefix + card.title + ". " + card.steps.join(" "));
-  utterance.voice = voice;
-  reading = utterance;
-  $("read-card").textContent = "Stop reading";
-  utterance.onend = utterance.onerror = () => {
-    if (reading !== utterance) return;
-    reading = null;
-    $("read-card").textContent = "Read aloud";
-  };
-  speech.speak(utterance);
-}
-
-function toggleBeat(button, pulse) {
-  if (beat) {
-    stopAudio();
-    return;
-  }
-  stopAudio();
-  audio ??= new AudioContext();
-  button.textContent = "Stop beat";
-  pulse.hidden = false;
-  beat = setInterval(() => {
-    const oscillator = audio.createOscillator(), gain = audio.createGain();
-    oscillator.frequency.value = 880;
-    gain.gain.setValueAtTime(.25, audio.currentTime);
-    gain.gain.exponentialRampToValueAtTime(.001, audio.currentTime + .08);
-    oscillator.connect(gain).connect(audio.destination);
-    oscillator.start();
-    oscillator.stop(audio.currentTime + .09);
-  }, 60000 / 110);
-}
-
-function showCard(key, card, selection) {
-  stopAudio();
-  for (const button of document.querySelectorAll("#models button, #legacy-cards button")) {
-    button.setAttribute("aria-pressed", String(button === selection));
-  }
-  if (!canShowCard(card, practice)) {
-    showMessage(card.title, "This card is awaiting clinical review and is available in the practice demo. In an emergency, follow the dispatcher and check the instructions printed on the device.");
-    return;
-  }
-
-  const review = isApproved(card)
-    ? `Clinically reviewed on ${card.review.date}.`
-    : "Awaiting clinical review. Practice only.";
-  const illustration = card.illustration ? `<figure class="device-figure">
-    <span class="outer-thigh" aria-hidden="true"></span><figcaption>${card.illustration}</figcaption>
-    </figure>` : "";
-  const beatControls = practice && card.beat ? `<button type="button" class="btn" id="practice-beat">Start 110 beat</button>
-    <span id="practice-pulse" class="pulse" hidden aria-hidden="true"></span>` : "";
-  result.innerHTML = `<article class="steps" style="--c:${ITEMS[key]?.color ?? "#0F766E"}">
-    <h3 tabindex="-1">${card.title}</h3>
-    ${card.model ? `<p>${card.model}</p>` : ""}
-    <p class="small">${review}</p>
-    ${illustration}
-    <ol>${card.steps.map(step => `<li>${step}</li>`).join("")}</ol>
-    <div class="row"><button type="button" class="btn" id="read-card">Read aloud</button>${beatControls}</div>
-    <p id="read-status" class="read-status" role="status"></p>
-    <p class="small">Source ${card.sources.map(([name, url]) => `<a href="${url}">${name}</a>`).join(" · ")}</p>
-    </article>`;
-  $("read-card").addEventListener("click", () => readCard(card));
-  $("practice-beat")?.addEventListener("click", event => toggleBeat(event.currentTarget, $("practice-pulse")));
-  result.querySelector("h3").focus();
-}
-
-function unknownDevice(selection) {
-  resetCard();
-  selection.setAttribute("aria-pressed", "true");
-  showMessage("No exact device match", "Check the name and instructions printed on the device. Tell the dispatcher what the label says and follow their instructions.");
-}
-
-function openPicker(moveFocus) {
-  resetCard();
-  familyChoice.setAttribute("aria-pressed", "true");
-  picker.hidden = false;
-  if (moveFocus) $("device-picker-title").focus();
-}
-
-const familyChoice = choice(choices, "EpiPen or EpiPen Jr", () => openPicker(true));
-choice(choices, "Other device or unsure", unknownDevice);
-for (const [key, card] of Object.entries(DEVICES)) {
-  choice(modelGroup, card.title, button => showCard(key, card, button), card.model);
-}
-choice(modelGroup, "Different model, trainer, or unsure", button => {
-  for (const model of modelGroup.children) model.setAttribute("aria-pressed", String(model === button));
-  showMessage("No exact device match", "Check the name and instructions printed on the device. Tell the dispatcher what the label says and follow their instructions.");
-});
-const firstAidChoices = new Map();
-for (const [key, card] of Object.entries(FIRST_AID)) {
-  firstAidChoices.set(key, choice($("legacy-cards"), card.title, button => showCard(key, card, button)));
-}
-const reviewedChoices = new Map();
-for (const [key, card] of Object.entries(FIRST_AID)) {
-  if (isApproved(card)) reviewedChoices.set(key, choice(choices, card.title, button => showCard(key, card, button)));
-}
-
-function findCard({ uncertain = false, moveFocus = false } = {}) {
-  resetCard();
-  if (uncertain) {
-    matchStatus.textContent = "Check the transcript above or choose a card below.";
-    return;
-  }
-  const matches = matchCardNames(request.value);
-  if (matches.length === 1 && matches[0] === "epinephrine") {
-    matchStatus.textContent = "One card family found. Choose the exact model.";
-    openPicker(moveFocus);
-    return;
-  }
-  const visible = practice ? firstAidChoices : reviewedChoices;
-  if (matches.includes("epinephrine")) familyChoice.setAttribute("aria-pressed", "true");
-  for (const key of matches) visible.get(key)?.setAttribute("aria-pressed", "true");
-  if (practice && matches.some(key => firstAidChoices.has(key))) library.open = true;
-  if (matches.length > 1) {
-    matchStatus.textContent = "More than one card could match. Edit your request or choose a card manually.";
-  } else if (visible.has(matches[0])) {
-    matchStatus.textContent = "A card name matched. Select the highlighted choice to open it.";
-  } else if (matches.length) {
-    matchStatus.textContent = "That card is awaiting clinical review and is available in the practice demo.";
-  } else {
-    matchStatus.textContent = "No card name matched. Edit your request or use the choices below.";
-  }
-}
-
-const stopNote = bindDictation({ button: $("speak-note"), field: note, status: $("note-voice-status"), append: true });
-const stopRequest = bindDictation({
-  button: $("speak-request"), field: request, status: $("request-voice-status"),
-  onText: ({ uncertain }) => findCard({ uncertain }),
-});
-
-function cancelSpeech() {
+function stopVoice() {
   stopNote();
-  stopRequest();
-  for (const id of ["note-voice-status", "request-voice-status"]) {
-    const status = $(id);
-    if (status.textContent.startsWith("Listening")) status.textContent = "";
-  }
-  stopAudio();
+  if (voiceStatus.textContent.startsWith("Listening")) voiceStatus.textContent = "";
 }
 
-function setPath(active) {
-  cancelSpeech();
-  for (const button of [report, device]) {
-    const expanded = button === active;
-    button.setAttribute("aria-expanded", String(expanded));
-    $(button.getAttribute("aria-controls")).hidden = !expanded;
+function equipmentCard(item, sample) {
+  const links = equipmentLinks(item.key);
+  const tutorial = new URLSearchParams({ from: "help" });
+  if (inPractice) tutorial.set("practice", "1");
+  if (item.tutorialId) tutorial.set("approved", item.tutorialId);
+  const find = links.find + "&" + tutorial.toString();
+  return `<li class="kit-item">
+    <div class="kit-head"><span class="kit-icon" aria-hidden="true">${icon(item.key, 28)}</span><h3>${esc(item.name)}</h3></div>
+    ${item.exactLabel ? '<p class="kit-note">Match the name and cap wording on the label.</p>' : ""}
+    <p class="kit-lone">${sample ? "Fictional example. Use the directory for practice." : "Stay with the person. A second helper can use the directory."}</p>
+    <div class="kit-actions">
+      <a class="btn" href="tutorial.html?${esc(tutorial)}#${item.key}">How to use it</a>
+      <a class="btn ghost" href="${esc(find)}">Find nearby listings</a>
+    </div>
+    <p class="small">Choose a starting point or use your location on the map page.</p>
+  </li>`;
+}
+
+function compact(on) {
+  $("describe").classList.toggle("assessed", on);
+  $("describe-summary").hidden = !on;
+  $("summary-text").textContent = note.value.trim() || "Practice example";
+}
+
+function render(plan, { focus = true } = {}) {
+  lastPlan = plan;
+  if (!plan || plan.level === "empty") {
+    journey.hidden = true;
+    journey.replaceChildren();
+    compact(false);
+    return;
   }
+  compact(true);
+  const title = plan.condition?.label ?? (
+    plan.status === "checking" ? "Checking on this device" :
+    plan.status === "unavailable" ? "Automatic check unavailable" :
+    plan.level === "call" ? "This could be life-threatening" : "There isn’t enough information to tell"
+  );
+  const equipmentNote = plan.level === "call" ? "The dispatcher can tell you what to use." :
+    "Follow the dispatcher if you call. You can also browse the directory or practice cards.";
+  journey.className = `journey level-${plan.level}`;
+  journey.innerHTML = `
+    <div class="jr-block jr-now" tabindex="-1" role="group" aria-labelledby="jr-now-label">
+      <p class="jr-label" id="jr-now-label">Do this now</p>
+      <ol>${plan.doNow.map(line => `<li>${esc(line)}</li>`).join("")}</ol>
+    </div>
+    <div class="jr-block jr-may">
+      <p class="jr-label">What it may be</p>
+      <h2 id="may-title" tabindex="-1">${esc(title)}</h2>
+      ${plan.condition ? `<p class="jr-why">${esc(plan.condition.reason)}.</p>` : ""}
+      ${plan.question ? `<div class="jr-question" role="group" aria-labelledby="jr-q"><p id="jr-q">${esc(plan.question.text)}</p>
+        <div class="help-choices">${plan.question.options.map(option =>
+          `<button type="button" class="btn ghost" data-breathing="${option.value}">${esc(option.label)}</button>`).join("")}</div></div>` : ""}
+      <p class="jr-hedge">The on-device check can miss or misread symptoms. Follow emergency guidance when someone may be in danger.</p>
+    </div>
+    <div class="jr-block jr-kit">
+      <p class="jr-label">Equipment</p>
+      ${plan.equipment ? `<ul class="kit-list">${equipmentCard(plan.equipment, plan.practiceExample)}</ul>`
+        : `<p>${equipmentNote}</p><p class="small"><a href="find.html">Browse equipment</a> · <a href="tutorial.html?practice=1">Explore practice tutorials</a></p>`}
+    </div>
+    <button type="button" class="btn ghost jr-restart" id="start-over">Describe something else</button>`;
+  journey.hidden = false;
+  for (const button of journey.querySelectorAll("[data-breathing]")) {
+    button.addEventListener("click", () => { breathing = button.dataset.breathing; runAssessment(); });
+  }
+  $("start-over").addEventListener("click", () => { clearPrivateFields(); note.focus(); });
+  if (focus) (plan.level === "call" ? journey.querySelector(".jr-now") : $("may-title")).focus();
+}
+
+async function runAssessment(practiceItem) {
+  stopVoice();
+  const description = note.value;
+  const speaker = who();
+  const ticket = ++revision;
+  updatePreview();
+  if (!description.trim()) {
+    voiceStatus.textContent = "Describe what’s happening first. You can call for help with the field blank.";
+    note.focus();
+    return;
+  }
+  const context = { speaker };
+  const options = { who: speaker, breathing, practiceItem: inPractice ? practiceItem : null };
+  render(journeyPlan(emergencyFirst(description, context), { ...options, waiting: true, practiceItem: null }), { focus: false });
+  const result = await assess(description, context);
+  if (ticket !== revision || description !== note.value) return;
+  render(journeyPlan(result, options));
+}
+
+function updatePreview() {
+  const text = handoverNote(note.value, address.value);
+  $("note-preview").textContent = text;
+  $("note-preview").hidden = !text;
+}
+
+function noteChanged() {
+  revision += 1;
+  breathing = undefined;
+  render(null);
+  updatePreview();
+  updateReturn();
+}
+
+function updateReturn(category) {
+  try {
+    if (category) sessionStorage.setItem(PRACTICE_RETURN, category);
+    else sessionStorage.removeItem(PRACTICE_RETURN);
+    sessionStorage.removeItem("fr-journey");
+  } catch {}
 }
 
 function clearPrivateFields() {
-  cancelSpeech();
-  for (const field of [note, locationField, request]) field.value = "";
-  for (const id of ["note-voice-status", "request-voice-status", "match-status"]) $(id).textContent = "";
-  resetCard();
+  stopVoice();
+  note.value = "";
+  address.value = "";
+  voiceStatus.textContent = "";
+  $("note-status").textContent = "";
+  noteChanged();
 }
 
 function setPractice(enabled) {
   clearPrivateFields();
-  const bystander = document.querySelector('input[value="bystander"]');
-  bystander.checked = true;
-  bystander.dispatchEvent(new Event("change", { bubbles: true }));
-  practice = enabled;
-  document.body.classList.toggle("help-practice", practice);
-  $("real-call").hidden = practice;
-  $("practice-call").hidden = !practice;
-  $("practice-scenario").hidden = !practice;
+  inPractice = enabled;
+  document.body.classList.toggle("help-practice", enabled);
+  updateCallButton();
+  $("practice-scenario").hidden = !enabled;
   $("simulated-response").textContent = "";
-  library.hidden = !practice;
-  library.open = false;
-  practiceToggle.textContent = practice ? "Exit practice demo" : "Try the practice demo";
-  $("practice-guide").hidden = !practice;
-  $("help-title").textContent = practice ? "Practice demo" : "Help someone";
-  setPath(null);
+  $("toggle-practice").hidden = enabled;
+  $("exit-practice").hidden = !enabled;
+  $("help-title").textContent = enabled ? "Practice demo" : "Describe what’s happening";
+  $("report-title").textContent = enabled ? "Practice dispatcher note" : "What to tell 911";
+  $("call-first").textContent = enabled ? "Try a fictional situation." : "If someone could be in danger, call first. Follow the dispatcher.";
   $("help-title").focus();
 }
 
-for (const button of [report, device]) {
-  button.addEventListener("click", () => setPath(button.getAttribute("aria-expanded") === "true" ? null : button));
+function showSample(key) {
+  if (!inPractice || !Object.hasOwn(PRACTICE_SCENARIOS, key)) return;
+  note.value = PRACTICE_SCENARIOS[key];
+  document.querySelector('input[name="who"][value="bystander"]').checked = true;
+  $("note-prompt").textContent = "Use your own words for what you see or hear.";
+  breathing = undefined;
+  updateReturn(key);
+  runAssessment(key);
 }
-document.querySelector("fieldset").addEventListener("change", event => {
-  $("note-prompt").textContent = event.target.value === "self"
-    ? "Describe what you feel in your own words. Leave unknown details blank."
-    : "Describe what you see or hear in your own words. Leave unknown details blank.";
+
+updateCallButton();
+liveLink.addEventListener("click", stopVoice);
+$("simulate-call").addEventListener("click", () => {
+  $("simulated-response").textContent = inPractice
+    ? "Practice dispatcher: Where are you, and what is happening?"
+    : "Simulated call. No call was placed.";
+  stopVoice();
+  $("report-title").focus();
 });
-$("search-cards").addEventListener("click", () => {
-  stopRequest();
-  findCard({ moveFocus: true });
+$("describe").addEventListener("submit", event => { event.preventDefault(); breathing = undefined; updateReturn(); runAssessment(); });
+note.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); $("describe").requestSubmit(); }
 });
-request.addEventListener("keydown", event => {
-  if (event.key === "Enter" && !event.isComposing) {
-    event.preventDefault();
-    $("search-cards").click();
+note.addEventListener("input", noteChanged);
+address.addEventListener("input", updatePreview);
+for (const radio of document.querySelectorAll('input[name="who"]')) radio.addEventListener("change", () => {
+  const hadResult = Boolean(lastPlan);
+  $("note-prompt").textContent = who() === "self" ? "Describe what you feel in your own words." : "Use your own words for what you see or hear.";
+  noteChanged();
+  if (hadResult && note.value.trim()) runAssessment();
+});
+$("copy-note").addEventListener("click", async () => {
+  const text = handoverNote(note.value, address.value);
+  if (!text) { $("note-status").textContent = "The note is empty. Describe what is happening above."; return; }
+  try { await navigator.clipboard.writeText(text); $("note-status").textContent = "Copied."; }
+  catch {
+    const range = document.createRange();
+    range.selectNodeContents($("note-preview"));
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+    $("note-status").textContent = "Selected. Copy it with your device’s copy command.";
   }
 });
-request.addEventListener("input", () => {
-  resetCard();
-  matchStatus.textContent = "";
-});
-$("real-call").querySelector("a").addEventListener("click", cancelSpeech);
-$("simulate-call").addEventListener("click", () => {
-  $("simulated-response").textContent = "Practice dispatcher: Where are you, and what is happening? Read your note when you’re ready.";
-  setPath(report);
-  report.focus();
-});
-practiceToggle.addEventListener("click", () => setPractice(!practice));
-document.addEventListener("visibilitychange", () => { if (document.hidden) cancelSpeech(); });
-window.addEventListener("pagehide", clearPrivateFields);
-
-// Historical Help anchors can open the chooser, with instructions behind the same review gate.
-const oldCard = location.hash.slice(1);
-if (oldCard === "epinephrine" || Object.hasOwn(FIRST_AID, oldCard)) {
-  setPath(device);
-  if (oldCard === "epinephrine") openPicker(false);
+$("edit-description").addEventListener("click", () => { noteChanged(); note.focus(); });
+$("clear-note").addEventListener("click", () => { clearPrivateFields(); $("note-status").textContent = "Cleared."; note.focus(); });
+$("toggle-practice").addEventListener("click", () => setPractice(true));
+$("exit-practice").addEventListener("click", () => setPractice(false));
+for (const button of document.querySelectorAll("[data-sample]")) {
+  button.addEventListener("click", () => showSample(button.dataset.sample));
 }
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopVoice(); });
+window.addEventListener("pagehide", () => {
+  stopVoice();
+  revision += 1;
+  note.value = "";
+  address.value = "";
+  updatePreview();
+  render(null);
+});
+
+try {
+  sessionStorage.removeItem("fr-journey");
+  if (location.hash === "#journey") {
+    const sample = sessionStorage.getItem(PRACTICE_RETURN);
+    if (Object.hasOwn(PRACTICE_SCENARIOS, sample)) { setPractice(true); showSample(sample); }
+  } else updateReturn();
+} catch {}
