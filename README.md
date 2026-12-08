@@ -4,11 +4,11 @@ Student project for the 2027 Presidential SI Challenge.
 
 ---
 
-# Fastest Reach
+# Lifegrid
 
 An entry in progress for the Presidential Super Intelligence (SI) Challenge. SI is the challenge's term for AI.
 
-**The nearest defibrillator may be locked.** Fastest Reach estimates which lifesaving item can actually be reached, plans the order to try them, and sends two helpers different ways. Then it works on tomorrow: where help is slow, which device to go and check, and which one to ask to have opened.
+**The nearest defibrillator may be locked.** Lifegrid estimates which lifesaving item can actually be reached, plans the order to try them, and sends two helpers different ways. Then it works on tomorrow: where help is slow, which device to go and check, and which one to ask to have opened.
 
 > A student research prototype. It has not been field verified or used in an emergency, and it has saved no lives. In a real emergency call 911.
 

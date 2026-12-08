@@ -322,7 +322,7 @@ function updateFinderHeading() {
   const name = lookupNames[state.item] ?? ITEMS[state.item].name.toLowerCase();
   const title = state.item === "aed" && !nearestLookup ? "AED map" : "Find " + name;
   $("finder-heading").textContent = title;
-  document.title = title + " | Fastest Reach";
+  document.title = title + " | Lifegrid";
   $("finder-intro").textContent = "Search by city, ZIP, coordinates or device location. Check the source and access before relying on a listing.";
   $("lookup-next").hidden = !nearestLookup;
 }
@@ -399,7 +399,7 @@ async function sharePlace(row) {
   const lat = row.lat.toFixed(5), lon = row.lon.toFixed(5);
   const url = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=19/${lat}/${lon}`;
   const what = ITEMS[state.item].name;
-  const text = [what, row.name, row.where].filter(Boolean).join(" · ") + ". Mapped point from Fastest Reach. Access and hours may have changed.";
+  const text = [what, row.name, row.where].filter(Boolean).join(" · ") + ". Mapped point from Lifegrid. Access and hours may have changed.";
   const status = $("share-status");
   if (navigator.share) {
     try { await navigator.share({ title: what, text, url }); status.textContent = "Shared. Your location was not included."; return; }
@@ -473,7 +473,7 @@ function modelDemo(rows) {
   state.routes = { usual, ours };
   compare.hidden = false;
   compare.innerHTML = `<span class="cl">Expected time to get one back</span>
-    <div class="opt rec"><span style="color:${C.plan}">${I.walk}</span><div><b>Fastest Reach plan${state.helpers === 2 ? ", split" : ""}</b><span class="num">${mins(b)}</span></div></div>
+    <div class="opt rec"><span style="color:${C.plan}">${I.walk}</span><div><b>Lifegrid plan${state.helpers === 2 ? ", split" : ""}</b><span class="num">${mins(b)}</span></div></div>
     <div class="opt"><span style="color:${C.near}">${I.walk}</span><div><b>${state.helpers === 2 ? "Both to nearest" : "Nearest first"}</b><span class="num">${mins(a)}</span></div></div>
     <p class="note">${gain > 5 ? `<b>${Math.round(gain)} s sooner</b> on average, if the estimates are right.` : "Here nearest-first is just as good."} A simulation. Lines are straight, not walking paths.</p>`;
   const thin = devices.length < 10 ? `<p class="small"><b>Only ${devices.length} ${devices.length === 1 ? "device is" : "devices are"} mapped here.</b> Real devices are probably missing. <a href="field.html">Add checked ones.</a></p>` : "";
