@@ -178,7 +178,7 @@ function open() {
   const key = location.hash.slice(1);
   const t = Object.hasOwn(TUTORIALS, key) ? TUTORIALS[key] : null;
   $("tutorial-title").textContent = t ? `How to use it: ${t.name}` : "How to use it";
-  document.title = `${t ? t.name + " · " : ""}How to use it | Fastest Reach`;
+  document.title = `${t ? t.name + " · " : ""}How to use it | Lifegrid`;
   $("tutorial-mode").textContent = practice ? "Practice demo. Not for emergencies." : "Call first. Follow the dispatcher.";
   const findLink = $("tutorial-find");
   findLink.hidden = !t || from === "find";
