@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Field check: Fastest Reach</title>
+<title>Field check: Lifegrid</title>
 <link rel="icon" href="assets/logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
@@ -12,13 +12,22 @@
 <main class="finder">
   <div class="panel">
     <h1>Field check</h1>
-    <p class="small">For your team. Click the map where you saw an item, record what you found, then export the file. Entries stay in this browser. Only visit places you are allowed in, and record no names or health details.</p>
+    <p class="small">For your team. Entries stay in this browser. Only visit places you are allowed in, and record no names or health details.</p>
+    <ol class="field-steps">
+      <li><b>Choose the spot.</b> Tap the map, use your location while standing at the item, or type coordinates.</li>
+      <li><b>Record what you found.</b> Could you reach it right then? What hours are posted?</li>
+      <li><b>Export the file</b> and send it to your team lead. Nothing is uploaded for you.</li>
+    </ol>
     <form id="form">
       <label class="f" for="kind">Item</label><select id="kind"><option value="aed">Defibrillator (AED)</option><option value="naloxone">Naloxone</option><option value="epinephrine">Epinephrine pen</option><option value="bleed">Bleeding control kit</option><option value="firstaid">First-aid kit</option><option value="extinguisher">Fire extinguisher</option><option value="lifering">Life ring</option><option value="phone">Emergency phone</option><option value="er">Emergency room entrance</option><option value="pharmacy">Pharmacy</option></select>
       <label class="f" for="reach">Could you reach it?</label><select id="reach"><option value="yes">Yes, right then</option><option value="staff">Only by asking staff</option><option value="locked">No, locked or closed</option><option value="missing">Not there</option></select>
       <label class="f" for="hours">Posted hours</label><input id="hours" placeholder="24/7, or Mo-Fr 08:00-16:00">
       <label class="f" for="where">Where exactly</label><input id="where" maxlength="120" placeholder="Inside main entrance, left wall">
-      <p class="small" id="spot">No spot chosen yet.</p>
+      <p class="f">Spot</p>
+      <div class="row spot-tools"><button type="button" class="btn ghost" id="spot-here">Use my location</button><button type="button" class="btn ghost" id="spot-centre" hidden>Use map centre</button></div>
+      <label class="sr" for="spot-typed">Coordinates, latitude then longitude</label>
+      <div class="searchbox"><input id="spot-typed" placeholder="Or type: 34.05560, -117.18250" inputmode="decimal" autocomplete="off"><button type="button" class="btn" id="spot-set">Set</button></div>
+      <p class="small" id="spot" role="status">No spot chosen yet.</p>
       <button class="btn" id="add" disabled>Add record</button>
     </form>
     <div class="row"><button class="btn ghost" id="export">Export file</button><label class="btn ghost">Import file<input type="file" id="import" accept=".json,.geojson" hidden></label></div>

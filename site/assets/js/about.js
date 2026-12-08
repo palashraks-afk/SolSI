@@ -61,7 +61,7 @@ const acc = model?.rows ? (model.rows[1].balanced_accuracy*100).toFixed(1) + "%"
 const rows = model?.labelled ? model.labelled.toLocaleString("en-US") : "–";
 // owner, colour, x, y, width, height (percent of the board), style, contents
 const PARTS = [
-  ["Data","#2456C9",0,0,100,13,"bar",`${MARK}<b>Fastest Reach</b><span>Find</span><span>Steps</span><span>Field check</span>`],
+  ["Data","#2456C9",0,0,100,13,"bar",`${MARK}<b>Lifegrid</b><span>Find</span><span>Steps</span><span>Field check</span>`],
   ["Route","#15803D",34,16,66,84,"mapbox",`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice"><path d="M0 70H400M0 190H400M90 0V300M260 0V300" stroke="#fff" stroke-width="12" fill="none"/><path d="M200 150L120 120" stroke="#DC2626" stroke-width="6"/><path d="M200 150L300 215" stroke="#2456C9" stroke-width="6" stroke-dasharray="3 12" stroke-linecap="round"/><circle cx="200" cy="150" r="13" fill="#0F172A"/><circle cx="120" cy="120" r="10" fill="#C98A0B"/><circle cx="300" cy="215" r="10" fill="#15803D"/><circle cx="170" cy="230" r="8" fill="#7D838A"/><circle cx="320" cy="70" r="8" fill="#7D838A"/></svg>`],
   ["Model","#DC2626",0,16,32,24,"tile",`<small>records learned from</small><b>${rows}</b>`],
   ["Check","#8A4FBF",0,43,32,24,"tile",`<small>model on unseen places</small><b>${acc}</b>`],

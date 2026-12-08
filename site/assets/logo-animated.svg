@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Fastest Reach logo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Lifegrid logo">
   <style>
     .ring{fill:none;stroke:#E4432D;stroke-width:2.5;transform-origin:60px 96px;opacity:0;animation:ring 3.6s ease-out infinite}
     .ring.two{animation-delay:.18s}

@@ -171,3 +171,15 @@
 .describe-summary .btn{min-height:44px}
 .tut-callbar .call{background:var(--help-red)}
 .tut-callbar .call.sim{background:var(--help-blue)}
+
+/* Short or narrow screens (landscape phones, 200% zoom): keep the call button near the top. */
+@media(max-width:360px),(max-height:500px){
+  .emergency-help{padding-top:8px;gap:8px}
+  .emergency-help h1,.tutorial-page h1{font-size:clamp(22px,7vw,30px)}
+  .emergency-intro > p{font-size:14px}
+  .emergency-help .help-callbar .call,.tut-callbar .call{min-height:48px;font-size:20px;padding:6px 12px}
+  .tutorial-main{padding-top:8px;gap:8px}
+}
+@media(max-height:500px) and (min-width:600px){
+  .emergency-help .emergency-intro{grid-template-columns:minmax(0,1fr) auto;align-items:end}
+}

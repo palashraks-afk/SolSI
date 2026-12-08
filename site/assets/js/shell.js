@@ -15,10 +15,10 @@ export function shell(current){
   // Find covers places outside the United States, so it names no single number there.
   const emergency = current === "find.html" || current === "first-aid.html"
     ? "Call your local emergency number now." : "Call 911 now.";
-  top.innerHTML = `<div class="alarm"><b>Emergency? ${emergency}</b><span>Fastest Reach is a research prototype, not a medical or dispatch service.</span>${KIND[current] ? `<span class="kind">${KIND[current]}</span>` : ""}</div>`;
+  top.innerHTML = `<div class="alarm"><b>Emergency? ${emergency}</b><span>Lifegrid is a research prototype, not a medical or dispatch service.</span>${KIND[current] ? `<span class="kind">${KIND[current]}</span>` : ""}</div>`;
   const head = document.createElement("header");
   head.className = "nav";
-  head.innerHTML = `<a class="brand" href="index.html">${MARK}Fastest Reach</a>
+  head.innerHTML = `<a class="brand" href="index.html">${MARK}Lifegrid</a>
     <nav aria-label="Main">${PAGES.map(([h,t])=>`<a href="${h}"${h===current?' aria-current="page"':""}>${t}</a>`).join("")}</nav>
     <a class="proto" href="about.html">${WARN}About</a>`;
   const main = document.querySelector("main");
@@ -27,7 +27,7 @@ export function shell(current){
   document.body.prepend(skip, top.firstElementChild, head);
   const foot = document.createElement("footer");
   foot.innerHTML = `<div class="foot">
-      <div><a class="brand" href="index.html">${MARK}Fastest Reach</a><p>Which lifesaving item can you actually reach? A research prototype for the Presidential Super Intelligence (SI) Challenge. In an emergency, call 911.</p></div>
+      <div><a class="brand" href="index.html">${MARK}Lifegrid</a><p>Which lifesaving item can you actually reach? A research prototype for the Presidential Super Intelligence (SI) Challenge. In an emergency, call 911.</p></div>
       <div><h4>Product</h4>${[...PAGES, ...PROJECT_PAGES].map(([h,t]) => `<a href="${h}">${t}</a>`).join("")}<a href="guide.html">Guide</a><a href="field.html">Field check</a></div>
       <div><h4>Data</h4><a href="https://www.openstreetmap.org/copyright">Device records © OpenStreetMap contributors, ODbL</a><a href="https://openfreemap.org">Map tiles: OpenFreeMap, © OpenMapTiles</a><a href="https://doi.org/10.5258/SOTON/WP00685">Population: WorldPop 2020, CC BY 4.0</a></div>
       <div><h4>Honesty</h4><p>Records can be wrong, old or missing. Nothing here is live. Claude (Anthropic), an SI tool, helped build it: see <a href="about.html">About</a>.</p></div>
