@@ -16,8 +16,8 @@ export const TUTORIALS = {
 
 const params = new URLSearchParams(location.search);
 const practice = params.get("practice") === "1";
-const from = ["find", "help"].find(source => source === params.get("from"));
-shell(practice ? "first-aid.html" : "index.html");
+const from = ["find", "help", "devices"].find(source => source === params.get("from"));
+shell("tutorial.html");
 document.body.classList.toggle("help-practice", practice);
 
 const $ = id => document.getElementById(id);
@@ -50,7 +50,9 @@ function back() {
   }
   else if (from === "help") { a.textContent = "← Back to your steps"; a.href = "index.html#journey"; }
   else if (from === "devices") { a.textContent = "← Devices"; a.href = "devices.html#" + (location.hash.slice(1) || "devices"); }
-  else { a.textContent = practice ? "← First-aid cards" : "← Help"; a.href = practice ? "first-aid.html" : "index.html"; }
+  // In practice the How to use switch above the page already links both ways.
+  else if (practice) a.hidden = true;
+  else { a.textContent = "← Help"; a.href = "index.html"; }
 }
 
 function heading(text) {

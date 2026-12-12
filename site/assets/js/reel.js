@@ -119,7 +119,7 @@ function countUp(el){
 }
 
 function everywhere(page){
-  magnetic();
+  // magnetic() (buttons that follow the cursor) is switched off: press feedback replaces it.
   // The rest of this block (letter-by-letter headings, glow, card pop-in, footer reveal) belonged to the
   // original look. The merged site has its own section reveal in shell.js, so it is switched off here.
   if (document.documentElement.dataset.look !== "original") return;
@@ -212,8 +212,7 @@ function find(){
   const out = $("#out"); let said = "";
   watch(out, () => {
     if (out.firstElementChild?.textContent === "Loading…"){ out.innerHTML = lights("Reading the map records"); return; }
-    $$(".versus b, .verdict .big", out).forEach(b => { if (!b.dataset.c){ b.dataset.c = "1"; countUp(b); } });
-    $$("ol.route li", out).forEach((li,i) => { if (!li.dataset.c){ li.dataset.c = "1"; li.classList.add("slide"); li.style.setProperty("--d", i*90+"ms"); } });
+    // Numbers and route steps show at once (no count-up or slide-in): someone may be reading them in an emergency.
   });
 }
 

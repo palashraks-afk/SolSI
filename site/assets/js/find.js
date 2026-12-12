@@ -13,7 +13,7 @@ import { equipmentLinks } from "./assessment.js";
 import { additionalJurisdiction, addListing, listingEvidence, listingVariants, NEARBY_RADIUS, rankListings } from "./directory-evidence.js";
 import { CITIES, defibrillators } from "./world.js";
 import { findEquipment } from "./aliases.js";
-import { makeMap, basemapControl, tiltButton, pin, grow, hoverLabel, data, FC, point, line, ll, ms } from "./map.js";
+import { makeMap, basemapControl, tiltButton, pin, rankPins, grow, hoverLabel, data, FC, point, line, ll, ms } from "./map.js";
 
 shell("find.html");
 document.querySelector("footer").style.display = "none";
@@ -120,10 +120,11 @@ const restricted = row => ["conflicting", "restricted"].includes(listingEvidence
 function evidence(row) {
   const check = listingEvidence(row);
   if (check.access === "conflicting") return [C.grey, "Source records disagree · access unknown"];
-  if (row.field) return [C.grey, `Team observation at the time checked: ${fieldLabels[row.field]}`];
+  if (row.field) return [check.access === "field-reported" ? C.ok : C.grey, `Team observation at the time checked: ${fieldLabels[row.field]}`];
   if (check.access === "restricted") return [C.grey, `Restricted access: ${row.access}`];
   if (row.provider_listed) return [C.warn, "Listed naloxone provider · current stock unknown"];
   if (row.reported_equipment) return [C.warn, "Listed in a city equipment inventory · access unknown"];
+  if (check.access === "source-reported-public") return [C.ok, "Source reports public access · confirm current hours"];
   if (row.hours === "24/7") return [C.warn, "Source lists 24/7 · current access unknown"];
   if (row.hours) return [C.grey, `Listed hours: ${row.hours}`];
   return [C.warn, row.access ? `Reported access: ${row.access} · hours unknown` : "Access and hours unknown"];
@@ -215,7 +216,8 @@ async function devicesFor(area, item, pinned) {
 /* ---------- map ---------- */
 const { map, ready } = makeMap($("map"), { center: country.center, zoom: 3.2, pitch: 0, bearing: 0, raster: true });
 let markers = [];
-const clearMarkers = () => { markers.forEach(m => m.remove()); markers = []; };
+let unrank = () => {};
+const clearMarkers = () => { unrank(); unrank = () => {}; markers.forEach(m => m.remove()); markers = []; };
 ready.then(m => {
   if (!m) return;
   basemapControl(m);
@@ -282,10 +284,11 @@ function drawMap() {
   markers.push(pin(map, state.home, `<div class="me" title="Where help is needed (practice)"></div>`, "center"));
   if (state.ranked) {
     state.ranked.slice(0, LISTED).forEach(({ row }, i) => {
-      const mk = pin(map, position(row), `<button class="stop" style="--c:${ITEMS[state.item].color};--d:${150 + i * 70}ms" aria-label="Listing ${i + 1}"><b>${i + 1}</b></button>`);
+      const mk = pin(map, position(row), `<button class="stop" style="--c:${ITEMS[state.item].color};--d:${Math.min(i * 25, 150)}ms" aria-label="Listing ${i + 1}"><b>${i + 1}</b></button>`);
       mk.getElement().addEventListener("click", e => { e.stopPropagation(); detail(row, true); });
       markers.push(mk);
     });
+    unrank = rankPins(map, markers.slice(1));
     if (state.fit) {
       const focusCount = nearestLookup && state.pinned ? 1 : 5;
       fit([state.home, ...state.ranked.slice(0, focusCount).map(({ row }) => position(row))]);
@@ -297,9 +300,9 @@ function drawMap() {
   if (usual?.length) { data(map, "near", FC([line([state.home, ...usual.map(d => d.pos)])])); map.setPaintProperty("near", "line-opacity", .85); }
   ours.forEach((route, r) => {
     data(map, "plan" + r, FC([line([state.home, ...route.map(d => d.pos)])]));
-    grow(map, "plan" + r, r ? C.plan2 : C.plan, 1100 + r * 200);
+    grow(map, "plan" + r, r ? C.plan2 : C.plan, 0);
     route.forEach((d, i) => {
-      const mk = pin(map, d.pos, `<button class="stop" style="--c:${r ? C.plan2 : C.plan};--d:${300 + i * 140 + r * 100}ms" aria-label="Helper ${r + 1}, stop ${i + 1}"><b>${i + 1}</b></button>`);
+      const mk = pin(map, d.pos, `<button class="stop" style="--c:${r ? C.plan2 : C.plan};--d:${Math.min(i * 25, 150)}ms" aria-label="Helper ${r + 1}, stop ${i + 1}"><b>${i + 1}</b></button>`);
       mk.getElement().addEventListener("click", e => { e.stopPropagation(); detail(d, true); });
       markers.push(mk);
     });
@@ -399,13 +402,13 @@ async function sharePlace(row) {
   const lat = row.lat.toFixed(5), lon = row.lon.toFixed(5);
   const url = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=19/${lat}/${lon}`;
   const what = ITEMS[state.item].name;
-  const text = [what, row.name, row.where].filter(Boolean).join(" · ") + ". Mapped point from Lifegrid. Access and hours may have changed.";
+  const text = what + " · Mapped point from Lifegrid. Access and hours may have changed.";
   const status = $("share-status");
   if (navigator.share) {
-    try { await navigator.share({ title: what, text, url }); status.textContent = "Shared. Your location was not included."; return; }
+    try { await navigator.share({ title: what, text, url }); status.textContent = "Shared the selected map point."; return; }
     catch (error) { if (error?.name === "AbortError") return; }
   }
-  try { await navigator.clipboard.writeText(`${text}\n${url}`); status.textContent = "Link copied. Your location was not included."; }
+  try { await navigator.clipboard.writeText(`${text}\n${url}`); status.textContent = "Copied the link to the selected map point."; }
   catch { status.innerHTML = `Copy this link: <a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a>`; }
 }
 

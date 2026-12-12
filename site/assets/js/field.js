@@ -8,6 +8,7 @@ document.querySelector("footer").style.display = "none";
 const $ = id => document.getElementById(id);
 const LABEL = {yes:"Reachable", staff:"Ask staff", locked:"Locked or closed", missing:"Not there"};
 let rows = read(), spot = null, mark = null;
+let locationRequest = 0;
 const { map, ready } = makeMap($("map"), { center: [34.0556,-117.1825], zoom: 15, raster: true });
 let live = false;
 ready.then(m => {
@@ -18,7 +19,8 @@ ready.then(m => {
     "circle-radius":["interpolate",["exponential",1.5],["zoom"],11,3,15,7,18,12], "circle-stroke-width":2 } });
   hoverLabel(m, "rows", p => esc(p.label));
   m.on("click", e => choose(e.lngLat));
-  live = true; $("spot-centre").hidden = false; draw(); go();
+  live = true; $("spot-centre").hidden = false; draw();
+  if (spot) { m.jumpTo({ center: [spot.lng, spot.lat], zoom: 17 }); drawSpot(); }
 });
 function draw(){
   const n = rows.length, ok = rows.filter(r => r.reach === "yes").length;
@@ -26,7 +28,17 @@ function draw(){
   $("list").innerHTML = rows.map((r,i) => `<li style="--c:${ITEMS[r.kind].color}"><h4>${ITEMS[r.kind].name}: ${LABEL[r.reach]}</h4><span class="small">${esc(r.where || "no description")} ${esc(r.hours)} · ${esc(r.checked)}</span><br><button type="button" class="link" data-i="${i}">Remove</button></li>`).reverse().join("");
   if (live) data(map, "rows", FC(rows.map(r => point([r.lat, r.lon], { c: ITEMS[r.kind].color, label: `${ITEMS[r.kind].name}: ${LABEL[r.reach]}` }))));
 }
-function choose(at, how = ""){ spot = at; mark?.remove(); if (live) mark = pin(map, [spot.lat, spot.lng], `<span class="stop" style="--c:#0F766E;--d:0ms"><b>+</b></span>`); $("spot").textContent = `Spot${how}: ${spot.lat.toFixed(5)}, ${spot.lng.toFixed(5)}`; $("add").disabled = false; }
+function drawSpot() {
+  mark?.remove();
+  if (live) mark = pin(map, [spot.lat, spot.lng], '<span class="stop" style="--c:#0F766E;--d:0ms"><b>+</b></span>');
+}
+function choose(at, how = "") {
+  locationRequest += 1;
+  spot = { lat: at.lat, lng: Math.abs(at.lng) <= 180 ? at.lng : ((at.lng + 180) % 360 + 360) % 360 - 180 };
+  drawSpot();
+  $("spot").textContent = `Spot${how}: ${spot.lat.toFixed(5)}, ${spot.lng.toFixed(5)}`;
+  $("add").disabled = false;
+}
 // Ways to choose the spot without clicking the map (keyboard, screen readers, or no map at all).
 function setTyped(){
   const point = coordinateInput($("spot-typed").value);
@@ -39,11 +51,16 @@ $("spot-typed").addEventListener("keydown", e => { if (e.key === "Enter" && !e.i
 $("spot-centre").addEventListener("click", () => { if (live) { const c = map.getCenter(); choose({ lat: c.lat, lng: c.lng }, " (map centre)"); } });
 $("spot-here").addEventListener("click", () => {
   if (!navigator.geolocation) { $("spot").textContent = "Location is unavailable in this browser. Type coordinates or tap the map."; return; }
+  const request = ++locationRequest;
+  $("add").disabled = true;
   $("spot").textContent = "Waiting for your browser to share your location…";
   navigator.geolocation.getCurrentPosition(({ coords }) => {
+    if (request !== locationRequest) return;
     choose({ lat: coords.latitude, lng: coords.longitude }, coords.accuracy > 50 ? ` (your location, within about ${Math.round(coords.accuracy)} m)` : " (your location)");
     if (live) map.easeTo({ center: ll([coords.latitude, coords.longitude]), zoom: 17, duration: ms(700) });
   }, error => {
+    if (request !== locationRequest) return;
+    $("add").disabled = !spot;
     $("spot").textContent = error.code === 1 ? "Location permission was denied. Type coordinates or tap the map." : "Your location could not be found. Type coordinates or tap the map.";
   }, { enableHighAccuracy: true, timeout: 15_000, maximumAge: 0 });
 });
@@ -96,7 +113,5 @@ $("import").onchange = async event => {
 };
 draw();
 // A link from the Improve page can pre-select the spot: field.html#lat,lon
-const [lat, lon] = location.hash.slice(1).split(",").map(Number);
-function go(){ if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180){ if (live) map.jumpTo({ center: ll([lat, lon]), zoom: 17 }); choose({ lat, lng: lon }, " (from the link)"); } }
-// Without a working map the link's spot still counts.
-ready.then(m => { if (!m) go(); });
+const linkedPoint = coordinateInput(location.hash.slice(1));
+if (linkedPoint) choose({ lat: linkedPoint[0], lng: linkedPoint[1] }, " (from the link)");

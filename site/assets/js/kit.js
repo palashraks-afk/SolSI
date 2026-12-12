@@ -87,9 +87,13 @@ document.getElementById("states").addEventListener("click", e => {
 
 /* ---------- Effect 9: cards bent around a tilted 3D cylinder ---------- */
 const ring = document.getElementById("ring"), cyl = document.getElementById("cyl");
-ring.innerHTML = Object.entries(ITEMS).flatMap(([k,v]) => [
-  `<article class="solid" style="--c:${v.color}">${icon(k,120,"#fff")}<div><h3>${v.name}</h3><p>${v.use}</p></div></article>`,
-  `<article style="--c:${v.color}"><span class="mono">STEPS</span><div><h3>${v.short}</h3><p><a href="first-aid.html#${k}">Open practice card</a></p></div>${icon(k,64)}</article>`]).join("");
+ring.innerHTML = Object.entries(ITEMS).flatMap(([key, item]) => {
+  const color = key === "epinephrine" ? "#8A5E07" : item.color;
+  return [
+    `<article class="solid" style="--c:${color}">${icon(key, 120, "#fff")}<div><h3>${item.name}</h3><p>${item.use}</p></div></article>`,
+    `<article style="--c:${color}"><span class="mono">STEPS</span><div><h3>${item.short}</h3><p><a href="first-aid.html#${key}">Open practice card</a></p></div>${icon(key, 64)}</article>`,
+  ];
+}).join("");
 const N = ring.children.length, step = 360/N, radius = 400;
 [...ring.children].forEach((a,i) => a.style.transform = `rotateY(${i*step}deg) translateZ(${radius}px)`);
 let rot = 0, vr = 12, grab = null;

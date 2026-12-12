@@ -1,5 +1,5 @@
 // One small helper for every 3D scene: sizing, lights, and drawing only while visible.
-import * as THREE from "three";
+import * as THREE from "../../vendor/three/three.module.min.js";
 import { loop } from "./shell.js";
 export { THREE };
 

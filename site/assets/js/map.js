@@ -2,6 +2,7 @@
 // Zoom is continuous, so points and lines scale smoothly instead of jumping between levels.
 // Tiles: OpenFreeMap, free with no key (openfreemap.org/tos). Data © OpenMapTiles, © OpenStreetMap contributors.
 import { still } from "./shell.js";
+import { declutter } from "./declutter.js";
 
 const STYLE = "https://tiles.openfreemap.org/styles/positron";
 export const ll = ([lat, lon]) => [lon, lat];
@@ -15,13 +16,22 @@ const LAND_CREDIT = "Natural Earth · U.S. Census Bureau";
 const STREET_CREDIT = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
 const SATELLITE_CREDIT = '<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS The National Map</a>';
 
+const USGS = "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}";
+// The tile cache stops at zoom 16 (about 2 m a pixel). Closer in, ask for the aerial photos themselves.
+const NAIP = "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=512,512&format=jpgpng&f=image";
+const SEA = { map: "#b4dbe9", satellite: "#16263a" };
+
 function localStyle(localOnly = false) {
   return {
     version: 8,
     sources: {
       land: { type: "geojson", data: LAND, attribution: LAND_CREDIT },
       street: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 19, attribution: STREET_CREDIT },
-      satellite: { type: "raster", tiles: ["https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 16, attribution: SATELLITE_CREDIT },
+      satellite: { type: "raster", tiles: [USGS], tileSize: 256, maxzoom: 16, attribution: SATELLITE_CREDIT },
+      // Zoomed out, the detailed tiles paint the sea in dark blocks. The coarse ones are seamless, so they
+      // show alone up to zoom 10.5 and fill the holes beyond the coast after that.
+      "satellite-base": { type: "raster", tiles: [USGS], tileSize: 256, maxzoom: 8 },
+      "satellite-close": { type: "raster", tiles: [NAIP], tileSize: 256, minzoom: 16, maxzoom: 19 },
     },
     layers: [
       { id: "overview-water", type: "background", paint: { "background-color": "#b4dbe9" } },
@@ -30,7 +40,9 @@ function localStyle(localOnly = false) {
       { id: "overview-states", type: "fill", source: "land", filter: ["has", "state"],
         paint: { "fill-color": "#e8e6bc", "fill-outline-color": "#97a88a" } },
       { id: "basemap-street", type: "raster", source: "street", layout: { visibility: localOnly ? "none" : "visible" } },
-      { id: "basemap-satellite", type: "raster", source: "satellite", layout: { visibility: "none" } },
+      { id: "basemap-satellite-base", type: "raster", source: "satellite-base", layout: { visibility: "none" } },
+      { id: "basemap-satellite", type: "raster", source: "satellite", minzoom: 10.5, layout: { visibility: "none" } },
+      { id: "basemap-satellite-close", type: "raster", source: "satellite-close", minzoom: 16.5, layout: { visibility: "none" } },
     ],
   };
 }
@@ -117,13 +129,33 @@ export function basemapControl(map) {
   select.setAttribute("aria-label", "Map detail. Online maps share the viewed area with the tile provider.");
   select.append(new Option("Local overview", "local"), new Option("Online streets (OSM)", "street"),
     new Option("Online imagery (USGS)", "satellite"));
-  select.addEventListener("change", () => {
-    for (const kind of ["street", "satellite"]) {
-      map.setLayoutProperty("basemap-" + kind, "visibility", select.value === kind ? "visible" : "none");
+  const show = (id, on) => map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
+  // Buildings stand up only on an online map and only when the camera is tilted.
+  const buildings = () => {
+    const on = select.value !== "local" && map.getPitch() >= 10;
+    if (on && !map.getLayer("buildings-3d")) {
+      if (!map.getSource("openmaptiles")) map.addSource("openmaptiles", { type: "vector", url: "https://tiles.openfreemap.org/planet" });
+      // Keep them under the page's own dots and lines.
+      const above = map.getStyle().layers.find(l => !/^(basemap|overview)-/.test(l.id))?.id;
+      addBuildings(map, above);
     }
+    if (map.getLayer("buildings-3d")) show("buildings-3d", on);
+  };
+  const apply = () => {
+    const satellite = select.value === "satellite";
+    show("basemap-street", select.value === "street");
+    for (const id of ["basemap-satellite-base", "basemap-satellite", "basemap-satellite-close"]) show(id, satellite);
+    // The coarse state outlines overshoot the coast and would show beside the photos.
+    show("overview-states", !satellite);
+    map.setPaintProperty("overview-water", "background-color", satellite ? SEA.satellite : SEA.map);
+    buildings();
     // Pages can restyle their own layers for imagery (for example stronger outlines on dots).
-    map.fire("basemap", { satellite: select.value === "satellite" });
-  });
+    map.fire("basemap", { satellite });
+  };
+  select.value = "local";
+  select.addEventListener("change", apply);
+  map.on("pitchend", buildings);
+  apply();
   box.append(select);
   map.addControl({ onAdd: () => box, onRemove: () => box.remove() }, "top-right");
 }
@@ -137,9 +169,9 @@ function tone(map){
   for (const l of map.getStyle().layers) if (l.type === "symbol") set(l.id, "text-color", "#6B7280");
 }
 
-function addBuildings(map){
+function addBuildings(map, before){
   if (!map.getSource("openmaptiles")) return;
-  const first = map.getStyle().layers.find(l => l.type === "symbol")?.id;
+  const first = before ?? map.getStyle().layers.find(l => l.type === "symbol")?.id;
   map.addLayer({ id: "buildings-3d", type: "fill-extrusion", source: "openmaptiles", "source-layer": "building", minzoom: 14,
     paint: {
       "fill-extrusion-color": ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 6], 0, "#ECE7DD", 40, "#DED7CA"],
@@ -171,6 +203,18 @@ export function pin(map, pos, html, anchor = "bottom"){
   const el = document.createElement("div");
   el.className = "pin-wrap"; el.innerHTML = html;
   return new maplibregl.Marker({ element: el, anchor }).setLngLat(ll(pos)).addTo(map);
+}
+
+/** Ranked pins, best first: the best stays on top, and a pin that would cover a better one hides until you zoom in. Returns a function that stops it. */
+export function rankPins(map, list, gap = 26){
+  list.forEach((m, i) => { m.getElement().style.zIndex = String(list.length - i); });
+  const update = () => {
+    const shown = declutter(list.map(m => map.project(m.getLngLat())), gap);
+    list.forEach((m, i) => { m.getElement().style.visibility = shown[i] ? "" : "hidden"; });
+  };
+  update();
+  map.on("move", update);
+  return () => map.off("move", update);
 }
 
 /** Grows a line from start to end by animating a gradient along it (source needs lineMetrics). */
