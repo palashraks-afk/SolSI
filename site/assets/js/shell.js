@@ -6,6 +6,7 @@ const PROJECT_PAGES = [["first-aid.html","First-aid Cards"],["about.html","About
 export const MARK = `<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path fill="#DC2626" d="M24 5h16a4 4 0 0 1 4 4v11h11a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H44v11a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4V44H9a4 4 0 0 1-4-4V24a4 4 0 0 1 4-4h11V9a4 4 0 0 1 4-4z"/><path fill="#fff" d="M32 45c-9-5.6-12.5-11-12.5-15.4A6.2 6.2 0 0 1 32 26.8a6.2 6.2 0 0 1 12.5 2.8C44.5 34 41 39.4 32 45z"/></svg>`;
 
 export const WARN = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>`;
+const CALM = new Set(["index.html", "find.html", "first-aid.html"]);
 const KIND = {"guide.html":"Practice","find.html":"Demo","improve.html":"Demo","field.html":"Team tool","results.html":"Research"};
 
 /** Safe to call twice: pages with 3D call it early so the header survives a library failure. */
@@ -37,7 +38,8 @@ export function shell(current){
   // On phones the nav scrolls sideways: bring the current page's link into view.
   const nav = head.querySelector("nav"), here = nav?.querySelector("[aria-current]");
   if (here && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = here.offsetLeft - (nav.clientWidth - here.offsetWidth) / 2;
-  if (!still) reveal();
+  // Help, Find and How to use show everything at once. Tutorials call shell() as index.html or first-aid.html.
+  if (!still && !CALM.has(current)) reveal();
   // Motion effects from the team's reference reels (reel.js), trimmed to fit this look.
   import("./reel.js").then(m => m.reel(current)).catch(e => console.error("motion layer", e));
   if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("sw.js").catch(() => {});

@@ -282,7 +282,7 @@ function drawMap() {
   markers.push(pin(map, state.home, `<div class="me" title="Where help is needed (practice)"></div>`, "center"));
   if (state.ranked) {
     state.ranked.slice(0, LISTED).forEach(({ row }, i) => {
-      const mk = pin(map, position(row), `<button class="stop" style="--c:${ITEMS[state.item].color};--d:${150 + i * 70}ms" aria-label="Listing ${i + 1}"><b>${i + 1}</b></button>`);
+      const mk = pin(map, position(row), `<button class="stop" style="--c:${ITEMS[state.item].color};--d:${Math.min(i * 25, 150)}ms" aria-label="Listing ${i + 1}"><b>${i + 1}</b></button>`);
       mk.getElement().addEventListener("click", e => { e.stopPropagation(); detail(row, true); });
       markers.push(mk);
     });
@@ -297,9 +297,10 @@ function drawMap() {
   if (usual?.length) { data(map, "near", FC([line([state.home, ...usual.map(d => d.pos)])])); map.setPaintProperty("near", "line-opacity", .85); }
   ours.forEach((route, r) => {
     data(map, "plan" + r, FC([line([state.home, ...route.map(d => d.pos)])]));
-    grow(map, "plan" + r, r ? C.plan2 : C.plan, 1100 + r * 200);
+    // Drawn at once: nothing on Find waits for an animation.
+    grow(map, "plan" + r, r ? C.plan2 : C.plan, 0);
     route.forEach((d, i) => {
-      const mk = pin(map, d.pos, `<button class="stop" style="--c:${r ? C.plan2 : C.plan};--d:${300 + i * 140 + r * 100}ms" aria-label="Helper ${r + 1}, stop ${i + 1}"><b>${i + 1}</b></button>`);
+      const mk = pin(map, d.pos, `<button class="stop" style="--c:${r ? C.plan2 : C.plan};--d:${Math.min(i * 25, 150)}ms" aria-label="Helper ${r + 1}, stop ${i + 1}"><b>${i + 1}</b></button>`);
       mk.getElement().addEventListener("click", e => { e.stopPropagation(); detail(d, true); });
       markers.push(mk);
     });

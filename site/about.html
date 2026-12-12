@@ -10,14 +10,14 @@
 </head>
 <body>
 <main>
-  <section class="hero">
+  <section class="hero text-only">
     <div class="hero-copy">
       <h1>The nearest one may be <em>locked.</em></h1>
       <p class="lede">Lifegrid works out which lifesaving item you can actually get to, and sends two helpers different ways when nobody knows.</p>
       <div class="row"><a class="btn" href="find.html">Try the route chooser</a><a class="btn ghost" href="index.html">Get first-aid steps</a></div>
-      <p class="small">Move across the map to see it at night.</p>
+      <p class="small" hidden>Move across the map to see it at night.</p>
     </div>
-    <div class="liquid" id="liquid" aria-label="Map of defibrillators in Zurich. Moving the pointer shows which are not listed as open at night.">
+    <div class="liquid" id="liquid" hidden aria-label="Map of defibrillators in Zurich. Moving the pointer shows which are not listed as open at night.">
       <canvas></canvas>
       <div class="tag" id="tag">Loading map records…</div>
     </div>
@@ -62,10 +62,10 @@
       <a class="card" href="field.html"><h3>Field check</h3><p>Record what your team can really reach.</p></a>
     </div>
   </section>
-  <section class="dust" id="dust"><div class="tag">Move through the cloud. It rebuilds when you leave.</div></section>
+  <section class="dust" id="dust" hidden><div class="tag">Move through the cloud. It rebuilds when you leave.</div></section>
   <section class="block stack"><p class="eyebrow">About</p><h2>Built to be checked.</h2>
     <p class="lede">Lifegrid asks a narrow question: when you are not sure a device can be reached, which one should you try, and should two helpers split up?</p></section>
-  <section class="build" id="build" aria-label="How the project was put together"><div class="stick">
+  <section class="build" id="build" hidden aria-label="How the project was put together"><div class="stick">
     <div><h2 style="font-size:clamp(28px,3.4vw,46px)">Scroll to build the finder.</h2></div>
     <div class="board" id="board"></div></div></section>
   <section class="block stack">

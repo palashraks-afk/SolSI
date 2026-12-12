@@ -1,10 +1,14 @@
 import { shell, still, progress, loop, load, MARK } from "./shell.js";
-import { THREE, stage } from "./gl.js";
 import "./pitch.js";
 shell("about.html");
 
+// About is text-first. The effects below run only if their section is shown again (remove its hidden
+// attribute in about.html); Three.js is not downloaded while the particle cloud is hidden.
+
 /* ---------- Effect 4: tens of thousands of particles forming the device, scattering at the cursor ---------- */
-const el = document.getElementById("dust"), s = stage(el, {fov:38, z:12});
+const el = document.getElementById("dust");
+const { THREE, stage } = el.hidden ? {} : await import("./gl.js");
+const s = el.hidden ? null : stage(el, {fov:38, z:12});
 if (s){
   const {scene, camera, pointer} = s;
   const N = innerWidth < 700 ? 22000 : 60000;
@@ -56,6 +60,7 @@ if (s){
 
 /* ---------- Effect 10: a swarm of cursors builds the finder screen as you scroll ---------- */
 const board = document.getElementById("board"), section = document.getElementById("build");
+if (!section.hidden) {
 const model = await load("model").catch(() => null);
 const acc = model?.rows ? (model.rows[1].balanced_accuracy*100).toFixed(1) + "%" : "–";
 const rows = model?.labelled ? model.labelled.toLocaleString("en-US") : "–";
@@ -82,3 +87,4 @@ loop(section, (t, dt) => {
     c.d.style.left = Math.min(90, Math.max(1, c.x))+"%"; c.d.style.top = Math.min(93, Math.max(1, c.y))+"%"; c.d.style.display = still || p > .99 ? "none" : "";
   });
 });
+}
