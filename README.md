@@ -20,22 +20,28 @@ python -m http.server 5178 --directory site
 
 Open http://localhost:5178. On localhost the call button simulates 911 and never opens a phone app. A public HTTPS deployment enables the live 911 link outside practice mode. Find uses bundled MapLibre and a local overview. OpenStreetMap street tiles and USGS imagery are optional. The list works when the interactive map is unavailable. Downloaded practice cards retain their text and local canvas visuals offline.
 
-| Page | What it does |
+The header has four destinations. Every other page is linked from About and still works offline as before.
+
+| Destination | What it does |
 |---|---|
 | Help | Describe what’s happening in text or with on-device speech. The emergency action is available immediately. The local assessment can suggest a possible condition or show uncertainty. |
-| AED Map | Search mapped defibrillators by location or browse by area. Other equipment and places are available under a disclosure. |
-| First-aid Cards | Choose a situation such as seizure to read the fixed steps. Practice cards for AEDs, nasal naloxone, tourniquets, life rings and supported EpiPen models include rotatable 3D illustrations. |
-| Devices | Browse or search for emergency equipment by name. See 3D models, mapped locations, and related practice cards. |
+| Find | Search mapped defibrillators by location or browse by area. Other equipment and places are available under a disclosure. |
+| How to use | Two parts. **Equipment**: a step-by-step tutorial for each item. **First-aid steps**: choose a situation such as seizure to read the fixed steps. Practice cards for AEDs, nasal naloxone, tourniquets, life rings and supported EpiPen models include rotatable illustrations. |
+| About | The pitch, limits, related work, SI disclosure, and links to the pages below |
+
+| Linked from About | What it does |
+|---|---|
 | Community impact | Three layers for defibrillators at night: where help is slow, what to check first, what to open. Counts the people living in slow areas (WorldPop) and can show them as 3D bars |
+| Research & results | A dashboard (performance, calibration, simulation, field check) and the pre-written tests, passes and failures, and what was checked afterwards |
 | How it works | The idea as a scroll-through street |
 | The kit | The four main items |
-| Research & results | A dashboard (performance, calibration, simulation, field check) and the pre-written tests, passes and failures, and what was checked afterwards |
+| Devices | Browse or search for emergency equipment by name. See models, mapped locations, and related practice cards. |
 | Field check | Record what a team can really reach, and export it |
-| About | The pitch, links to the pages below, limits, related work, SI disclosure |
+| Practice guide | Say or type a practice situation and step through the card |
 
 ### First-aid Cards
 
-Open **First-aid Cards** and choose a situation. Steps that mention equipment with mapped listings include a **Find nearest** link. Find keeps the equipment type selected. Choose **Use my location**, enter a city, ZIP or coordinates, or pick a point on the map. Nearby results use access evidence and labeled distance estimates. For **EpiPen or EpiPen Jr**, match both the name and the cap wording, then choose **Full body** in the 3D viewer to see the outer thighs marked on a complete figure. Drag the object to turn it, or use the arrow buttons or keyboard arrow keys. The models and steps are for practice while they await clinical review.
+Open **How to use**, then **First-aid steps**, and choose a situation. Steps that mention equipment with mapped listings include a **Find nearest** link. Find keeps the equipment type selected. Choose **Use my location**, enter a city, ZIP or coordinates, or pick a point on the map. Nearby results use access evidence and labeled distance estimates. For **EpiPen or EpiPen Jr**, match both the name and the cap wording, then choose **Full body** in the 3D viewer to see the outer thighs marked on a complete figure. Drag the object to turn it, or use the arrow buttons or keyboard arrow keys. The models and steps are for practice while they await clinical review.
 
 ### Help someone practice demo
 

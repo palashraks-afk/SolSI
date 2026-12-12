@@ -50,7 +50,9 @@ function back() {
   }
   else if (from === "help") { a.textContent = "← Back to your steps"; a.href = "index.html#journey"; }
   else if (from === "devices") { a.textContent = "← Devices"; a.href = "devices.html#" + (location.hash.slice(1) || "devices"); }
-  else { a.textContent = practice ? "← First-aid cards" : "← Help"; a.href = practice ? "first-aid.html" : "index.html"; }
+  // In practice the How to use switch above the page already links both ways.
+  else if (practice) a.hidden = true;
+  else { a.textContent = "← Help"; a.href = "index.html"; }
 }
 
 function heading(text) {
