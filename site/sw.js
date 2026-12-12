@@ -1,6 +1,6 @@
 // Offline copy of the core pages: network first, last good copy when offline.
 // Only this site's own files are stored; map tiles and libraries from other hosts are not.
-const CACHE = "fr-v17";
+const CACHE = "fr-v18";
 const CORE = [
   "./find.html",
   "./first-aid.html",
@@ -36,6 +36,7 @@ const CORE = [
   "./data/region-index.json",
   "./data/areas.json",
   "./assets/css/style.css",
+  "./assets/css/interface.css",
   "./assets/js/find.js",
   "./assets/js/map.js",
   "./assets/js/facility-leads.js",

@@ -1,10 +1,10 @@
 :root{
-  --paper:#FAF7F2; --paper-2:#F2EDE4; --ink:#0F172A; --ink-2:#475569; --line:#E6DFD3;
-  --red:#DC2626; --red-d:#B91C1C; --open:#15803D; --unknown:#D97706; --shut:#64748B; --night:#0E141C;
-  --action:#DC2626; --primary:#0F766E; --primary-d:#115E59; --surface:#FFFFFF;
-  --primary-soft:#E7F3F1; --open-soft:#DCFCE7; --unknown-soft:#FEF3C7; --red-soft:#FEF2F2;
+  --paper:#F5F7F3; --paper-2:#EAF0EA; --ink:#192C25; --ink-2:#42594E; --line:#D3DED6;
+  --red:#B8282E; --red-d:#951F25; --open:#14683C; --unknown:#A95C12; --shut:#586C62; --night:#0E141C;
+  --action:#B8282E; --primary:#216753; --primary-d:#154F3E; --surface:#FFFFFF;
+  --primary-soft:#E1EFE6; --open-soft:#DCF4E4; --unknown-soft:#FBEDCF; --red-soft:#FBEEEE;
   --r-s:10px; --r-m:16px; --tap:44px;
-  --shadow:0 1px 2px #0F172A0D,0 8px 24px #0F172A0F;
+  --shadow:0 1px 2px #18332810;
   --display:"Inter",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"Inter",system-ui,sans-serif;
   --pad:clamp(16px,3.4vw,48px); --spring:cubic-bezier(.34,1.56,.64,1);
 }
