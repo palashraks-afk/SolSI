@@ -50,39 +50,15 @@ function roundedRect(width, height, radius) {
   return points;
 }
 
-function panelCap([x, y, z], width, height, radius, direction, color, opacity) {
-  // Smaller cap faces let overlapping controls sort against the housing locally.
-  const across = Math.ceil(width / .18), down = Math.ceil(height / .18);
-  const faces = [];
-  function point(column, row) {
-    const v = (row / down - .5) * height;
-    const corner = Math.max(0, Math.abs(v) - height / 2 + radius);
-    const edge = width / 2 - radius + Math.sqrt(Math.max(0, radius ** 2 - corner ** 2));
-    return [x + (2 * column / across - 1) * edge, y + v, z];
-  }
-  for (let row = 0; row < down; row++) {
-    for (let col = 0; col < across; col++) {
-      const vertices = [point(col,row),point(col+1,row),point(col+1,row+1),point(col,row+1)];
-      faces.push({ vertices: direction > 0 ? vertices : vertices.reverse(), color, opacity });
-    }
-  }
-  return faces;
-}
-
 function panel([x, y, z], [width, height, depth], radius, color, opacity = 1) {
   const edge = Math.min(depth * .3, radius * .45);
   const rings = [[-depth / 2, edge], [-depth / 2 + edge, 0],
     [depth / 2 - edge, 0], [depth / 2, edge]];
   // The XY loop is counterclockwise. Reverse it for a loft along Z.
-  const sides = skin(rings.map(([offset, inset]) =>
+  return skin(rings.map(([offset, inset]) =>
     roundedRect(width - 2 * inset, height - 2 * inset, radius - inset)
       .reverse().map(([u, v]) => [x + u, y + v, z + offset])
-  ), color, opacity, false);
-  for (const direction of [-1, 1]) {
-    sides.push(...panelCap([x,y,z+direction*depth/2], width-2*edge, height-2*edge,
-      radius-edge, direction, color, opacity));
-  }
-  return sides;
+  ), color, opacity);
 }
 
 function decal([x, y, z], [w, h], label, color) {

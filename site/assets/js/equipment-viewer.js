@@ -10,8 +10,48 @@ function normal(a, b, c) {
   return [y * w - z * v, z * u - x * w, x * v - y * u];
 }
 
-function draw(ctx, faces, model, yaw, pitch) {
-  const { width, height } = ctx.canvas;
+function triangle(frame, depthBuffer, a, b, c, color, opacity) {
+  const [ax, ay, az] = a, [bx, by, bz] = b, [cx, cy, cz] = c;
+  const { width, height, data } = frame;
+  const area = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
+  if (Math.abs(area) < .001) return;
+  const left = Math.max(0, Math.floor(Math.min(ax, bx, cx)));
+  const right = Math.min(width - 1, Math.ceil(Math.max(ax, bx, cx)));
+  const top = Math.max(0, Math.floor(Math.min(ay, by, cy)));
+  const bottom = Math.min(height - 1, Math.ceil(Math.max(ay, by, cy)));
+  const axStep = (by - cy) / area, ayStep = (cx - bx) / area;
+  const bxStep = (cy - ay) / area, byStep = (ax - cx) / area;
+
+  for (let y = top; y <= bottom; y++) {
+    let u = (left + .5 - cx) * axStep + (y + .5 - cy) * ayStep;
+    let v = (left + .5 - cx) * bxStep + (y + .5 - cy) * byStep;
+    let pixel = y * width + left;
+    for (let x = left; x <= right; x++, pixel++, u += axStep, v += bxStep) {
+      const w = 1 - u - v;
+      if (u < -1e-7 || v < -1e-7 || w < -1e-7) continue;
+      const depth = u * az + v * bz + w * cz;
+      if (depth <= depthBuffer[pixel]) continue;
+      const offset = pixel * 4;
+      if (opacity === 1) {
+        depthBuffer[pixel] = depth;
+        data[offset] = color[0];
+        data[offset+1] = color[1];
+        data[offset+2] = color[2];
+        data[offset+3] = 255;
+      } else {
+        const background = (data[offset+3] / 255) * (1 - opacity);
+        const alpha = opacity + background;
+        for (let channel = 0; channel < 3; channel++) {
+          data[offset + channel] = (color[channel] * opacity + data[offset + channel] * background) / alpha;
+        }
+        data[offset+3] = alpha * 255;
+      }
+    }
+  }
+}
+
+function draw(ctx, frame, depthBuffer, faces, model, yaw, pitch) {
+  const { width, height } = frame;
   const scale = Math.min(width, height) * .408 / model.size;
   const centerY = model.centerY ?? 0;
   const sy = Math.sin(yaw), cy = Math.cos(yaw);
@@ -25,60 +65,61 @@ function draw(ctx, faces, model, yaw, pitch) {
   }
 
   function project([x, y, depth]) {
-    const perspective = camera / (camera - depth);
-    return [width / 2 + x * scale * perspective, height / 2 - y * scale * perspective];
+    const inverse = 1 / (camera - depth);
+    const perspective = camera * inverse;
+    return [width / 2 + x * scale * perspective, height / 2 - y * scale * perspective, inverse];
   }
 
-  const visible = [];
+  frame.data.fill(0);
+  depthBuffer.fill(0);
+  const transparent = [], labels = [];
+  function paint({ points, color, opacity }) {
+    for (let i = 1; i < points.length - 1; i++) {
+      triangle(frame, depthBuffer, points[0], points[i], points[i+1], color, opacity);
+    }
+  }
+
   for (const face of faces) {
     const rotated = face.vertices.map(rotate);
-    const points = rotated.map(project);
     const [nx, ny, nz] = normal(...rotated);
-    const depth = rotated.reduce((sum, p) => sum + p[2], 0) / rotated.length;
-    // Cull using the perspective camera direction at the face.
     const [ax, ay, az] = rotated[0];
     if (-nx * ax - ny * ay + nz * (camera - az) <= 0) continue;
     const light = Math.max(0, (-nx * .42 + ny * .63 + nz * .65) / Math.hypot(nx, ny, nz));
     const shade = face.label ? 1 : .68 + light * .32;
-    const color = "rgb(" + face.rgb.map(channel => Math.round(channel * shade)).join(",") + ")";
-    visible.push({ points, depth, color, label: face.label, opacity: face.opacity ?? 1 });
+    const points = rotated.map(project);
+    const color = face.rgb.map(channel => Math.round(channel * shade));
+    const opacity = face.opacity ?? 1;
+    if (face.label) {
+      labels.push({ points, color, label: face.label });
+    } else if (opacity < 1) {
+      const depth = points.reduce((sum, point) => sum + point[2], 0) / points.length;
+      transparent.push({ points, color, opacity, depth });
+    } else {
+      paint({ points, color, opacity });
+    }
   }
 
-  visible.sort((a, b) => a.depth - b.depth);
-  ctx.clearRect(0, 0, width, height);
-  ctx.lineWidth = .85;
-  ctx.lineJoin = "round";
-  for (const { points, color, label, opacity } of visible) {
-    ctx.fillStyle = color;
-    if (label) {
-      const [bottomLeft, bottomRight, , topLeft] = points;
-      const lines = Array.isArray(label) ? label : [label];
-      ctx.save();
-      ctx.transform(
-        bottomRight[0] - bottomLeft[0], bottomRight[1] - bottomLeft[1],
-        bottomLeft[0] - topLeft[0], bottomLeft[1] - topLeft[1], topLeft[0], topLeft[1],
-      );
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.font = "700 " + (lines.length > 1 ? ".38" : ".74") + "px system-ui, sans-serif";
-      lines.forEach((line, i) => ctx.fillText(line, .5, (i + .5) / lines.length, .97));
-      ctx.restore();
-      continue;
-    }
-    ctx.globalAlpha = opacity;
-    ctx.beginPath();
-    points.forEach(([x, y], i) => {
-      if (i) ctx.lineTo(x, y);
-      else ctx.moveTo(x, y);
-    });
-    ctx.closePath();
-    ctx.fill();
-    if (opacity === 1) {
-      ctx.strokeStyle = color;
-      ctx.stroke();
-    }
+  transparent.sort((a,b) => a.depth - b.depth).forEach(paint);
+  ctx.putImageData(frame, 0, 0);
+  for (const { points, color, label } of labels) {
+    const [bottomLeft, bottomRight, topRight, topLeft] = points;
+    const x = Math.floor((bottomLeft[0] + topRight[0]) / 2);
+    const y = Math.floor((bottomLeft[1] + topRight[1]) / 2);
+    if (x < 0 || y < 0 || x >= width || y >= height) continue;
+    if ((bottomLeft[2] + topRight[2]) / 2 < depthBuffer[y * width + x]) continue;
+    const lines = Array.isArray(label) ? label : [label];
+    ctx.save();
+    ctx.transform(
+      bottomRight[0] - bottomLeft[0], bottomRight[1] - bottomLeft[1],
+      bottomLeft[0] - topLeft[0], bottomLeft[1] - topLeft[1], topLeft[0], topLeft[1],
+    );
+    ctx.fillStyle = "rgb(" + color.join(",") + ")";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "700 " + (lines.length > 1 ? ".38" : ".74") + "px system-ui, sans-serif";
+    lines.forEach((line, i) => ctx.fillText(line, .5, (i + .5) / lines.length, .97));
+    ctx.restore();
   }
-  ctx.globalAlpha = 1;
 }
 
 export function attachEquipmentViewer(host, key, showPerson) {
@@ -108,15 +149,19 @@ export function attachEquipmentViewer(host, key, showPerson) {
     return () => {};
   }
   let model, faces, yaw = START_YAW, pitch = START_PITCH;
-  let drag = null;
+  let drag = null, frame, depthBuffer;
 
   function render() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const width = Math.round(canvas.clientWidth * dpr), height = Math.round(canvas.clientHeight * dpr);
     if (!width || !height || !model) return;
-    if (canvas.width !== width) canvas.width = width;
-    if (canvas.height !== height) canvas.height = height;
-    draw(ctx, faces, model, yaw, pitch);
+    if (frame?.width !== width || frame?.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+      frame = ctx.createImageData(width, height);
+      depthBuffer = new Float32Array(width * height);
+    }
+    draw(ctx, frame, depthBuffer, faces, model, yaw, pitch);
   }
 
   function turn(direction) {
