@@ -18,28 +18,37 @@ An entry in progress for the Presidential Super Intelligence (SI) Challenge. SI 
 python -m http.server 5178 --directory site
 ```
 
-Open http://localhost:5178. On localhost the call button simulates 911 and never opens a phone app. A public HTTPS deployment enables the live 911 link outside practice mode. Find uses bundled MapLibre and a local overview. OpenStreetMap street tiles and USGS imagery are optional. The list works when the interactive map is unavailable. Downloaded practice cards retain their text and local canvas visuals offline.
+Open http://localhost:5178. On localhost the call button simulates 911 and never opens a phone app. A public HTTPS deployment enables the live 911 link outside practice mode. Find uses bundled MapLibre and opens on a local overview. Selecting OpenStreetMap streets or USGS imagery shares the viewed area with the tile provider. Tilting an online map shows 3D buildings. The list works when the interactive map is unavailable. Downloaded practice cards retain their text and local canvas visuals offline.
 
-| Page | What it does |
+The header has four destinations. Every other page is linked from About and still works offline as before.
+
+| Destination | What it does |
 |---|---|
 | Help | Describe what’s happening in text or with on-device speech. The emergency action is available immediately. The local assessment can suggest a possible condition or show uncertainty. |
-| AED Map | Search mapped defibrillators by location or browse by area. Other equipment and places are available under a disclosure. |
-| First-aid Cards | Choose a situation such as seizure to read the fixed steps. Practice cards for AEDs, nasal naloxone, tourniquets, life rings and supported EpiPen models include rotatable 3D illustrations. |
-| Devices | Browse or search for emergency equipment by name. See 3D models, mapped locations, and related practice cards. |
+| Find | Search mapped defibrillators by location or browse by area. Other equipment and places are available under a disclosure. |
+| How to use | Two parts. **Equipment**: a step-by-step tutorial for each item. **First-aid steps**: choose a situation such as seizure to read the fixed steps. Practice cards for AEDs, nasal naloxone, tourniquets, life rings and supported EpiPen models include rotatable illustrations. |
+| About | The pitch, limits, related work, SI disclosure, and links to the pages below |
+
+| Linked from About | What it does |
+|---|---|
 | Community impact | Three layers for defibrillators at night: where help is slow, what to check first, what to open. Counts the people living in slow areas (WorldPop) and can show them as 3D bars |
+| AED route replay | Compare three search strategies on a shared timeline, with fictional access outcomes and simulated return times. |
+| Research & results | A dashboard (performance, calibration, simulation, field check) and the pre-written tests, passes and failures, and what was checked afterwards |
 | How it works | The idea as a scroll-through street |
 | The kit | The four main items |
-| Research & results | A dashboard (performance, calibration, simulation, field check) and the pre-written tests, passes and failures, and what was checked afterwards |
+| Devices | Browse or search for emergency equipment by name. See models, mapped locations, and related practice cards. |
 | Field check | Record what a team can really reach, and export it |
-| About | The pitch, links to the pages below, limits, related work, SI disclosure |
+| Practice guide | Say or type a practice situation and step through the card |
 
 ### First-aid Cards
 
-Open **First-aid Cards** and choose a situation. Steps that mention equipment with mapped listings include a **Find nearest** link. Find keeps the equipment type selected. Choose **Use my location**, enter a city, ZIP or coordinates, or pick a point on the map. Nearby results use access evidence and labeled distance estimates. For **EpiPen or EpiPen Jr**, match both the name and the cap wording, then choose **Full body** in the 3D viewer to see the outer thighs marked on a complete figure. Drag the object to turn it, or use the arrow buttons or keyboard arrow keys. The models and steps are for practice while they await clinical review.
+Open **How to use**, then **First-aid steps**, and choose a situation. Steps that mention equipment with mapped listings include a **Find nearest** link. Find keeps the equipment type selected. Choose **Use my location**, enter a city, ZIP or coordinates, or pick a point on the map. Nearby results use access evidence and labeled distance estimates. For **EpiPen or EpiPen Jr**, match both the name and the cap wording, then choose **Full body** in the 3D viewer to see the outer thighs marked on a complete figure. Drag the object to turn it, or use the arrow buttons or keyboard arrow keys. The models and steps are for practice while they await clinical review.
 
 ### Help someone practice demo
 
-From Help, select **Try the practice demo**. Use **Describe the practice scenario** for the fictional allergy case, or choose the AED or naloxone example to try the description-to-Find handoff. **Simulate 911 call** opens a practice dispatcher prompt and cannot dial. Open **Devices** and choose **Epinephrine auto-injector**, then match the exact name and cap wording on the label. The fictional device is **EpiPen Jr** with the clear cap marked **TWIST TO REMOVE CAP**.
+Choose **Start AED demo** on About, or open `/index.html?practice=1&sample=aed` directly. The example links to **Compare AED routes**, the AED tutorial, and nearby equipment listings.
+
+For the other practice examples, open Help and select **Try the practice demo**. Use **Describe the practice scenario** for the fictional allergy case, or choose the AED or naloxone example to try the description-to-Find handoff. **Simulate 911 call** opens a practice dispatcher prompt and cannot dial. Open **Devices** and choose **Epinephrine auto-injector**, then match the exact name and cap wording on the label. The fictional device is **EpiPen Jr** with the clear cap marked **TWIST TO REMOVE CAP**.
 
 - Voice input requires a browser with on-device Web Speech recognition and an installed U.S. English language pack. Use the text fields and buttons if local speech or microphone access is unavailable. Card read-aloud needs an on-device English voice.
 - Notes, addresses and transcripts stay in the page. They clear when entering or leaving practice or navigating away. The Help page has no field submission, audio recording, or analytics.
@@ -154,7 +163,7 @@ WorldPop estimates where people live, not where they are at night. The page says
 
 ## SI disclosure
 
-Claude (made by Anthropic), an SI tool, helped choose and shape the idea, ran searches, wrote the analysis code, the website and these documents, ran the tests and assigned planning scores. The team has to check the work, read the sources, make its own decisions, do its own fieldwork and disclose this help in the submission.
+Claude (made by Anthropic), an SI tool, helped choose and shape the idea, ran searches, wrote the analysis code, the website and these documents, ran the tests and assigned planning scores. ChatGPT and Codex (OpenAI) helped build and test the replay, equipment models, and release integration. The team has to check the work, read the sources, make its own decisions, do its own fieldwork and disclose this help in the submission.
 
 ## Earlier ideas
 

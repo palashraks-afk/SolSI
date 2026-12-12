@@ -63,11 +63,15 @@ if (s){
     const i = Math.min(CAPS.length-1, Math.floor(p*CAPS.length));
     if (i !== shown){ shown = i; cap.innerHTML = `<p class="eyebrow">Step ${i+1} of ${CAPS.length}</p><h3 style="margin:10px 0 6px">${CAPS[i][0]}</h3><p>${CAPS[i][1]}</p>`; }
   });
+} else {
+  fly.classList.add("no-3d");
+  cap.innerHTML = `<ol>${CAPS.map(([heading, text]) => `<li><strong>${heading}</strong><p>${text}</p></li>`).join("")}</ol>`;
 }
 
 /* ---------- Effect 5: genie scroll. Cards pinch while moving and snap back at rest ---------- */
 const host = document.getElementById("genie");
 const g = stage(host, {fov:30, z:16});
+if (!g) host.hidden = true;
 if (g){
   const {scene, camera} = g;
   const STEPS = [["01","Read the record","#FAF7F2","#0F172A"],["02","Estimate the doubt","#DC2626","#ffffff"],["03","Plan the order","#FAF7F2","#0F172A"],["04","Split the helpers","#15803D","#ffffff"]];

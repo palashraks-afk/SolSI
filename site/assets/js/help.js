@@ -56,6 +56,7 @@ function equipmentCard(item, sample) {
     <div class="kit-actions">
       <a class="btn" href="tutorial.html?${esc(tutorial)}#${item.key}">How to use it</a>
       <a class="btn ghost" href="${esc(find)}">Find nearby listings</a>
+      ${sample && item.key === "aed" ? '<a class="btn ghost" href="replay.html">Compare AED routes</a>' : ""}
     </div>
     <p class="small">Choose a starting point or use your location on the map page.</p>
   </li>`;
@@ -162,12 +163,22 @@ function clearPrivateFields() {
   noteChanged();
 }
 
+const practiceTitles = { aed: "Fictional AED scenario", naloxone: "Fictional overdose scenario", epinephrine: "Fictional allergy scenario" };
+const practiceButtons = document.querySelectorAll("[data-sample]");
+
+function indicatePracticeSample(key) {
+  $("scenario-title").textContent = practiceTitles[key] ?? "Fictional scenarios";
+  $("scenario-description").textContent = PRACTICE_SCENARIOS[key] ?? "Choose an example or describe your own fictional situation.";
+  for (const button of practiceButtons) button.setAttribute("aria-pressed", String(button.dataset.sample === key));
+}
+
 function setPractice(enabled) {
   clearPrivateFields();
   inPractice = enabled;
   document.body.classList.toggle("help-practice", enabled);
   updateCallButton();
   $("practice-scenario").hidden = !enabled;
+  indicatePracticeSample();
   $("simulated-response").textContent = "";
   $("toggle-practice").hidden = enabled;
   $("exit-practice").hidden = !enabled;
@@ -180,6 +191,7 @@ function setPractice(enabled) {
 function showSample(key) {
   if (!inPractice || !Object.hasOwn(PRACTICE_SCENARIOS, key)) return;
   note.value = PRACTICE_SCENARIOS[key];
+  indicatePracticeSample(key);
   document.querySelector('input[name="who"][value="bystander"]').checked = true;
   $("note-prompt").textContent = "Use your own words for what you see or hear.";
   breathing = undefined;
@@ -223,8 +235,17 @@ $("copy-note").addEventListener("click", async () => {
 $("edit-description").addEventListener("click", () => { noteChanged(); note.focus(); });
 $("clear-note").addEventListener("click", () => { clearPrivateFields(); $("note-status").textContent = "Cleared."; note.focus(); });
 $("toggle-practice").addEventListener("click", () => setPractice(true));
-$("exit-practice").addEventListener("click", () => setPractice(false));
-for (const button of document.querySelectorAll("[data-sample]")) {
+$("exit-practice").addEventListener("click", () => {
+  setPractice(false);
+  updateReturn();
+  const url = new URL(location.href);
+  if (url.searchParams.get("practice") === "1") {
+    url.searchParams.delete("practice");
+    url.searchParams.delete("sample");
+    history.replaceState(history.state, "", url);
+  }
+});
+for (const button of practiceButtons) {
   button.addEventListener("click", () => showSample(button.dataset.sample));
 }
 document.addEventListener("visibilitychange", () => { if (document.hidden) stopVoice(); });
@@ -237,7 +258,12 @@ window.addEventListener("pagehide", () => {
   render(null);
 });
 
-try {
+const params = new URLSearchParams(location.search);
+const requestedSample = params.get("sample");
+if (params.get("practice") === "1" && Object.hasOwn(PRACTICE_SCENARIOS, requestedSample)) {
+  setPractice(true);
+  showSample(requestedSample);
+} else try {
   sessionStorage.removeItem("fr-journey");
   if (location.hash === "#journey") {
     const sample = sessionStorage.getItem(PRACTICE_RETURN);

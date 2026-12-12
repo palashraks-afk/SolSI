@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AED route replay | Lifegrid</title>
+<meta name="description" content="Compare three AED search strategies in the same fictional evening scenario.">
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/replay.css">
+</head>
+<body>
+<main class="replay">
+  <header class="replay-intro">
+    <a class="replay-back" href="index.html?practice=1&amp;sample=aed">← AED practice</a>
+    <h1>AED route replay</h1>
+    <p>Watch three search strategies start from the same spot. Sites, access scores and door outcomes are fictional. All times are simulated.</p>
+  </header>
+
+  <section class="replay-controls" aria-label="Replay controls">
+    <div class="replay-scenario">
+      <label for="scenario">Scenario</label>
+      <select id="scenario"></select>
+      <p class="small" id="scenario-description"></p>
+    </div>
+    <div class="replay-playback">
+      <div class="replay-buttons">
+        <button class="btn" id="play" type="button">Play replay</button>
+        <button class="btn ghost" id="reset" type="button">Reset</button>
+      </div>
+      <div class="replay-timeline">
+        <label for="timeline">Simulated time</label>
+        <span id="clock" aria-hidden="true">0:00</span>
+        <input type="range" id="timeline" min="0" max="1" value="0" step="1">
+      </div>
+    </div>
+    <p id="replay-summary" class="replay-summary" role="status"></p>
+  </section>
+
+  <section id="comparison" class="replay-grid" aria-label="Side-by-side AED route comparison"></section>
+
+  <details class="replay-method">
+    <summary>How this replay works</summary>
+    <p id="assumptions"></p>
+    <p>The indoor/outdoor rule and Lifegrid use the same search planner with different example access scores. Each route has one helper. Access is revealed when the helper reaches a door, and the clock stops once the helper returns with an AED.</p>
+    <table>
+      <caption>Example inputs shared by all three routes</caption>
+      <thead><tr><th scope="col">AED listing</th><th scope="col">Indoor/outdoor rule</th><th scope="col">Lifegrid example score</th></tr></thead>
+      <tbody id="inputs"></tbody>
+    </table>
+    <p><a href="results.html">See the research and field validation status</a></p>
+  </details>
+  <noscript><p>Enable JavaScript to run the replay. <a href="results.html">Read the research results</a>.</p></noscript>
+</main>
+<script type="module" src="assets/js/aed-replay.js"></script>
+</body>
+</html>

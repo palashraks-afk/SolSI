@@ -31,6 +31,8 @@ function scene(g, W, H, dark){
   g.fillStyle = dark ? "#FAF7F2" : "#0F172A"; g.font = "600 12px 'IBM Plex Mono', monospace";
   g.fillText(dark ? "AT NIGHT: GREEN IS LISTED OPEN" : "EVERY MAPPED DEVICE", 18, 28);
 }
+// Hidden while About is text-first: then no WebGL and no Zurich download.
+if (!box.hidden) {
 const start = liquid(box, box.querySelector("canvas"), scene);
 load("area_zrh").then(a => {
   devices = a.devices; start();
@@ -40,5 +42,6 @@ load("area_zrh").then(a => {
     &nbsp;<span class="dot" style="background:var(--unknown)"></span>${none} no hours
     &nbsp;<span class="dot" style="background:var(--shut)"></span>${devices.length - round - none} limited`;
 }).catch(() => document.getElementById("tag").textContent = "Map records did not load. Run the site through a local server.");
+}
 
 document.getElementById("strip").innerHTML = Object.entries(ITEMS).map(([k,v]) => `<a class="item" href="index.html#${k}" style="--c:${v.color}">${icon(k,72)}<h3>${v.name}</h3><p>${v.use}</p></a>`).join("");

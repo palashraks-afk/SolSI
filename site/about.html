@@ -6,18 +6,16 @@
 <link rel="icon" href="assets/logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/reel.css">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
 <main>
-  <section class="hero">
+  <section class="hero text-only">
     <div class="hero-copy">
-      <h1>The nearest one may be <em>locked.</em></h1>
-      <p class="lede">Lifegrid works out which lifesaving item you can actually get to, and sends two helpers different ways when nobody knows.</p>
-      <div class="row"><a class="btn" href="find.html">Try the route chooser</a><a class="btn ghost" href="index.html">Get first-aid steps</a></div>
-      <p class="small">Move across the map to see it at night.</p>
+      <h1>The nearest AED may be <em>locked.</em></h1>
+      <p class="lede">Lifegrid estimates which defibrillators a helper may be able to reach when access hours are missing, then compares the order in which to try them.</p>
+      <div class="row"><a class="btn" href="index.html?practice=1&amp;sample=aed">Start AED demo</a><a class="btn ghost" href="replay.html">Compare AED routes</a></div>
     </div>
-    <div class="liquid" id="liquid" aria-label="Map of defibrillators in Zurich. Moving the pointer shows which are not listed as open at night.">
+    <div class="liquid" id="liquid" hidden aria-label="Map of defibrillators in Zurich. Moving the pointer shows which are not listed as open at night.">
       <canvas></canvas>
       <div class="tag" id="tag">Loading map records…</div>
     </div>
@@ -52,20 +50,22 @@
     <h2>Four things worth running for.</h2>
     <div class="strip" id="strip"></div>
   </section>
-  <section class="block" style="background:var(--paper-2)">
-    <h2>Look closer.</h2>
+  <section class="block" id="more" style="background:var(--paper-2)">
+    <h2>More from the project</h2>
     <div class="cards" style="margin-top:28px">
-      <a class="card" href="improve.html"><h3>Make tonight better</h3><p>Where help is slow, what to check, what to open.</p></a>
+      <a class="card" href="improve.html"><h3>Community impact</h3><p>Where help is slow, what to check, what to open.</p></a>
+      <a class="card" href="results.html"><h3>Research &amp; results</h3><p>The tests, passes and failures.</p></a>
       <a class="card" href="how.html"><h3>How it works</h3><p>The idea as a scroll through one street.</p></a>
       <a class="card" href="kit.html"><h3>The kit</h3><p>The four items.</p></a>
-      <a class="card" href="results.html"><h3>Results</h3><p>The tests, passes and failures.</p></a>
+      <a class="card" href="devices.html"><h3>Devices</h3><p>What each piece of equipment looks like, and where it is mapped.</p></a>
       <a class="card" href="field.html"><h3>Field check</h3><p>Record what your team can really reach.</p></a>
+      <a class="card" href="guide.html"><h3>Practice guide</h3><p>Say or type a practice situation and step through the card, one step at a time.</p></a>
     </div>
   </section>
-  <section class="dust" id="dust"><div class="tag">Move through the cloud. It rebuilds when you leave.</div></section>
+  <section class="dust" id="dust" hidden><div class="tag">Move through the cloud. It rebuilds when you leave.</div></section>
   <section class="block stack"><p class="eyebrow">About</p><h2>Built to be checked.</h2>
     <p class="lede">Lifegrid asks a narrow question: when you are not sure a device can be reached, which one should you try, and should two helpers split up?</p></section>
-  <section class="build" id="build" aria-label="How the project was put together"><div class="stick">
+  <section class="build" id="build" hidden aria-label="How the project was put together"><div class="stick">
     <div><h2 style="font-size:clamp(28px,3.4vw,46px)">Scroll to build the finder.</h2></div>
     <div class="board" id="board"></div></div></section>
   <section class="block stack">
@@ -87,7 +87,7 @@
     </ul>
     <p class="small">Limited searches did not find this combination for uncertain AED access, or a ranking of which device to go and verify first by how much it would change the search. That is not proof that nobody has built it.</p>
     <h2 style="margin-top:36px">SI disclosure</h2>
-    <p>Claude, an SI tool made by Anthropic, helped choose and shape the idea, wrote the analysis code and this website, ran the tests and drafted the text. The team has to check the work, make its own decisions, do its own fieldwork and disclose this help in the submission.</p>
+    <p>Claude, an SI tool made by Anthropic, helped choose and shape the idea, wrote the analysis code and this website, ran the tests and drafted the text. ChatGPT and Codex (OpenAI) helped build and test the replay, equipment models, and release integration. The team has to check the work, make its own decisions, do its own fieldwork and disclose this help in the submission.</p>
   </section>
   <section class="block" style="background:var(--paper-2)">
     <h2>How this stays safe</h2>

@@ -2,7 +2,7 @@ import { shell, load } from "./shell.js";
 import { read, esc } from "./store.js";
 import { chance, merge } from "./chance.js";
 import { layers, spots, peopleAt } from "./value.js";
-import { makeMap, tiltButton, pin, hoverLabel, data, FC, point, ll, ms } from "./map.js";
+import { makeMap, tiltButton, pin, rankPins, hoverLabel, data, FC, point, ll, ms } from "./map.js";
 import { CITIES, defibrillators } from "./world.js";
 // Neighbourhood simulation: every mapped defibrillator near each city (world.js, reel-design branch).
 // U.S. state record coverage: ChatGPT's state snapshots (region-index), counted, not simulated.
@@ -15,7 +15,7 @@ const stateAreas = new Map();
 const LABELS = { sim: ["1. Where is it slow?", "2. What to check", "3. What to open"], state: ["Record coverage", "Missing hours", "Reported schedules"] };
 let request = 0;
 const GREEN = "#16A34A", AMBER = "#F59E0B", RED = "#DC2626", INK = "#0F172A", GREY = "#64748B";
-let layer = "now", people3d = false, state = null, pins = [];
+let layer = "now", people3d = false, state = null, pins = [], unrank = () => {};
 const mins = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
 const where = d => d.where ? esc(d.where) : "No description on the map";
 const n = v => Math.round(v).toLocaleString("en-US");
@@ -59,6 +59,7 @@ function clearSim(){
   for (const id of ["heat", "bars"]) data(map, id, FC([]));
   if (map.getLayer("cover")) map.setPaintProperty("cover", "raster-opacity", 0);
   map.setLayoutProperty("heat-3d", "visibility", "none");
+  unrank(); unrank = () => {};
   pins.forEach(p => p.remove()); pins = [];
 }
 function paintMap(){
@@ -83,6 +84,7 @@ function paintMap(){
   const show3d = people3d && !!pop && !few;
   map.setLayoutProperty("heat-3d", "visibility", show3d ? "visible" : "none");
   if (map.getLayer("cover")) map.setPaintProperty("cover", "raster-opacity", few ? 0 : show3d ? .12 : layer === "now" ? .5 : .2);
+  unrank(); unrank = () => {};
   pins.forEach(p => p.remove()); pins = [];
   if (layer !== "now" && !few){
     const checking = layer === "check";
@@ -90,6 +92,7 @@ function paintMap(){
       const d = devices[v.i];
       pins.push(pin(map, d.pos, `<span class="stop" style="--c:${checking ? "#2563EB" : "#B91C1C"};--d:${150 + r*120}ms" title="${where(d)}"><b>${r+1}</b></span>`));
     });
+    unrank = rankPins(map, pins);
   }
 }
 
@@ -165,18 +168,18 @@ function draw(){
     let peopleNote = "";
     if (pop){
       const total = pop.reduce((a,b) => a+b, 0), gap = pop.reduce((a, v, i) => a + (times[i] >= 480 ? v : 0), 0), part = pop.reduce((a, v, i) => a + (times[i] >= 240 && times[i] < 480 ? v : 0), 0);
-      peopleNote = `<div class="kv"><div><span>People in gaps</span><b class="num" data-count="${Math.round(gap)}">${n(gap)}</b><small>over 8 min, of ${n(total)} in the box</small></div><div><span>Partial coverage</span><b class="num">${n(part)}</b><small>4 to 8 min</small></div></div>
+      peopleNote = `<div class="kv"><div><span>People in gaps</span><b class="num" data-count="${Math.round(gap)}">${n(gap)}</b><small>8 min or more, of ${n(total)} in the box</small></div><div><span>Partial coverage</span><b class="num">${n(part)}</b><small>4 to 8 min</small></div></div>
         <p class="small">Population: <a href="https://doi.org/10.5258/SOTON/WP00685">WorldPop 2020</a>, 100 m grid, CC BY 4.0. An estimate of where people live, not where they are at night or where arrests happen.</p>`;
     }
     // The same numbers as the coloured map, as a table for anyone who cannot see the colours.
-    const bands = [["Covered, under 4 min", t => t < 240], ["Partial, 4 to 8 min", t => t >= 240 && t < 480], ["Gap, over 8 min", t => t >= 480]];
+    const bands = [["Covered, under 4 min", t => t < 240], ["Partial, 4 to 8 min", t => t >= 240 && t < 480], ["Gap, 8 min or more", t => t >= 480]];
     const rows = bands.map(([name, inBand]) => {
       const idx = times.map((t, i) => inBand(t) ? i : -1).filter(i => i >= 0);
       return `<tr><th scope="row">${name}</th><td class="num">${Math.round(100 * idx.length / times.length)}%</td>${pop ? `<td class="num">${n(idx.reduce((a, i) => a + pop[i], 0))}</td>` : ""}</tr>`;
     }).join("");
     const table = `<div class="scroll-x"><table class="band-table"><caption>The map as a table: time to get a defibrillator back at night, ${times.length.toLocaleString()} spots 150 m apart</caption>
       <thead><tr><th scope="col">Time</th><th scope="col">Share of spots</th>${pop ? `<th scope="col">People living there (estimate)</th>` : ""}</tr></thead><tbody>${rows}</tbody></table></div>`;
-    out.innerHTML = `<div class="verdict"><div class="big">${Math.round(slow*100)}%</div><p>of spots here expect more than 8 minutes to get a defibrillator and bring it back at night.</p><p class="small">Typical spot: ${mid >= 719 ? "12+ minutes" : mins(mid)}. ${inside} devices mapped in the box.</p></div>${peopleNote}${table}`;
+    out.innerHTML = `<div class="verdict"><div class="big">${Math.round(slow*100)}%</div><p>of spots here expect 8 minutes or more to get a defibrillator and bring it back at night.</p><p class="small">Typical spot: ${mid >= 719 ? "12+ minutes" : mins(mid)}. ${inside} devices mapped in the box.</p></div>${peopleNote}${table}`;
     return;
   }
   const checking = layer === "check", list = (checking ? state.check : state.open).slice(0, 5);
