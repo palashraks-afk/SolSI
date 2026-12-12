@@ -56,6 +56,7 @@ function equipmentCard(item, sample) {
     <div class="kit-actions">
       <a class="btn" href="tutorial.html?${esc(tutorial)}#${item.key}">How to use it</a>
       <a class="btn ghost" href="${esc(find)}">Find nearby listings</a>
+      ${sample && item.key === "aed" ? '<a class="btn ghost" href="replay.html">Compare AED routes</a>' : ""}
     </div>
     <p class="small">Choose a starting point or use your location on the map page.</p>
   </li>`;
@@ -168,6 +169,8 @@ function setPractice(enabled) {
   document.body.classList.toggle("help-practice", enabled);
   updateCallButton();
   $("practice-scenario").hidden = !enabled;
+  $("scenario-title").textContent = "Fictional scenarios";
+  $("scenario-description").textContent = "Choose an example or describe your own fictional situation.";
   $("simulated-response").textContent = "";
   $("toggle-practice").hidden = enabled;
   $("exit-practice").hidden = !enabled;
@@ -180,6 +183,8 @@ function setPractice(enabled) {
 function showSample(key) {
   if (!inPractice || !Object.hasOwn(PRACTICE_SCENARIOS, key)) return;
   note.value = PRACTICE_SCENARIOS[key];
+  $("scenario-title").textContent = { aed: "Fictional AED scenario", naloxone: "Fictional overdose scenario", epinephrine: "Fictional allergy scenario" }[key];
+  $("scenario-description").textContent = note.value;
   document.querySelector('input[name="who"][value="bystander"]').checked = true;
   $("note-prompt").textContent = "Use your own words for what you see or hear.";
   breathing = undefined;
@@ -237,7 +242,12 @@ window.addEventListener("pagehide", () => {
   render(null);
 });
 
-try {
+const params = new URLSearchParams(location.search);
+const requestedSample = params.get("sample");
+if (params.get("practice") === "1" && Object.hasOwn(PRACTICE_SCENARIOS, requestedSample)) {
+  setPractice(true);
+  showSample(requestedSample);
+} else try {
   sessionStorage.removeItem("fr-journey");
   if (location.hash === "#journey") {
     const sample = sessionStorage.getItem(PRACTICE_RETURN);
