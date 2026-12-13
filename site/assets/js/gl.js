@@ -18,7 +18,7 @@ export function stage(el, {fov = 35, z = 10, shadows = false} = {}){
   el.addEventListener("pointerleave", () => pointer.set(9, 9));
   let draw = () => {};
   const api = { renderer, scene, camera, pointer, size:{w:1,h:1}, onSize:null,
-    run(frame){ draw = loop(el, (t, dt) => { frame(t, dt); renderer.render(scene, camera); }); draw(); } };
+    run(frame){ draw = loop(el, (t, dt) => { frame(t, dt); renderer.render(scene, camera); }); draw(); return draw; } };
   new ResizeObserver(() => {
     const w = el.clientWidth || 1, h = el.clientHeight || 1; api.size = {w,h};
     renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix(); api.onSize?.(w,h); draw();

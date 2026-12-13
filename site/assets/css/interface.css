@@ -551,3 +551,99 @@ a.card:active, a.feature:active, .device-tile:active, .situation-link:active { t
   font-weight: 660;
 }
 #map-workspace { scroll-margin-top: 65px; }
+
+/* The same camera-driven walkthrough is used on Find and Replay. */
+.street-showcase {
+  max-width: var(--page-width);
+  margin: clamp(34px, 5vw, 72px) auto;
+  padding-inline: var(--pad);
+  scroll-margin-top: 56px;
+}
+.replay > .street-showcase { padding-inline: 0; }
+.street-intro { display: grid; gap: 7px; margin-bottom: var(--space-4); }
+.street-intro p { color: var(--ink-2); }
+.street-entry {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 7px;
+  margin-inline-start: auto;
+  color: var(--primary-d);
+  font-weight: 700;
+}
+.street-entry:hover { text-decoration: underline; }
+.street-scroll { height: 280svh; position: relative; }
+.street-pin {
+  position: sticky;
+  top: 76px;
+  display: grid;
+  align-content: end;
+  gap: 14px;
+  min-width: 0;
+  height: min(77svh, calc(100svh - 92px), 760px);
+  min-height: min(450px, calc(100svh - 92px));
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(14px, 3vw, 36px);
+  border: 1px solid #9caf9e;
+  border-radius: clamp(16px, 3vw, 30px);
+  background: #dce6dd;
+}
+.street-viewport, .street-viewport canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.street-viewport { z-index: -1; }
+.street-viewport :is(canvas, .tag) { pointer-events: none; }
+.street-viewport .tag { display: none; }
+.street-flat { object-fit: cover; }
+.street-context {
+  position: absolute;
+  inset-block-start: clamp(13px, 2.8vw, 29px);
+  inset-inline-start: clamp(14px, 3vw, 36px);
+  width: max-content;
+  max-width: calc(100% - 28px);
+  padding: 6px 11px;
+  border-radius: 999px;
+  color: #183c31;
+  background: #fafff0;
+  box-shadow: 0 3px 12px #162e2833;
+  font-size: .8rem;
+  font-weight: 700;
+}
+.street-caption, .street-controls {
+  position: relative;
+  max-width: min(100%, 570px);
+  background: #f9fbf1;
+  border: 1px solid #b7c8b3;
+  border-radius: 14px;
+  box-shadow: 0 12px 28px #1d302b29;
+}
+.street-caption { padding: clamp(13px, 2vw, 23px); display: grid; gap: 7px; }
+.street-caption h3 { font-size: clamp(1.28rem, 2.8vw, 2rem); line-height: 1.08; }
+.street-caption p { color: #40564a; }
+.street-controls { padding: 7px 8px 5px; }
+.street-controls progress { display: block; width: 100%; height: 5px; accent-color: #1b7362; }
+.street-chapters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; margin-top: 5px; }
+.street-chapters button {
+  min-height: 42px;
+  min-width: 0;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #263e33;
+  font: 700 .84rem var(--body);
+  cursor: pointer;
+}
+.street-chapters button:hover { background: #e3eee0; }
+.street-chapters button[aria-current="step"] { color: #fff; background: #18594d; }
+.street-link { margin-top: var(--space-4); }
+@media (max-width: 620px) {
+  .street-entry { margin-inline-start: 0; }
+  .street-pin { top: 14px; height: min(75svh, calc(100svh - 28px)); min-height: min(405px, calc(100svh - 28px)); max-height: 640px; gap: 8px; }
+  .street-caption p { font-size: .9rem; line-height: 1.35; }
+  .street-chapters button { font-size: .79rem; }
+  .street-flat { object-fit: contain; object-position: center 36%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .street-scroll { height: auto; }
+  .street-pin { position: relative; top: 0; }
+}

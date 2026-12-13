@@ -57,20 +57,33 @@
 
   <section id="comparison" class="replay-grid" aria-label="Side-by-side AED route comparison"></section>
 
-  <section class="replay-story" aria-labelledby="replay-story-title">
-    <h2 id="replay-story-title">Follow the search</h2>
-    <p>Scroll through Lifegrid’s current scenario or select a chapter.</p>
-    <div class="scroll-story" id="replay-story">
-      <figure class="story-stage">
-        <canvas id="replay-story-map" width="480" height="300" aria-hidden="true"></canvas>
-        <figcaption id="replay-story-caption"></figcaption>
-      </figure>
-      <ol class="story-chapters">
-        <li data-story-step><button type="button">Plan the route</button><p>Lifegrid uses example access scores to order the stops.</p></li>
-        <li data-story-step><button type="button">Check the first cabinet</button><p>Reaching the first door reveals whether it is accessible in this scenario.</p></li>
-        <li data-story-step><button type="button">See how the search ends</button><p>The clock stops when a helper returns with an AED or the search ends.</p></li>
-      </ol>
+  <section class="street-showcase" aria-labelledby="replay-story-title" id="replay-story">
+    <div class="street-intro">
+      <h2 id="replay-story-title">Fly through this scenario</h2>
+      <p>Scroll to fly through a fictional AED search, or choose a chapter.</p>
     </div>
+    <div class="street-scroll" data-street-story>
+      <div class="street-pin" data-street-pin>
+        <div class="street-viewport" data-street-viewport aria-hidden="true">
+          <canvas class="street-flat" width="660" height="420"></canvas>
+        </div>
+        <span class="street-context">Fictional AED search</span>
+        <div class="street-caption" aria-live="polite">
+          <h3 data-street-heading>Start with the same street.</h3>
+          <p id="replay-story-caption" data-street-caption>Compare two search strategies on the same map.</p>
+        </div>
+        <div class="street-controls">
+          <progress max="1" value="0" aria-label="Walkthrough progress"></progress>
+          <div class="street-chapters" role="group" aria-label="Walkthrough chapters">
+            <button type="button" data-street-chapter aria-current="step">Start</button>
+            <button type="button" data-street-chapter>Closest</button>
+            <button type="button" data-street-chapter>Lifegrid</button>
+            <button type="button" data-street-chapter>Outcome</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
   </section>
 
   <details class="replay-method replay-outcomes">

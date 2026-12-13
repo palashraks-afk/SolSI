@@ -10,7 +10,8 @@
 <link rel="stylesheet" href="assets/css/interface.css">
 </head>
 <body>
-<main class="finder three aed-map">
+<main>
+<div class="finder three aed-map">
   <div class="panel">
     <a class="back-to-cards" id="back-to-steps" href="index.html#journey" hidden>← Back to your steps</a>
     <h1 id="finder-heading">AED map</h1>
@@ -78,6 +79,7 @@
         <button type="button" id="map-tilt" aria-pressed="false" disabled>3D</button>
       </div>
       <p class="small" id="map-view-status">Flat map. Choose 3D to tilt the view.</p>
+      <a class="street-entry" href="#finder-street">Take the 3D route tour <span aria-hidden="true">↓</span></a>
     </div>
   <div class="mapwrap">
     <div id="map" aria-label="Map. Click to set where help is needed."></div>
@@ -96,8 +98,41 @@
     <div id="out" aria-live="polite"></div>
     <section id="facility-results" aria-live="polite"></section>
   </aside>
+</div>
+  <section class="street-showcase" aria-labelledby="finder-street-title" id="finder-street">
+    <div class="street-intro">
+      <h2 id="finder-street-title">Fly through an AED search</h2>
+      <p>Scroll to fly through a fictional AED search, or choose a chapter.</p>
+    </div>
+    <div class="street-scroll" data-street-story>
+      <div class="street-pin" data-street-pin>
+        <div class="street-viewport" data-street-viewport aria-hidden="true">
+          <canvas class="street-flat" width="660" height="420"></canvas>
+        </div>
+        <span class="street-context">Fictional AED search</span>
+        <div class="street-caption" aria-live="polite">
+          <h3 data-street-heading>Start with the same street.</h3>
+          <p id="finder-street-caption" data-street-caption>Compare two search strategies on the same map.</p>
+        </div>
+        <div class="street-controls">
+          <progress max="1" value="0" aria-label="Walkthrough progress"></progress>
+          <div class="street-chapters" role="group" aria-label="Walkthrough chapters">
+            <button type="button" data-street-chapter aria-current="step">Start</button>
+            <button type="button" data-street-chapter>Closest</button>
+            <button type="button" data-street-chapter>Lifegrid</button>
+            <button type="button" data-street-chapter>Outcome</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <a class="btn ghost street-link" href="replay.html?helpers=2">Change the scenario in AED replay</a>
+  </section>
 </main>
 <script src="vendor/maplibre/maplibre-gl.js"></script>
 <script type="module" src="assets/js/find.js"></script>
+<script type="module">
+  import { mountStreetStory } from "./assets/js/street-story.js";
+  mountStreetStory(document.querySelector("[data-street-story]"));
+</script>
 </body>
 </html>

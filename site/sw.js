@@ -1,6 +1,6 @@
 // Offline copy of the core pages: network first, last good copy when offline.
 // Only this site's own files are stored; map tiles and libraries from other hosts are not.
-const CACHE = "fr-v24";
+const CACHE = "fr-v25";
 const CORE = [
   "./find.html",
   "./first-aid.html",
@@ -11,6 +11,10 @@ const CORE = [
   "./assets/js/aed-replay.js",
   "./assets/js/replay-model.js",
   "./assets/js/story-scroll.js",
+  "./assets/js/street-story.js",
+  "./assets/js/street-scene.js",
+  "./assets/js/gl.js",
+  "./vendor/three/three.module.min.js",
   "./assets/js/tutorial.js",
   "./assets/js/tutorial-art.js",
   "./assets/js/devices.js",
