@@ -14,7 +14,7 @@
   <header class="replay-intro">
     <a class="replay-back" href="index.html?practice=1&amp;sample=aed">← AED practice</a>
     <h1>AED route replay</h1>
-    <p>Watch three search strategies start from the same spot. Sites, access scores and door outcomes are fictional. All times are simulated.</p>
+    <p>Compare three search strategies from the same starting point. Choose a preset or set which fictional AED cabinets are reachable. All times are simulated.</p>
   </header>
 
   <section class="replay-controls" aria-label="Replay controls">
@@ -26,6 +26,7 @@
     <div class="replay-playback">
       <div class="replay-buttons">
         <button class="btn" id="play" type="button">Play replay</button>
+        <button class="btn ghost" id="show-results" type="button">Show results</button>
         <button class="btn ghost" id="reset" type="button">Reset</button>
       </div>
       <div class="replay-timeline">
@@ -34,6 +35,11 @@
         <input type="range" id="timeline" min="0" max="1" value="0" step="1">
       </div>
     </div>
+    <fieldset class="replay-doors" id="custom-access" aria-describedby="custom-access-hint" hidden>
+      <legend>Which cabinets are reachable?</legend>
+      <p class="small" id="custom-access-hint">Checked cabinets are reachable. Each helper still follows its planned route and discovers access at the door.</p>
+      <div class="replay-door-options" id="custom-doors"></div>
+    </fieldset>
     <p id="replay-summary" class="replay-summary" role="status"></p>
   </section>
 

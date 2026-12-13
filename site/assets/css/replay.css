@@ -35,6 +35,38 @@
   align-items: center;
 }
 .replay-timeline input { grid-column: 1 / -1; width: 100%; height: 28px; accent-color: var(--primary); }
+.replay-doors {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+}
+.replay-doors legend { padding: 0 4px; font-weight: 700; }
+.replay-doors p { margin: 0 0 8px; }
+.replay-door-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: 8px;
+}
+.replay-door-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+  cursor: pointer;
+}
+.replay-door-options input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--primary);
+}
 .replay-summary { grid-column: 1 / -1; font-weight: 700; min-height: 1.55em; max-width: none; }
 .replay-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
 .replay-run {

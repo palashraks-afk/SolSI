@@ -7,6 +7,7 @@ shell("replay.html");
 
 const $ = id => document.getElementById(id);
 const scenario = $("scenario");
+const customAccess = $("custom-access");
 const slider = $("timeline");
 const play = $("play");
 const reset = $("reset");
@@ -29,6 +30,20 @@ function percent(score) {
 for (const [id, entry] of Object.entries(SCENARIOS)) {
   scenario.add(new Option(entry.name, id));
 }
+scenario.add(new Option("Custom cabinet access", "custom"));
+
+const doorOptions = $("custom-doors");
+const doorInputs = SITES.map(site => {
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  input.value = site.id;
+  input.checked = SCENARIOS.closing.access[site.id];
+
+  const label = document.createElement("label");
+  label.append(input, site.id + " · " + site.name);
+  doorOptions.append(label);
+  return input;
+});
 
 $("assumptions").textContent = "Each helper can try up to " + DEPTH + " listings. Travel assumes " +
   SPEED + " m/s along paths " + DETOUR + " times the straight-line distance and a " +
@@ -185,7 +200,12 @@ function tick(now) {
 }
 
 function selectScenario() {
-  const entry = SCENARIOS[scenario.value];
+  const isCustom = scenario.value === "custom";
+  const entry = isCustom ? {
+    access: Object.fromEntries(doorInputs.map(input => [input.value, input.checked])),
+    description: "The map and access scores stay the same while you choose which doors open.",
+  } : SCENARIOS[scenario.value];
+  customAccess.hidden = !isCustom;
   replay = buildReplay(entry);
   time = 0;
   pause();
@@ -207,6 +227,11 @@ play.addEventListener("click", () => {
   frameId = requestAnimationFrame(tick);
   update();
 });
+$("show-results").addEventListener("click", () => {
+  time = replay.duration;
+  pause();
+  update();
+});
 reset.addEventListener("click", () => {
   time = 0;
   pause();
@@ -218,6 +243,7 @@ slider.addEventListener("input", () => {
   update();
 });
 scenario.addEventListener("change", selectScenario);
+customAccess.addEventListener("change", selectScenario);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     pause();
