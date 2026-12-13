@@ -176,6 +176,7 @@ a.card:active, a.feature:active, .device-tile:active, .situation-link:active { t
 .describe .describe-summary p { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
 :is(h1, h2)[tabindex="-1"]:focus-visible { outline: none; }
 .describe textarea, .dispatcher-note input[type="text"] { font-size: 1rem; }
+.emergency-help .dispatcher-note { background: var(--paper-2); }
 .dispatcher-note .note-header { padding-bottom: var(--space-2); }
 .help-more a, .back-to-cards, .replay-back { color: var(--primary-d); }
 .kit-actions { grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px),1fr)); }
@@ -196,6 +197,9 @@ a.card:active, a.feature:active, .device-tile:active, .situation-link:active { t
 .panel h1 { font-size: clamp(1.6rem, 2.7vw, 2.15rem); }
 .panel .sub { margin-top: 0; }
 .panel form, .panel fieldset, .panel .locate, .panel .typelist { min-width: 0; }
+.aed-map .panel > .map-tools { border-block: 1px solid var(--line); }
+.finder-facility { padding-block: 4px var(--space-3); }
+.map-privacy p { margin-block: var(--space-2) 0; }
 .mapwrap, .finder>#map, .maplibregl-ctrl-group { box-shadow: none !important; }
 .mapwrap, .finder>#map { min-width: 0; }
 .maplibregl-control-container .maplibregl-ctrl { max-width: calc(100% - 16px); }
@@ -222,6 +226,17 @@ a.card:active, a.feature:active, .device-tile:active, .situation-link:active { t
 .demo-hero .hero-copy .lede { max-width: 42ch; }
 .demo-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .demo-actions .btn { min-height: 49px; }
+.demo-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding-inline: var(--space-3);
+  color: var(--primary-d);
+  font-weight: 690;
+}
+.demo-secondary:hover { text-decoration: underline; }
 .route-illustration {
   display: grid;
   gap: var(--space-3);
@@ -319,22 +334,44 @@ a.card:active, a.feature:active, .device-tile:active, .situation-link:active { t
 }
 .about-page .stat { min-width: 0; padding: clamp(14px,2.3vw,30px); }
 .about-page .stat span { color: var(--ink-2); line-height: 1.45; }
-.about-page .features { grid-template-columns: repeat(4,minmax(0,1fr)); }
-.about-page .feature { flex-direction: column; align-items: flex-start; }
-.about-page .feature svg { box-sizing: content-box; padding: 7px; border-radius: 9px; background: var(--primary-soft); }
+.about-explanation { display: grid; gap: var(--space-4); padding-bottom: 0; }
+.about-prototype {
+  max-width: 72ch;
+  padding: var(--space-2) var(--space-3);
+  border-inline-start: 3px solid #a04539;
+  color: var(--ink-2);
+  font-size: .875rem;
+}
+.about-prototype strong { color: var(--ink); }
+.about-page .explain .link { color: var(--primary-d); font-weight: 690; }
 .about-page .explain .shot { background: #e4eee7; }
 .about-page .explain .route-anim { animation-play-state: paused; }
 .about-page .explain:is(:hover,:focus-visible) .route-anim { animation-play-state: running; }
-.about-page #more { border-radius: var(--r-m); }
+.about-directory-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+  margin-top: var(--space-5);
+}
+.about-directory-groups h3 { margin-bottom: var(--space-2); }
+.about-directory-groups ul { list-style: none; margin: 0; padding: 0; }
+.about-directory-groups li { border-top: 1px solid var(--line); }
+.about-directory-groups a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-block: var(--space-2);
+  color: var(--primary-d);
+  font-weight: 640;
+  text-decoration: none;
+}
+.about-directory-groups a:hover { text-decoration: underline; }
 
 @media (min-width: 820px) {
   .help-workspace { grid-template-columns: minmax(0,1.55fr) minmax(270px,1fr); }
 }
 @media (min-width: 1380px) {
   .about-page .stats { margin-inline: auto; }
-}
-@media (max-width: 1000px) {
-  .about-page .features { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (max-width: 900px) {
   .guidepage .talkside { height: auto; min-height: 0; }
@@ -363,9 +400,8 @@ a.card:active, a.feature:active, .device-tile:active, .situation-link:active { t
   .help-callbar { z-index: 8; }
 }
 @media (max-width: 460px) {
-  .about-page .features { grid-template-columns: minmax(0,1fr); }
-  .about-page .feature { flex-direction: row; }
-  .demo-actions .btn { flex: 1 1 155px; }
+  .about-directory-groups { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+  .demo-actions > * { flex: 1 1 155px; }
   .finder { padding-inline: var(--space-2); }
   .cmp .opt { min-width: min(100%,125px); }
   .tabs button { flex: 1 1 92px; padding-inline: .45rem; }

@@ -14,7 +14,7 @@
     <div class="hero-copy">
       <h1>The nearest AED may be <em>locked.</em></h1>
       <p class="lede">Lifegrid helps compare which defibrillators may be reachable when opening hours are missing.</p>
-      <div class="demo-actions"><a class="btn" href="index.html?practice=1&amp;sample=aed">Start AED demo</a><a class="btn ghost" href="replay.html">Compare AED routes</a></div>
+      <div class="demo-actions"><a class="btn" href="index.html?practice=1&amp;sample=aed">Start AED demo</a><a class="demo-secondary" href="replay.html">Compare AED routes <span aria-hidden="true">→</span></a></div>
     </div>
     <figure class="route-illustration">
       <fieldset class="route-options">
@@ -52,12 +52,9 @@
     <div class="stat"><strong class="num" id="s-acc">–</strong><span id="s-acc-note">model test result</span></div>
   </section>
 
-  <section class="block" style="padding-bottom:0">
-    <h2>Explore Lifegrid</h2>
-    <div class="features" style="margin-top:24px"><a class="feature" href="find.html"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-7.2 7-12a7 7 0 0 0-14 0c0 4.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><div><h3>Find equipment</h3><p>Search the map by city, ZIP code, or your location.</p></div></a><a class="feature" href="index.html"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg><div><h3>Get help</h3><p>Fixed first-aid steps with sources. Call 911 first.</p></div></a><a class="feature" href="results.html"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><div><h3>Explore research</h3><p>Pre-written tests, failures included, with calibration and uncertainty.</p></div></a><a class="feature" href="improve.html"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 4a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 6"/></svg><div><h3>Community impact</h3><p>Where help is slow at night, and which device to check or open.</p></div></a></div>
-    <div class="notice" style="margin-top:24px"><h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>Research prototype</h3>
-      <p>Lifegrid is a research prototype, not a verified emergency service. Equipment locations, access and time estimates may be incomplete or wrong. <b>In an emergency, always call 911.</b></p></div>
-    <a class="explain" href="how.html" style="margin-top:24px">
+  <section class="block about-explanation">
+    <p class="about-prototype"><strong>Research prototype.</strong> Equipment locations, access and time estimates can be incomplete or wrong. In an emergency, call 911.</p>
+    <a class="explain" href="how.html">
       <div class="shot" aria-hidden="true"><svg viewBox="0 0 520 300" preserveAspectRatio="xMidYMid slice">
         <g fill="#F7F4EE" stroke="#C9D3CE" stroke-width="1.2">
           <path d="M40 210l90-52 90 52-90 52z"/><path d="M40 210v-70l90-52v70z" fill="#EDE8DF"/><path d="M130 158V88l90 52v70z" fill="#E2DCD0"/><path d="M40 140l90-52 90 52-90 52z"/>
@@ -68,23 +65,38 @@
         <g transform="translate(356 146)"><path d="M16 0C7 0 0 7 0 16c0 11 16 26 16 26s16-15 16-26C32 7 25 0 16 0z" fill="#16A34A"/><path d="M16 23c-5-3-7-6-7-8.5a3.5 3.5 0 0 1 7-1.5 3.5 3.5 0 0 1 7 1.5C23 17 21 20 16 23z" fill="#fff"/></g>
         <g transform="translate(160 100)"><path d="M16 0C7 0 0 7 0 16c0 11 16 26 16 26s16-15 16-26C32 7 25 0 16 0z" fill="#DC2626"/><path d="M10 12h12v10H10z" fill="#fff"/><path d="M13 12v-3h6v3" stroke="#fff" stroke-width="2" fill="none"/></g>
       </svg><span class="play"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></div>
-      <div class="txt"><p class="eyebrow">3D explanation</p><h3>How accessibility-aware routing works</h3><p>Scroll through one street: the nearest device is locked, the plan tries a better one first, and two helpers split up.</p><span class="link" style="font-weight:600">Open the interactive 3D story</span></div>
+      <div class="txt">
+        <h2>How Lifegrid picks a route</h2>
+        <p>Walk through a fictional street and see how a locked cabinet changes the search.</p>
+        <span class="link">Open the 3D walkthrough <span aria-hidden="true">→</span></span>
+      </div>
     </a>
   </section>
   <section class="block">
     <h2>Explore the equipment</h2>
     <div class="strip" id="strip"></div>
   </section>
-  <section class="block" id="more" style="background:var(--paper-2)">
-    <h2>More from the project</h2>
-    <div class="cards" style="margin-top:28px">
-      <a class="card" href="improve.html"><h3>Community impact</h3><p>Where help is slow, what to check, what to open.</p></a>
-      <a class="card" href="results.html"><h3>Research &amp; results</h3><p>The tests, passes and failures.</p></a>
-      <a class="card" href="how.html"><h3>How it works</h3><p>The idea as a scroll through one street.</p></a>
-      <a class="card" href="kit.html"><h3>The kit</h3><p>The four items.</p></a>
-      <a class="card" href="devices.html"><h3>Devices</h3><p>What each piece of equipment looks like, and where it is mapped.</p></a>
-      <a class="card" href="field.html"><h3>Field check</h3><p>Record what your team can really reach.</p></a>
-      <a class="card" href="guide.html"><h3>Practice guide</h3><p>Say or type a practice situation and step through the card, one step at a time.</p></a>
+  <section class="block about-directory" id="more" aria-labelledby="explore-lifegrid">
+    <h2 id="explore-lifegrid">Explore Lifegrid</h2>
+    <div class="about-directory-groups">
+      <div>
+        <h3>Practice and equipment</h3>
+        <ul>
+          <li><a href="index.html">Try the Help flow</a></li>
+          <li><a href="find.html">Find equipment</a></li>
+          <li><a href="devices.html">Explore equipment models</a></li>
+          <li><a href="kit.html">See the kit</a></li>
+          <li><a href="guide.html">Open the practice guide</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Research and data</h3>
+        <ul>
+          <li><a href="results.html">Review model results</a></li>
+          <li><a href="improve.html">Explore community coverage</a></li>
+          <li><a href="field.html">Open the field check tool</a></li>
+        </ul>
+      </div>
     </div>
   </section>
   <section class="dust" id="dust" hidden><div class="tag">Move through the cloud. It rebuilds when you leave.</div></section>

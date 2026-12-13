@@ -32,7 +32,7 @@ function percent(score) {
 for (const [id, entry] of Object.entries(SCENARIOS)) {
   scenario.add(new Option(entry.name, id));
 }
-scenario.add(new Option("Custom cabinet access", "custom"));
+scenario.add(new Option("Custom access", "custom"));
 
 const doorOptions = $("custom-doors");
 const doorInputs = SITES.map(site => {
@@ -62,7 +62,7 @@ function makeView(run) {
   const showHelpers = run.helpers.length > 1;
   card.innerHTML = [
     "<header><h2>" + run.name + "</h2><p class='small'>" + run.description + "</p></header>",
-    "<div class='replay-state'><strong></strong><span class='replay-time'></span></div>",
+    "<div class='replay-state'><span class='sr'>Elapsed simulated time</span><span class='replay-time'></span><strong></strong></div>",
     "<canvas class='replay-map' width='480' height='300' aria-hidden='true'></canvas>",
     "<div class='replay-helper-list'>",
     ...run.helpers.map((helper, index) => [

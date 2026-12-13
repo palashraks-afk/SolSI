@@ -16,7 +16,6 @@
     <h1 id="finder-heading">AED map</h1>
     <p class="sub" id="finder-intro">Search for mapped defibrillators by location. Availability may have changed.</p>
     <p id="lookup-next" class="small" hidden>In an emergency, call your local emergency number and follow the dispatcher. Stay with the person. A second helper can use this directory.</p>
-    <p class="small">The local overview keeps the viewed area on this device. Choosing an online map shares that area with the map provider.</p>
     <form id="equipment-search" class="locate equipment-search" role="search" autocomplete="off">
       <label class="f" for="equipment-name">What do you need?</label>
       <div class="searchbox"><input id="equipment-name" maxlength="60" placeholder="AED, Narcan, EpiPen, tourniquet…" aria-describedby="equipment-status" autocorrect="off" spellcheck="false"><button class="btn" type="submit">Show</button></div>
@@ -35,21 +34,31 @@
       <div id="location-options" hidden><label class="f" for="location-choices">Choose a place</label><select id="location-choices"></select></div>
     </div>
     <div><label class="f" for="area">Or browse an area</label><select id="area"></select></div>
-    <div><label class="f" for="facility-mode">Facility leads</label>
-      <select id="facility-mode"><option value="off">Equipment records only</option><option value="law">Show law-based leads</option><option value="all">Show all facility leads</option></select></div>
-    <div class="map-key" role="group" aria-labelledby="map-key-title"><p class="f" id="map-key-title">Dot colours</p>
+    <div class="map-key" role="group" aria-labelledby="map-key-title"><p class="f" id="map-key-title">Map legend</p>
       <ul><li><i style="--c:#16A34A" aria-hidden="true"></i>Public access reported</li>
         <li><i style="--c:#F59E0B" aria-hidden="true"></i>Hours or access unknown</li>
         <li><i style="--c:#64748B" aria-hidden="true"></i>Limited hours or locked</li></ul>
       <details class="small"><summary>What the colours mean</summary>
         <p>Green: a recent field observation or a source reports public access. Amber: access, hours or stock still need checking. Grey: restricted access, reported limited hours, older observations or conflicting evidence. Colours describe the evidence for each record. Facility leads are listed separately and are not equipment records.</p></details></div>
     <details class="map-tools" id="equipment-options">
-      <summary>Other equipment and places</summary>
+      <summary>More equipment and filters</summary>
       <div class="typelist" id="item" role="group" aria-label="Equipment"></div>
       <div class="placelist" id="places" role="group" aria-label="Places"></div>
+      <div class="finder-facility">
+        <label class="f" for="facility-mode">Facility leads</label>
+        <select id="facility-mode">
+          <option value="off">Equipment records only</option>
+          <option value="law">Show law-based leads</option>
+          <option value="all">Show all facility leads</option>
+        </select>
+      </div>
     </details>
     <div class="fetching"><p class="f" id="time-l">Time</p><div class="seg" id="time" role="group" aria-labelledby="time-l"><button data-v="night" aria-pressed="true">Night</button><button data-v="day" aria-pressed="false">Weekday daytime</button></div></div>
     <div class="fetching"><p class="f" id="help-l">People free to fetch</p><div class="seg" id="helpers" role="group" aria-labelledby="help-l"><button data-v="1" aria-pressed="true">One</button><button data-v="2" aria-pressed="false">Two</button></div></div>
+    <details class="small map-privacy">
+      <summary>Online maps share the viewed area</summary>
+      <p>The local overview keeps the viewed area on this device. Choosing an online map shares that area with the map provider.</p>
+    </details>
     <details id="route-assumptions" class="small"><summary>What the numbers assume</summary>
       <p style="margin-top:10px">Times are estimates from straight-line distance × 1.3 at 2.5 m/s, there and back, capped at 12 minutes. At night a device listed 24/7 is given a 97% chance, limited hours 5%, and no listed hours gets the model's estimate, held at 75% or below because the model was too sure of itself in testing. In weekday daytime we assume 97%, 85% and 85%. Everything other than defibrillators gets no model estimate: listed 24/7 counts as 95%, limited hours as 5% at night and 80% by day, no hours as 50%. A place your team checked uses what you saw: reachable 95%, ask staff 75% by day and 15% at night, locked 20% and 5%, not there 2%. These are our choices, not measurements. One rescuer alone should start CPR and follow the 911 dispatcher, not go searching.</p>
     </details>

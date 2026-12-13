@@ -14,38 +14,44 @@
   <header class="replay-intro">
     <a class="replay-back" href="index.html?practice=1&amp;sample=aed">← AED practice</a>
     <h1>AED route replay</h1>
-    <p>Compare three search strategies from the same starting point. Choose a preset or set which fictional AED cabinets are reachable. All times are simulated.</p>
+    <p>Compare three AED search strategies in the same fictional scenario. All times are simulated.</p>
   </header>
 
   <section class="replay-controls" aria-label="Replay controls">
-    <div class="replay-scenario">
-      <label for="scenario">Scenario</label>
-      <select id="scenario"></select>
+    <div class="replay-setup">
+      <div class="replay-fields">
+        <div class="replay-field">
+          <label for="scenario">Scenario</label>
+          <select id="scenario" aria-describedby="scenario-description"></select>
+        </div>
+        <div class="replay-field">
+          <label for="helper-count">Helpers</label>
+          <select id="helper-count" aria-describedby="helper-description">
+            <option value="1">One helper</option>
+            <option value="2">Two helpers</option>
+          </select>
+        </div>
+      </div>
       <p class="small" id="scenario-description"></p>
-      <label for="helper-count">Helpers available to fetch an AED</label>
-      <select id="helper-count" aria-describedby="helper-description">
-        <option value="1">One helper</option>
-        <option value="2">Two helpers</option>
-      </select>
-      <p class="small" id="helper-description"></p>
+      <p class="sr" id="helper-description"></p>
+      <fieldset class="replay-doors" id="custom-access" aria-describedby="custom-access-hint" hidden>
+        <legend>Which cabinets are reachable?</legend>
+        <p class="small" id="custom-access-hint">Check the cabinets that are reachable in this setup.</p>
+        <div class="replay-door-options" id="custom-doors"></div>
+      </fieldset>
     </div>
     <div class="replay-playback">
-      <div class="replay-buttons">
-        <button class="btn" id="play" type="button">Play replay</button>
-        <button class="btn ghost" id="show-results" type="button">Show results</button>
-        <button class="btn ghost" id="reset" type="button">Reset</button>
-      </div>
       <div class="replay-timeline">
         <label for="timeline">Simulated time</label>
         <span id="clock" aria-hidden="true">0:00</span>
         <input type="range" id="timeline" min="0" max="1" value="0" step="1">
       </div>
+      <div class="replay-buttons">
+        <button class="btn" id="play" type="button">Play replay</button>
+        <button class="btn ghost" id="show-results" type="button">Show results</button>
+        <button class="btn replay-reset" id="reset" type="button">Reset</button>
+      </div>
     </div>
-    <fieldset class="replay-doors" id="custom-access" aria-describedby="custom-access-hint" hidden>
-      <legend>Which cabinets are reachable?</legend>
-      <p class="small" id="custom-access-hint">Checked cabinets are reachable. Each helper still follows its planned route and discovers access at the door.</p>
-      <div class="replay-door-options" id="custom-doors"></div>
-    </fieldset>
     <p id="replay-summary" class="replay-summary" role="status"></p>
   </section>
 
