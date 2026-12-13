@@ -443,9 +443,10 @@ def visual_interactions(browser, base):
         expect(page.locator(".stop").first).to_be_visible()
         counts = page.locator(".stop").evaluate_all("pins => [pins.length, pins.filter(p => getComputedStyle(p).visibility === 'hidden').length]")
         assert counts[0] > 1 and counts[1] > 0, counts
-        tilt = page.locator("#map .tilt")
-        if tilt.get_attribute("aria-pressed") == "true":
-            tilt.click()
+        tilt = page.locator("#map-tilt")
+        flat = page.locator("#map-flat")
+        flat.click()
+        expect(flat).to_have_attribute("aria-pressed", "true")
         basemap.select_option("street")
         with page.expect_request("https://tiles.openfreemap.org/planet"):
             tilt.click()

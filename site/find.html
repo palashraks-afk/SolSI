@@ -30,46 +30,54 @@
         <button class="btn ghost wide" id="use-location" type="button" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Use my location</button>
       </form>
       <p id="location-status" class="small" role="status"></p>
-      <a class="btn ghost" id="near-results-link" href="#results" hidden>See nearby results</a>
+      <div class="map-jumps">
+        <a id="near-map-link" href="#map-workspace" hidden>See map</a>
+        <a id="near-results-link" href="#results" hidden>See nearby results</a>
+      </div>
       <div id="location-options" hidden><label class="f" for="location-choices">Choose a place</label><select id="location-choices"></select></div>
     </div>
-    <div><label class="f" for="area">Or browse an area</label><select id="area"></select></div>
-    <div class="map-key" role="group" aria-labelledby="map-key-title"><p class="f" id="map-key-title">Map legend</p>
-      <ul><li><i style="--c:#16A34A" aria-hidden="true"></i>Public access reported</li>
-        <li><i style="--c:#F59E0B" aria-hidden="true"></i>Hours or access unknown</li>
-        <li><i style="--c:#64748B" aria-hidden="true"></i>Limited hours or locked</li></ul>
-      <details class="small"><summary>What the colours mean</summary>
-        <p>Green: a recent field observation or a source reports public access. Amber: access, hours or stock still need checking. Grey: restricted access, reported limited hours, older observations or conflicting evidence. Colours describe the evidence for each record. Facility leads are listed separately and are not equipment records.</p></details></div>
-    <details class="map-tools" id="equipment-options">
-      <summary>More equipment and filters</summary>
-      <div class="typelist" id="item" role="group" aria-label="Equipment"></div>
-      <div class="placelist" id="places" role="group" aria-label="Places"></div>
-      <div class="finder-facility">
-        <label class="f" for="facility-mode">Facility leads</label>
-        <select id="facility-mode">
-          <option value="off">Equipment records only</option>
-          <option value="law">Show law-based leads</option>
-          <option value="all">Show all facility leads</option>
-        </select>
+    <details id="map-settings" class="map-settings">
+      <summary>Map filters and legend</summary>
+      <div class="map-settings-content">
+        <div><label class="f" for="area">Or browse an area</label><select id="area"></select></div>
+        <div class="map-key" role="group" aria-labelledby="map-key-title"><p class="f" id="map-key-title">Map legend</p>
+          <ul><li><i style="--c:#16A34A" aria-hidden="true"></i>Public access reported</li>
+            <li><i style="--c:#F59E0B" aria-hidden="true"></i>Hours or access unknown</li>
+            <li><i style="--c:#64748B" aria-hidden="true"></i>Limited hours or locked</li></ul>
+          <details class="small"><summary>What the colours mean</summary>
+            <p>Green: a recent field observation or a source reports public access. Amber: access, hours or stock still need checking. Grey: restricted access, reported limited hours, older observations or conflicting evidence. Colours describe the evidence for each record. Facility leads are listed separately and are not equipment records.</p></details></div>
+        <details class="map-tools" id="equipment-options">
+          <summary>More equipment and filters</summary>
+          <div class="typelist" id="item" role="group" aria-label="Equipment"></div>
+          <div class="placelist" id="places" role="group" aria-label="Places"></div>
+          <div class="finder-facility">
+            <label class="f" for="facility-mode">Facility leads</label>
+            <select id="facility-mode">
+              <option value="off">Equipment records only</option>
+              <option value="law">Show law-based leads</option>
+              <option value="all">Show all facility leads</option>
+            </select>
+          </div>
+        </details>
+        <div class="fetching"><p class="f" id="time-l">Time</p><div class="seg" id="time" role="group" aria-labelledby="time-l"><button data-v="night" aria-pressed="true">Night</button><button data-v="day" aria-pressed="false">Weekday daytime</button></div></div>
+        <div class="fetching"><p class="f" id="help-l">People free to fetch</p><div class="seg" id="helpers" role="group" aria-labelledby="help-l"><button data-v="1" aria-pressed="true">One</button><button data-v="2" aria-pressed="false">Two</button></div></div>
+        <details class="small map-privacy">
+          <summary>Online maps share the viewed area</summary>
+          <p>The local overview keeps the viewed area on this device. Choosing an online map shares that area with the map provider.</p>
+        </details>
+        <details id="route-assumptions" class="small"><summary>What the numbers assume</summary>
+          <p style="margin-top:10px">Times are estimates from straight-line distance × 1.3 at 2.5 m/s, there and back, capped at 12 minutes. At night a device listed 24/7 is given a 97% chance, limited hours 5%, and no listed hours gets the model's estimate, held at 75% or below because the model was too sure of itself in testing. In weekday daytime we assume 97%, 85% and 85%. Everything other than defibrillators gets no model estimate: listed 24/7 counts as 95%, limited hours as 5% at night and 80% by day, no hours as 50%. A place your team checked uses what you saw: reachable 95%, ask staff 75% by day and 15% at night, locked 20% and 5%, not there 2%. These are our choices, not measurements. One rescuer alone should start CPR and follow the 911 dispatcher, not go searching.</p>
+        </details>
       </div>
     </details>
-    <div class="fetching"><p class="f" id="time-l">Time</p><div class="seg" id="time" role="group" aria-labelledby="time-l"><button data-v="night" aria-pressed="true">Night</button><button data-v="day" aria-pressed="false">Weekday daytime</button></div></div>
-    <div class="fetching"><p class="f" id="help-l">People free to fetch</p><div class="seg" id="helpers" role="group" aria-labelledby="help-l"><button data-v="1" aria-pressed="true">One</button><button data-v="2" aria-pressed="false">Two</button></div></div>
-    <details class="small map-privacy">
-      <summary>Online maps share the viewed area</summary>
-      <p>The local overview keeps the viewed area on this device. Choosing an online map shares that area with the map provider.</p>
-    </details>
-    <details id="route-assumptions" class="small"><summary>What the numbers assume</summary>
-      <p style="margin-top:10px">Times are estimates from straight-line distance × 1.3 at 2.5 m/s, there and back, capped at 12 minutes. At night a device listed 24/7 is given a 97% chance, limited hours 5%, and no listed hours gets the model's estimate, held at 75% or below because the model was too sure of itself in testing. In weekday daytime we assume 97%, 85% and 85%. Everything other than defibrillators gets no model estimate: listed 24/7 counts as 95%, limited hours as 5% at night and 80% by day, no hours as 50%. A place your team checked uses what you saw: reachable 95%, ask staff 75% by day and 15% at night, locked 20% and 5%, not there 2%. These are our choices, not measurements. One rescuer alone should start CPR and follow the 911 dispatcher, not go searching.</p>
-    </details>
   </div>
-  <section class="mapworkspace" aria-label="Equipment map and directions">
+  <section class="mapworkspace" id="map-workspace" aria-label="Equipment map and directions">
     <div class="map-toolbar">
       <div class="seg map-view" role="group" aria-label="Map view">
         <button type="button" id="map-flat" aria-pressed="true" disabled>2D</button>
         <button type="button" id="map-tilt" aria-pressed="false" disabled>3D</button>
       </div>
-      <p class="small">Choose online streets for 3D buildings at neighborhood zoom.</p>
+      <p class="small" id="map-view-status">Flat map. Choose 3D to tilt the view.</p>
     </div>
   <div class="mapwrap">
     <div id="map" aria-label="Map. Click to set where help is needed."></div>

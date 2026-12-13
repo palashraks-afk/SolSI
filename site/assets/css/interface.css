@@ -506,7 +506,7 @@ a.card:active, a.feature:active, .device-tile:active, .situation-link:active { t
     height: auto;
   }
   .finder.three.aed-map > .panel { overflow: visible; }
-  .finder.three.aed-map .mapworkspace .mapwrap { height: 63svh; min-height: 320px; }
+  .finder.three.aed-map .mapworkspace .mapwrap { order: 0; height: 63svh; min-height: 320px; }
   .mapworkspace { grid-template-rows: auto auto auto; }
 }
 @media (max-width: 620px) {
@@ -522,3 +522,32 @@ a.card:active, a.feature:active, .device-tile:active, .situation-link:active { t
   .story-stage { position: static; }
   .story-chapters li { min-height: 0; }
 }
+
+.map-settings {
+  border-top: 1px solid var(--line);
+}
+.map-settings > summary {
+  padding-block: 9px;
+  min-height: 44px;
+  font-weight: 690;
+}
+.map-settings-content {
+  display: grid;
+  gap: var(--space-3);
+  padding-block: 2px var(--space-2);
+}
+.map-jumps {
+  display: flex;
+  gap: 6px var(--space-3);
+  flex-wrap: wrap;
+}
+.map-jumps:has(> a:not([hidden])) { margin-top: 4px; }
+.map-jumps a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--primary-d);
+  font-size: .9rem;
+  font-weight: 660;
+}
+#map-workspace { scroll-margin-top: 65px; }

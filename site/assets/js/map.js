@@ -150,7 +150,7 @@ export function basemapControl(map) {
     map.setPaintProperty("overview-water", "background-color", satellite ? SEA.satellite : SEA.map);
     buildings();
     // Pages can restyle their own layers for imagery (for example stronger outlines on dots).
-    map.fire("basemap", { satellite });
+    map.fire("basemap", { satellite, mode: select.value });
   };
   select.value = "local";
   select.addEventListener("change", apply);

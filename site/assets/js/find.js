@@ -224,22 +224,49 @@ const clearMarkers = () => { unrank(); unrank = () => {}; markers.forEach(m => m
 ready.then(m => {
   if (!m) return;
   basemapControl(m);
-  const flat = $("map-flat"), tilted = $("map-tilt");
+  const flat = $("map-flat"), tilted = $("map-tilt"), status = $("map-view-status");
+  let basemap = "local";
+  const syncStatus = () => {
+    let message = "Flat map. Choose 3D to tilt the view.";
+    if (mapTilt && basemap === "local") message = "Choose online streets or imagery for 3D buildings.";
+    else if (mapTilt && m.getZoom() < 14) message = "Zoom in to see 3D buildings.";
+    else if (mapTilt) {
+      const visible = m.getLayer("buildings-3d") && m.queryRenderedFeatures({ layers: ["buildings-3d"] }).length;
+      message = visible ? "Live 3D buildings visible." : "No 3D buildings visible in this view.";
+    }
+    if (status.textContent !== message) status.textContent = message;
+  };
   function syncView() {
     flat.setAttribute("aria-pressed", String(!mapTilt));
     tilted.setAttribute("aria-pressed", String(mapTilt));
   }
+  let tiltQueued = false;
+  function applyView() {
+    tiltQueued = false;
+    const zoom = mapTilt && state.pinned && m.getZoom() >= 11 ? Math.max(m.getZoom(), 15) : m.getZoom();
+    m.easeTo({ ...mapCamera(), zoom, duration: ms(650) });
+    syncStatus();
+  }
   function chooseView(use3d) {
     mapTilt = use3d;
     syncView();
-    m.easeTo({ ...mapCamera(), duration: ms(650) });
+    if (tiltQueued) return;
+    // Preserve a location search's destination if the view changes while the map is flying there.
+    if (m.isMoving()) {
+      tiltQueued = true;
+      m.once("moveend", applyView);
+    } else applyView();
   }
+  m.on("basemap", event => { basemap = event.mode; syncStatus(); });
+  m.on("idle", syncStatus);
   flat.disabled = tilted.disabled = false;
   flat.addEventListener("click", () => chooseView(false));
   tilted.addEventListener("click", () => chooseView(true));
   m.on("pitchend", () => {
+    if (tiltQueued) return;
     mapTilt = m.getPitch() >= 10;
     syncView();
+    syncStatus();
   });
   data(m, "devices", FC([]));
   data(m, "facility-leads", FC([]));
@@ -319,7 +346,13 @@ function drawMap() {
     unrank = rankPins(map, markers.slice(1));
     if (state.fit) {
       const focusCount = nearestLookup && state.pinned ? 1 : 5;
-      fit([state.home, ...state.ranked.slice(0, focusCount).map(({ row }) => position(row))]);
+      const nearby = state.pinned ? state.ranked.filter(entry => entry.direct <= 1300) : state.ranked;
+      if (state.pinned && !nearby.length) {
+        state.fit = false;
+        fly(state.home, 15);
+      } else {
+        fit([state.home, ...nearby.slice(0, focusCount).map(({ row }) => position(row))]);
+      }
     }
     return;
   }
@@ -483,6 +516,7 @@ function directory(rows) {
   const ranked = rankListings(rows, state.home, { radius: local ? locationRadius : Infinity, walkFrom: state.walkFrom });
   const outsideGraph = ranked.every(e => e.network?.method !== "network");
   state.ranked = ranked;
+  $("near-map-link").hidden = !local;
   $("near-results-link").hidden = !local || !ranked.length;
   const counts = `<p class="small"><b>${sourceCount.toLocaleString()} ${sourceCount === 1 ? "source record" : "source records"}</b> in the loaded snapshots.</p>` +
     (local ? `<p class="small">Showing listings within 40 km. Ranked by access evidence and straight-line distance.</p>` :
@@ -518,6 +552,7 @@ function directory(rows) {
   detail((selected || firstWithDirections || ranked[0])?.row);
   $("show-places-to-check")?.addEventListener("click", event => {
     facilityMode.value = "all";
+    $("map-settings").open = true;
     $("equipment-options").open = true;
     facilityMode.focus();
     event.currentTarget.hidden = true;
@@ -666,6 +701,7 @@ async function open() {
   selectedListing = null;
   drawDirections();
   refreshFacilities();
+  $("near-map-link").hidden = true;
   $("near-results-link").hidden = true;
   updateFinderHeading();
   const listing = !area.demo;
