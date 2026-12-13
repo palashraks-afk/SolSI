@@ -13,7 +13,7 @@ import { equipmentLinks } from "./assessment.js";
 import { additionalJurisdiction, addListing, listingEvidence, listingVariants, NEARBY_RADIUS, rankListings } from "./directory-evidence.js";
 import { CITIES, defibrillators } from "./world.js";
 import { findEquipment } from "./aliases.js";
-import { makeMap, basemapControl, tiltButton, pin, rankPins, grow, hoverLabel, data, FC, point, line, ll, ms } from "./map.js";
+import { makeMap, basemapControl, pin, rankPins, grow, hoverLabel, data, FC, point, line, ll, ms } from "./map.js";
 
 shell("find.html");
 document.querySelector("footer").style.display = "none";
@@ -216,12 +216,31 @@ async function devicesFor(area, item, pinned) {
 /* ---------- map ---------- */
 const { map, ready } = makeMap($("map"), { center: country.center, zoom: 3.2, pitch: 0, bearing: 0, raster: true });
 let markers = [];
+let selectedListing = null;
+let mapTilt = false;
+const directionLine = "walking-preview";
 let unrank = () => {};
 const clearMarkers = () => { unrank(); unrank = () => {}; markers.forEach(m => m.remove()); markers = []; };
 ready.then(m => {
   if (!m) return;
   basemapControl(m);
-  tiltButton(m, false);
+  const flat = $("map-flat"), tilted = $("map-tilt");
+  function syncView() {
+    flat.setAttribute("aria-pressed", String(!mapTilt));
+    tilted.setAttribute("aria-pressed", String(mapTilt));
+  }
+  function chooseView(use3d) {
+    mapTilt = use3d;
+    syncView();
+    m.easeTo({ ...mapCamera(), duration: ms(650) });
+  }
+  flat.disabled = tilted.disabled = false;
+  flat.addEventListener("click", () => chooseView(false));
+  tilted.addEventListener("click", () => chooseView(true));
+  m.on("pitchend", () => {
+    mapTilt = m.getPitch() >= 10;
+    syncView();
+  });
   data(m, "devices", FC([]));
   data(m, "facility-leads", FC([]));
   for (const id of ["near", "plan0", "plan1"]) data(m, id, FC([]), { lineMetrics: true });
@@ -230,6 +249,10 @@ ready.then(m => {
     m.addLayer({ id: id + "-case", type: "line", source: id, layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#fff", "line-width": ["interpolate", ["linear"], ["zoom"], 12, 5, 17, 11], "line-opacity": .95 } });
     m.addLayer({ id, type: "line", source: id, layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-width": ["interpolate", ["linear"], ["zoom"], 12, 3, 17, 7], "line-gradient": ["interpolate", ["linear"], ["line-progress"], 0, c, 1, c] } });
   }
+  data(m, directionLine, FC([]));
+  const directionLayout = { "line-cap": "round", "line-join": "round" };
+  m.addLayer({ id: directionLine + "-case", type: "line", source: directionLine, layout: directionLayout, paint: { "line-color": "#fff", "line-width": 8 } });
+  m.addLayer({ id: directionLine, type: "line", source: directionLine, layout: directionLayout, paint: { "line-color": "#126b70", "line-width": 4.5 } });
   m.addLayer({ id: "devices", type: "circle", source: "devices", paint: {
     "circle-color": ["get", "c"], "circle-stroke-color": "#fff",
     "circle-radius": ["interpolate", ["exponential", 1.6], ["zoom"], 4, 1.4, 10, 2.4, 13, 3.6, 15, 5, 17, 8, 19, 12],
@@ -256,19 +279,24 @@ ready.then(m => {
   m.on("click", "devices", e => { const row = state.shown?.[e.features[0].properties.i]; if (row) detail(row, true); });
   m.on("click", e => { if (!m.queryRenderedFeatures(e.point, { layers: ["devices", "facility-leads"] }).length) place([e.lngLat.lat, e.lngLat.lng]); });
   drawMap();
+  drawDirections();
 });
+
+function mapCamera() {
+  return { pitch: mapTilt ? 52 : 0, bearing: mapTilt ? -18 : 0 };
+}
 
 function fly(center, zoom) {
   if (!map) return;
   const far = map.getZoom() < 9 || zoom < 9;
-  map.flyTo({ center: ll(center), zoom, pitch: zoom >= 13 ? (innerWidth > 600 ? 45 : 30) : 0, bearing: zoom >= 13 ? -14 : 0, duration: ms(far ? 1800 : 1100), essential: true });
+  map.flyTo({ center: ll(center), zoom, ...mapCamera(), duration: ms(far ? 1800 : 1100) });
 }
 function fit(pts) {
   state.fit = false;
   if (!map || pts.length < 2) return;
   const b = pts.reduce((b, p) => b.extend(ll(p)), new maplibregl.LngLatBounds(ll(pts[0]), ll(pts[0])));
   const bottom = state.routes ? (innerWidth > 900 ? 170 : 210) : 60;
-  map.fitBounds(b, { padding: { top: 70, left: 60, right: 70, bottom }, maxZoom: 16.4, duration: ms(1400), pitch: innerWidth > 600 ? 45 : 30, bearing: -14 });
+  map.fitBounds(b, { padding: { top: 70, left: 60, right: 70, bottom }, maxZoom: 16.4, duration: ms(1400), ...mapCamera() });
 }
 
 function drawMap() {
@@ -348,7 +376,39 @@ function welcome() {
 }
 
 /** Right-hand panel: one record, what is known about it, and where the record came from. */
+function directionsUrl(origin, destination) {
+  const coordinates = [...origin, ...destination].map(n => n.toFixed(5));
+  const route = coordinates.slice(0, 2).join(",") + ";" + coordinates.slice(2).join(",");
+  return "https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&route=" + encodeURIComponent(route);
+}
+
+function drawDirections() {
+  const status = $("map-directions-status"), link = $("map-directions-link");
+  const row = selectedListing;
+  const eligible = state.pinned && row && listingEvidence(row).routeEligible;
+  const target = eligible ? position(row) : null;
+  const path = target ? state.walkFrom?.pathTo(target) : null;
+  if (map?.getSource(directionLine)) data(map, directionLine, FC(path ? [line(path)] : []));
+  link.hidden = !target;
+  $("map-directions-privacy").hidden = !target;
+  if (!target) {
+    link.removeAttribute("href");
+    status.textContent = state.pinned
+      ? "Choose an equipment listing with reported public access to preview directions."
+      : "Choose a starting point to preview a route to an eligible listing.";
+    return;
+  }
+  link.href = directionsUrl(state.home, target);
+  const destination = row.name || row.where || ITEMS[state.item].name;
+  const walk = path ? state.walkFrom(target) : null;
+  status.textContent = walk
+    ? destination + " · " + distanceText(walk.outbound) + " by mapped paths, about " + Math.max(1, Math.round(walk.outbound / WALK_SPEED / 60)) + " min. The ends connect to the nearest mapped path."
+    : destination + " · No local pedestrian path preview here. Open walking directions for an external route.";
+}
+
 function detail(row, flyTo) {
+  selectedListing = row ?? null;
+  drawDirections();
   if (!row) { sel.innerHTML = `${heading}<p class="empty" style="margin-top:10px">No equipment listing to show for this search.</p>`; return; }
   const p = state.data?.model ? chance(row, state.time) : null;
   const [color, label] = evidence(row);
@@ -365,8 +425,7 @@ function detail(row, flyTo) {
   const src = row.recordSource ?? state.data?.source;
   const record = src?.id === "osm" && /^(node|way|relation)\/\d+$/.test(row.id) ? sourceLink(`https://www.openstreetmap.org/${row.id}`, "OpenStreetMap record")
     : row.field ? "Your field check (this browser)" : src ? sourceLink(src.url, src.attribution) : "OpenStreetMap contributors";
-  const go = state.pinned && recordEvidence.routeEligible && net?.method !== "no_connection"
-    ? `https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&route=${state.home[0].toFixed(5)}%2C${state.home[1].toFixed(5)}%3B${row.lat.toFixed(5)}%2C${row.lon.toFixed(5)}` : null;
+  const go = state.pinned && recordEvidence.routeEligible ? directionsUrl(state.home, pos) : null;
   const tutorialQuery = new URLSearchParams({ from: "find" });
   if (params.get("practice") === "1") tutorialQuery.set("practice", "1");
   if (fromHelp && state.item === requestedItem && params.has("approved")) tutorialQuery.set("approved", params.get("approved"));
@@ -394,7 +453,11 @@ function detail(row, flyTo) {
     <h3 style="margin-top:22px">Data and verification</h3>
     <dl class="dv" style="margin-top:10px"><dt>Source</dt><dd>${record}</dd><dt>Access</dt><dd>${row.field ? "Field-observed by your team" : row.access ? esc(row.access) : row.hours ? "Reported on the record" : "Unknown"}</dd><dt>Verified</dt><dd>${row.field ? "Checked by your team" : "Not verified by this project"}</dd><dt>Status</dt><dd>Not live.${p !== null ? " The percentage is our estimate." : ""}</dd></dl></div>`;
   $("share-place").addEventListener("click", () => sharePlace(row));
-  if (flyTo && map) map.easeTo({ center: ll(pos), duration: ms(700) });
+  if (flyTo && map) {
+    const path = state.pinned && recordEvidence.routeEligible ? state.walkFrom?.pathTo(pos) : null;
+    if (path) fit(path);
+    else map.easeTo({ center: ll(pos), duration: ms(700) });
+  }
 }
 
 /** Shares where the equipment is mapped. The starting point is never included, so nobody learns where the sharer is. */
@@ -450,9 +513,12 @@ function directory(rows) {
     + (missing ? "<p class='small'>Some nearby source data did not load.</p>" : "")
     + (stale ? "<p class='small'>A directory source uses an older snapshot. Confirm access with the source.</p>" : "") + sourceText
     + (state.item === "naloxone" ? externalNaloxone + (state.area === "us-ca" ? californiaNaloxone : "") : "");
-  detail(ranked[0]?.row);
+  const selected = ranked.find(entry => entry.row === selectedListing);
+  const firstWithDirections = state.pinned ? ranked.find(entry => listingEvidence(entry.row).routeEligible) : null;
+  detail((selected || firstWithDirections || ranked[0])?.row);
   $("show-places-to-check")?.addEventListener("click", event => {
     facilityMode.value = "all";
+    $("equipment-options").open = true;
     facilityMode.focus();
     event.currentTarget.hidden = true;
     refreshFacilities();
@@ -498,6 +564,8 @@ function drawFacilityPins() {
 }
 
 function showFacility(lead) {
+  selectedListing = null;
+  drawDirections();
   const { policy, index } = facilityMetadata;
   const provider = index.sources[lead.source];
   const reported = lead.hours
@@ -595,6 +663,8 @@ async function open() {
   const item = state.item, pinned = state.pinned, ticket = ++request;
   Object.assign(state, { graph: null, graphUnavailable: false, data: null, home: null, routes: null, ranked: null, shown: null, walkFrom: null });
   compare.hidden = true; out.innerHTML = "";
+  selectedListing = null;
+  drawDirections();
   refreshFacilities();
   $("near-results-link").hidden = true;
   updateFinderHeading();
@@ -628,6 +698,9 @@ async function open() {
     try { const graph = await getData(`walk-${pilot}`); if (ticket !== request) return; state.graph = createWalkGraph(graph); }
     catch { if (ticket !== request) return; state.graphUnavailable = true; }
     update();
+    const path = pinned && selectedListing && listingEvidence(selectedListing).routeEligible
+      ? state.walkFrom?.pathTo(position(selectedListing)) : null;
+    if (path) fit(path);
   }
 }
 

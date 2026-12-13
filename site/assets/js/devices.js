@@ -3,6 +3,7 @@ import { icon } from "./icons.js";
 import { findEquipment } from "./aliases.js";
 import { bindDictation } from "./help-speech.js";
 import { attachEquipmentViewer } from "./equipment-viewer.js";
+import { connectStory } from "./story-scroll.js";
 
 shell("devices.html");
 
@@ -118,6 +119,28 @@ field.addEventListener("keydown", event => {
 });
 field.addEventListener("input", () => (field.value.trim().length >= 2 ? search({ typing: true }) : clearMatches()));
 
+function attachModelStory(key) {
+  viewer.innerHTML = `<div class="scroll-story model-story">
+    <div class="story-stage model-story-stage"></div>
+    <ol class="story-chapters">
+      <li data-story-step><button type="button">Front view</button><p>Look at the face of the equipment and the markings shown on the model.</p></li>
+      <li data-story-step><button type="button">Side view</button><p>Rotate to see the shape and depth from the side.</p></li>
+      <li data-story-step><button type="button">Top view</button><p>Look down at the model to see its overall shape.</p></li>
+    </ol>
+  </div>`;
+  const story = viewer.firstElementChild, stage = story.firstElementChild;
+  let stopStory = () => {};
+  const poses = [[0, .06], [1.35, .12], [.45, 1.15]];
+  const stopViewer = attachEquipmentViewer(stage, key, false, setPose => {
+    stopStory = connectStory(story, index => setPose(...poses[index]));
+  });
+  if (!stage.querySelector("canvas")) story.querySelector(".story-chapters").hidden = true;
+  return () => {
+    stopStory();
+    stopViewer();
+  };
+}
+
 function openDevice(focus) {
   stopSpeech();
   endViewer?.();
@@ -142,7 +165,7 @@ function openDevice(focus) {
   }
   if (TUTORIALS.has(key)) actions.append(link("tutorial.html?practice=1&from=devices#" + key, "How to use it (practice)", "btn ghost"));
   actions.append(link("find.html?item=" + key, "Look up mapped locations", "btn ghost"));
-  if (key !== "epinephrine") endViewer = attachEquipmentViewer(viewer, key === "lifering" ? "drowning" : key);
+  if (key !== "epinephrine") endViewer = attachModelStory(key === "lifering" ? "drowning" : key);
   if (focus) heading.focus();
 }
 

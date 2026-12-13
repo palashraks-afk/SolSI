@@ -57,6 +57,22 @@
 
   <section id="comparison" class="replay-grid" aria-label="Side-by-side AED route comparison"></section>
 
+  <section class="replay-story" aria-labelledby="replay-story-title">
+    <h2 id="replay-story-title">Follow the search</h2>
+    <p>Scroll through Lifegrid’s current scenario or select a chapter.</p>
+    <div class="scroll-story" id="replay-story">
+      <figure class="story-stage">
+        <canvas id="replay-story-map" width="480" height="300" aria-hidden="true"></canvas>
+        <figcaption id="replay-story-caption"></figcaption>
+      </figure>
+      <ol class="story-chapters">
+        <li data-story-step><button type="button">Plan the route</button><p>Lifegrid uses example access scores to order the stops.</p></li>
+        <li data-story-step><button type="button">Check the first cabinet</button><p>Reaching the first door reveals whether it is accessible in this scenario.</p></li>
+        <li data-story-step><button type="button">See how the search ends</button><p>The clock stops when a helper returns with an AED or the search ends.</p></li>
+      </ol>
+    </div>
+  </section>
+
   <details class="replay-method replay-outcomes">
     <summary>Compare all eight setups</summary>
     <p>Bold times mark the fastest simulated returns. A dash means no AED returned. Select a row to open that setup in the replay.</p>

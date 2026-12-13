@@ -1,3 +1,4 @@
+import { connectStory } from "./story-scroll.js";
 // "How to use it": one short step-by-step tutorial per equipment type, text and a diagram for every step.
 // Wording is read from the card at render time (help-cards.js), so it stays bound to the reviewed version.
 // Emergency mode shows steps only for clinically approved cards; everything else stays in practice.
@@ -125,7 +126,8 @@ function steps(key, t, card, artKey = t.card) {
   if (!canShowCard(card, practice) || (!practice && !hasApprovedVersion(card, artKey))) return awaitReview(key);
   const art = ART[ART_FOR[artKey] ?? ART_FOR[key] ?? key] ?? [];
   const total = card.steps.length;
-  let i = 0, list = false;
+  let i = 0, list = false, story = false;
+  let stopStory = () => {};
   view.replaceChildren();
   const box = document.createElement("article");
   box.className = "tutorial";
@@ -140,23 +142,42 @@ function steps(key, t, card, artKey = t.card) {
       <button type="button" class="btn tut-next">Next step</button>
     </div>
     <div class="row tut-extra"><button type="button" class="btn ghost tut-all" aria-pressed="false">Show all steps</button>
+      ${practice ? '<button type="button" class="btn ghost tut-story" aria-pressed="false">Scroll walkthrough</button>' : ""}
       <button type="button" class="btn ghost tut-restart">Start again</button></div>
     <p class="small">Source ${card.sources.map(([n, u]) => `<a href="${esc(u)}">${esc(n)}</a>`).join(" · ")}</p>`;
   view.append(box);
   const stage = box.querySelector(".tut-stage"), prev = box.querySelector(".tut-prev"), next = box.querySelector(".tut-next");
   const figure = n => `<figure class="tut-step"><div class="tut-art">${art[n] ?? `<p class="tut-noart">No picture for this step. The text is complete.</p>`}</div>
     <figcaption><span class="tut-n">Step ${n + 1} of ${total}</span><span class="tut-text">${esc(card.steps[n])}</span></figcaption></figure>`;
+  const all = box.querySelector(".tut-all"), storyButton = box.querySelector(".tut-story");
   const render = focus => {
+    stopStory();
+    stopStory = () => {};
     box.classList.toggle("list", list);
-    if (list) stage.innerHTML = `<ol class="tut-list">${card.steps.map((_, n) => `<li>${figure(n)}</li>`).join("")}</ol>`;
+    all.setAttribute("aria-pressed", String(list));
+    all.textContent = list ? "One step at a time" : "Show all steps";
+    storyButton?.setAttribute("aria-pressed", String(story));
+    if (story) {
+      stage.innerHTML = `<div class="scroll-story tut-scroll-story">
+        <figure class="story-stage"><div class="tut-art"></div><figcaption></figcaption></figure>
+        <ol class="story-chapters">${card.steps.map((text, index) =>
+          `<li data-story-step><button type="button">Step ${index + 1}</button><p>${esc(text)}</p></li>`).join("")}</ol>
+      </div>`;
+      const scene = stage.querySelector(".scroll-story");
+      stopStory = connectStory(scene, index => {
+        scene.querySelector(".tut-art").innerHTML = art[index] ?? '<p class="tut-noart">Read the selected step.</p>';
+        scene.querySelector("figcaption").textContent = `Step ${index + 1} of ${total}`;
+      });
+      disconnectTutorialStory = stopStory;
+    } else if (list) stage.innerHTML = `<ol class="tut-list">${card.steps.map((_, n) => `<li>${figure(n)}</li>`).join("")}</ol>`;
     else {
       stage.innerHTML = figure(i);
       if (!still) stage.firstElementChild.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "ease-out" });
     }
-    prev.disabled = list || i === 0;
-    next.disabled = list;
+    prev.disabled = list || story || i === 0;
+    next.disabled = list || story;
     next.textContent = i === total - 1 ? "Done" : "Next step";
-    box.querySelector(".tut-count").textContent = list ? "" : `${i + 1} / ${total}`;
+    box.querySelector(".tut-count").textContent = list || story ? "" : `${i + 1} / ${total}`;
     if (focus) stage.querySelector(".tut-text")?.setAttribute("tabindex", "-1"), stage.querySelector(".tut-text")?.focus();
   };
   prev.addEventListener("click", () => { if (i > 0) { i--; render(true); } });
@@ -165,10 +186,24 @@ function steps(key, t, card, artKey = t.card) {
     next.blur();
     box.querySelector(".tut-restart").focus();
   });
-  box.querySelector(".tut-restart").addEventListener("click", () => { i = 0; list = false; box.querySelector(".tut-all").setAttribute("aria-pressed", "false"); box.querySelector(".tut-all").textContent = "Show all steps"; render(true); });
-  box.querySelector(".tut-all").addEventListener("click", e => { list = !list; e.currentTarget.setAttribute("aria-pressed", String(list)); e.currentTarget.textContent = list ? "One step at a time" : "Show all steps"; render(false); });
+  box.querySelector(".tut-restart").addEventListener("click", () => {
+    i = 0;
+    list = story = false;
+    render(true);
+  });
+  all.addEventListener("click", () => {
+    list = !list;
+    story = false;
+    render(false);
+  });
+  storyButton?.addEventListener("click", () => {
+    story = !story;
+    list = false;
+    render(false);
+    if (story) stage.querySelector("[data-story-step] button")?.focus();
+  });
   box.addEventListener("keydown", e => {
-    if (list || e.target.closest("input,textarea")) return;
+    if (list || story || e.target.closest("input,textarea")) return;
     if (e.key === "ArrowRight") next.click();
     if (e.key === "ArrowLeft") prev.click();
   });
@@ -176,7 +211,10 @@ function steps(key, t, card, artKey = t.card) {
   box.querySelector("h2").focus();
 }
 
+let disconnectTutorialStory = () => {};
 function open() {
+  disconnectTutorialStory();
+  disconnectTutorialStory = () => {};
   const key = location.hash.slice(1);
   const t = Object.hasOwn(TUTORIALS, key) ? TUTORIALS[key] : null;
   $("tutorial-title").textContent = t ? `How to use it: ${t.name}` : "How to use it";

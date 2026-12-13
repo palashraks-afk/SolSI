@@ -122,7 +122,7 @@ function draw(ctx, frame, depthBuffer, faces, model, yaw, pitch) {
   }
 }
 
-export function attachEquipmentViewer(host, key, showPerson) {
+export function attachEquipmentViewer(host, key, showPerson, onPoseControl) {
   if (!host || !Object.hasOwn(EQUIPMENT_MODELS, key)) return () => {};
   host.innerHTML = `<figure class="equipment-view">
     <figcaption><strong class="model-title"></strong><span class="model-caption"></span><a class="model-reference" target="_blank" rel="noopener" hidden>Model reference</a></figcaption>
@@ -224,5 +224,10 @@ export function attachEquipmentViewer(host, key, showPerson) {
   const resize = new ResizeObserver(render);
   resize.observe(canvas);
   selectModel(key);
+  onPoseControl?.((angle, tilt) => {
+    yaw = angle;
+    pitch = tilt;
+    render();
+  });
   return () => resize.disconnect();
 }

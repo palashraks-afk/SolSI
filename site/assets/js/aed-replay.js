@@ -1,4 +1,5 @@
 import { shell } from "./shell.js";
+import { connectStory } from "./story-scroll.js";
 import { chance } from "./chance.js";
 import { CAP, DEPTH, DETOUR, SPEED } from "./route.js";
 import { HOME, SITES, SCENARIOS, indoorRule, buildReplay, doorAt, replayFrame } from "./replay-model.js";
@@ -19,6 +20,7 @@ const comparison = $("comparison");
 const colors = { nearest: "#455b78", rule: "#855820", lifegrid: "#0f766e" };
 const PLAYBACK_RATE = 24;
 let replay, views, time = 0, frameId = null, lastFrame = null;
+let showStory = () => {};
 
 function timeText(seconds) {
   const elapsed = Math.floor(seconds);
@@ -259,6 +261,7 @@ function selectScenario() {
   comparison.replaceChildren();
   views = replay.runs.map(makeView);
   update();
+  showStory();
 }
 
 play.addEventListener("click", () => {
@@ -349,5 +352,26 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
+
+function showStoryFrame(chapter) {
+  const run = replay.runs.find(item => item.id === "lifegrid");
+  const firstDoor = run.helpers.flatMap(helper => helper.attempts).sort((a, b) => a.arrival - b.arrival)[0];
+  const clock = [0, firstDoor?.arrival ?? run.end, run.end][chapter];
+  const frames = run.helpers.map(helper => replayFrame(helper, clock));
+  drawMap($("replay-story-map"), run, frames, clock);
+  const start = run.helpers.map((helper, index) => "Helper " + (index + 1) + " starts at " + helper.stops[0].name).join(". ") + ".";
+  const arrived = firstDoor
+    ? firstDoor.site.name + " is " + (firstDoor.reachable ? "reachable" : "locked") + " in this setup."
+    : "No cabinet was reached in this setup.";
+  const finish = run.returned ? "An AED returned in " + timeText(Math.round(run.end)) + "." : "No AED returned in this setup.";
+  $("replay-story-caption").textContent = [start, arrived, finish][chapter];
+}
+
 selectScenario();
 renderOutcomeTable();
+let storyChapter = 0;
+showStory = () => showStoryFrame(storyChapter);
+connectStory($("replay-story"), chapter => {
+  storyChapter = chapter;
+  showStory();
+});

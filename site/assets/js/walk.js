@@ -42,7 +42,7 @@ class MinHeap {
   }
 }
 
-function distances(adjacency, origin) {
+function distances(adjacency, origin, parent) {
   const result = new Float64Array(adjacency.length).fill(Infinity);
   const next = new MinHeap();
   result[origin] = 0;
@@ -54,6 +54,7 @@ function distances(adjacency, origin) {
       const alternative = distance + length;
       if (alternative < result[neighbor]) {
         result[neighbor] = alternative;
+        if (parent) parent[neighbor] = node;
         next.push([alternative, neighbor]);
       }
     }
@@ -105,9 +106,10 @@ export function createWalkGraph(graph) {
       if (!contains(bounds, origin)) return null;
       const start = snap(origin);
       if (!start) return null;
-      const out = distances(forward, start.index);
+      const parent = new Int32Array(nodes.length).fill(-1);
+      const out = distances(forward, start.index, parent);
       const back = distances(backward, start.index);
-      return point => {
+      const estimate = point => {
         if (!contains(bounds, point)) return { method: "straight_line" };
         if (metres(origin, point) < 1) return { method: "network", outbound: 0, inbound: 0 };
         const end = snap(point);
@@ -117,6 +119,16 @@ export function createWalkGraph(graph) {
           ? { method: "network", outbound: out[end.index] + gap, inbound: back[end.index] + gap }
           : { method: "no_connection" };
       };
+      estimate.pathTo = point => {
+        if (!contains(bounds, point)) return null;
+        if (metres(origin, point) < 1) return [origin, point];
+        const end = snap(point);
+        if (!end || !Number.isFinite(out[end.index])) return null;
+        const path = [];
+        for (let node = end.index; node !== -1; node = parent[node]) path.push(nodes[node]);
+        return [origin, ...path.reverse(), point];
+      };
+      return estimate;
     },
   };
 }

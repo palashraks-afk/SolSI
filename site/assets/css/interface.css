@@ -412,3 +412,113 @@ a.card:active, a.feature:active, .device-tile:active, .situation-link:active { t
   .btn:active, .call:active, a.card:active, .device-tile:active { transform: none; }
   .about-page .explain .route-anim { animation: none; }
 }
+
+/* Directory workspace and scroll walkthroughs. */
+.finder.three.aed-map {
+  grid-template-columns: minmax(255px, 340px) minmax(0, 1fr);
+  grid-template-rows: minmax(235px, .9fr) minmax(220px, 1fr);
+  grid-template-areas: "search map" "results map";
+  height: max(700px, calc(100svh - 112px));
+}
+.finder.three.aed-map > .panel { grid-area: search; overflow: auto; }
+.finder.three.aed-map > .side { grid-area: results; min-height: 0; max-height: none; }
+.mapworkspace {
+  grid-area: map;
+  display: grid;
+  grid-template-rows: auto minmax(440px, 1fr) auto;
+  min-width: 0;
+  gap: var(--space-2);
+}
+.map-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+.map-toolbar p { color: var(--ink-2); }
+.map-view { display: inline-flex; }
+.map-view button { min-width: 48px; }
+.map-directions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 4px var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  background: var(--surface);
+}
+.map-directions h2 { font-size: 1rem; grid-column: 1; }
+.map-directions p { grid-column: 1; color: var(--ink-2); }
+#map-directions-link { grid-column: 2; grid-row: 1 / span 2; }
+.replay-story { margin-block: clamp(32px, 6vw, 72px) 20px; }
+.replay-story > p { margin-top: 8px; color: var(--ink-2); }
+.scroll-story {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(14px, 4vw, 42px);
+  margin-top: var(--space-4);
+  align-items: start;
+}
+.story-stage {
+  position: sticky;
+  top: 76px;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  background: var(--surface);
+}
+.story-stage canvas { display: block; width: 100%; height: auto; border-radius: var(--r-s); background: #edf2ef; }
+.story-stage figcaption { padding-top: var(--space-2); color: var(--ink-2); }
+.story-chapters { list-style: none; padding: 0; margin: 0; min-width: 0; }
+.story-chapters li {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 6px;
+  min-height: clamp(152px, 30svh, 270px);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--line);
+}
+.story-chapters button {
+  min-height: 44px;
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 700 1.05rem var(--body);
+  text-align: left;
+  cursor: pointer;
+}
+.story-chapters button[aria-current="step"] { color: var(--primary-d); text-decoration: underline; }
+.story-chapters p { color: var(--ink-2); }
+.tut-scroll-story .tut-art svg { width: 100%; max-height: 36svh; }
+.model-story-stage { padding: 0; border: 0; }
+.model-story .equipment-view { margin: 0; }
+.model-story .equipment-view canvas { min-height: 0; max-height: 34svh; }
+@media (max-width: 900px) {
+  .finder.three.aed-map {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas: "search" "map" "results";
+    height: auto;
+  }
+  .finder.three.aed-map > .panel { overflow: visible; }
+  .finder.three.aed-map .mapworkspace .mapwrap { height: 63svh; min-height: 320px; }
+  .mapworkspace { grid-template-rows: auto auto auto; }
+}
+@media (max-width: 620px) {
+  .map-directions { grid-template-columns: minmax(0, 1fr); }
+  #map-directions-link { grid-column: 1; grid-row: auto; justify-self: start; }
+  .scroll-story { grid-template-columns: minmax(0, 1fr); }
+  .story-stage { top: 0; z-index: 3; }
+  .story-stage canvas { width: auto; max-width: 100%; max-height: 25svh; margin-inline: auto; }
+  .tut-scroll-story .tut-art svg { max-height: 20svh; }
+  .model-story .equipment-view canvas { max-height: 22svh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-stage { position: static; }
+  .story-chapters li { min-height: 0; }
+}
