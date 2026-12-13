@@ -140,6 +140,20 @@
   overflow-wrap: anywhere;
   border-bottom: 1px solid var(--line);
 }
+.replay-outcomes td { font-variant-numeric: tabular-nums; }
+.replay-outcomes td strong { color: var(--primary-d); }
+.replay-outcomes th button {
+  min-height: var(--tap);
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--primary-d);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
 @media (max-width: 800px) {
   .replay-grid { grid-template-columns: 1fr; }
   .replay-run { grid-template-columns: minmax(125px, .8fr) 1fr; grid-template-rows: auto auto auto; }

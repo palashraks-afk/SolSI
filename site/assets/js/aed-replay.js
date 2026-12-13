@@ -150,6 +150,12 @@ function drawMap(canvas, run, position) {
   }
 }
 
+function fastestReturns(runs) {
+  const returned = runs.filter(run => run.returned);
+  const first = Math.min(...returned.map(run => Math.round(run.end)));
+  return returned.filter(run => Math.round(run.end) === first);
+}
+
 function update() {
   slider.value = Math.floor(time);
   clock.textContent = timeText(time) + " / " + timeText(replay.duration);
@@ -173,12 +179,10 @@ function update() {
 
   let message = "";
   if (time >= replay.duration) {
-    const returned = replay.runs.filter(run => run.returned);
-    const first = Math.min(...returned.map(run => Math.round(run.end)));
-    const winners = returned.filter(run => Math.round(run.end) === first);
+    const winners = fastestReturns(replay.runs);
     message = winners.length
       ? winners.map(run => run.name).join(" and ") + (winners.length === 1 ? " returned first at " : " tied at ") +
-        timeText(first) + " in this simulation."
+        timeText(Math.round(winners[0].end)) + " in this simulation."
       : "No route brought back an AED within the simulation limit.";
   }
   if (summary.textContent !== message) summary.textContent = message;
@@ -227,6 +231,54 @@ play.addEventListener("click", () => {
   frameId = requestAnimationFrame(tick);
   update();
 });
+function renderOutcomeTable() {
+  $("outcome-legend").textContent = SITES.map(site => site.id + " · " + site.name).join(" / ");
+  const combinations = SITES.reduce((sets, site) => [
+    ...sets,
+    ...sets.map(sites => [...sites, site]),
+  ], [[]]).sort((left, right) => left.length - right.length);
+  const rows = $("outcome-rows");
+
+  for (const reachable of combinations) {
+    const access = Object.fromEntries(SITES.map(site => [site.id, reachable.includes(site)]));
+    const { runs } = buildReplay({ access });
+    const winners = fastestReturns(runs);
+    const row = document.createElement("tr");
+    const heading = document.createElement("th");
+    heading.scope = "row";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = reachable.map(site => site.id).join(" + ") || "All locked";
+    button.setAttribute("aria-label", reachable.length
+      ? "Replay with access at " + reachable.map(site => site.name).join(", ")
+      : "Replay with every cabinet locked");
+    button.addEventListener("click", () => {
+      scenario.value = "custom";
+      doorInputs.forEach(input => { input.checked = access[input.value]; });
+      selectScenario();
+      scenario.focus();
+    });
+    heading.append(button);
+    row.append(heading);
+
+    for (const run of runs) {
+      const cell = document.createElement("td");
+      const isFastest = winners.includes(run);
+      const timeLabel = document.createElement(isFastest ? "strong" : "span");
+      timeLabel.textContent = run.returned ? timeText(Math.round(run.end)) : "—";
+      if (isFastest) {
+        const status = document.createElement("span");
+        status.className = "sr";
+        status.textContent = " (fastest)";
+        timeLabel.append(status);
+      }
+      cell.append(timeLabel);
+      row.append(cell);
+    }
+    rows.append(row);
+  }
+}
+
 $("show-results").addEventListener("click", () => {
   time = replay.duration;
   pause();
@@ -252,3 +304,4 @@ document.addEventListener("visibilitychange", () => {
 });
 
 selectScenario();
+renderOutcomeTable();

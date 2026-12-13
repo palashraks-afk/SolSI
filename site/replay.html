@@ -45,6 +45,15 @@
 
   <section id="comparison" class="replay-grid" aria-label="Side-by-side AED route comparison"></section>
 
+  <details class="replay-method replay-outcomes">
+    <summary>Compare all eight setups</summary>
+    <p>Bold times mark the fastest simulated returns. A dash means no AED returned. Select a row to open that setup in the replay.</p>
+    <p class="small" id="outcome-legend"></p>
+    <table aria-label="Simulated AED return times by reachable cabinet">
+      <thead><tr><th scope="col">Reachable</th><th scope="col">Closest listing</th><th scope="col">Indoor / outdoor</th><th scope="col">Lifegrid</th></tr></thead>
+      <tbody id="outcome-rows"></tbody>
+    </table>
+  </details>
   <details class="replay-method">
     <summary>How this replay works</summary>
     <p id="assumptions"></p>
