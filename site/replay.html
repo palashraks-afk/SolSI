@@ -55,7 +55,36 @@
     <p id="replay-summary" class="replay-summary" role="status"></p>
   </section>
 
+  <section class="decision-lab" aria-labelledby="decision-title">
+    <div class="decision-intro">
+      <h2 id="decision-title">Which cabinet should we check first?</h2>
+      <p>Change one assumption and compare the first stops. The scenario keeps the cabinet outcomes fixed.</p>
+    </div>
+    <form class="decision-controls" id="decision-form">
+      <div class="decision-field">
+        <label for="decision-site">Cabinet</label>
+        <select id="decision-site"></select>
+      </div>
+      <div class="decision-field">
+        <label for="decision-score">Assumed chance of access <output id="decision-value" for="decision-score"></output></label>
+        <input id="decision-score" type="range" min="0" max="100" step="1">
+      </div>
+      <div class="decision-actions">
+        <button type="submit" class="btn">Apply estimate</button>
+        <button type="button" class="btn ghost" id="decision-restore" disabled>Restore example scores</button>
+      </div>
+    </form>
+    <dl class="decision-stops" id="decision-stops" aria-label="First stops by strategy"></dl>
+    <p class="decision-feedback" id="decision-feedback" role="status"></p>
+  </section>
+
   <section id="comparison" class="replay-grid" aria-label="Side-by-side AED route comparison"></section>
+
+  <section class="replay-evidence" id="replay-evidence" aria-labelledby="replay-evidence-title">
+    <h2 id="replay-evidence-title">What we measured</h2>
+    <div class="evidence-comparison" id="evidence-comparison"></div>
+    <a href="results.html#c-block" class="evidence-link">See the full evaluation and its limitations</a>
+  </section>
 
   <section class="street-showcase" aria-labelledby="replay-story-title" id="replay-story">
     <div class="street-intro">
@@ -101,7 +130,7 @@
     <p>The indoor/outdoor rule and Lifegrid use the same search planner with different example access scores. In two-helper mode, each strategy assigns separate stops to both helpers. Access is revealed at the door, and a strategy’s clock stops when its first helper returns with an AED.</p>
     <table>
       <caption>Example inputs shared by all three routes</caption>
-      <thead><tr><th scope="col">AED listing</th><th scope="col">Indoor/outdoor rule</th><th scope="col">Lifegrid example score</th></tr></thead>
+      <thead><tr><th scope="col">AED listing</th><th scope="col">Indoor/outdoor rule</th><th scope="col">Lifegrid score used</th></tr></thead>
       <tbody id="inputs"></tbody>
     </table>
     <p><a href="results.html">See the research and field validation status</a></p>

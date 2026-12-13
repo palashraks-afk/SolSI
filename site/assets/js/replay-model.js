@@ -25,6 +25,10 @@ export const SCENARIOS = {
 };
 
 export const indoorRule = site => site.indoor ? .15 : .55;
+export function replayEstimate(site, edit) {
+  const p = edit?.probability;
+  return site.id === edit?.siteId && Number.isFinite(p) && p >= 0 && p <= 1 ? p : chance(site, "night");
+}
 
 const METHODS = [
   {
@@ -50,7 +54,7 @@ const METHODS = [
     id: "lifegrid", name: "Lifegrid",
     description: "The same planner uses the example access scores.",
     teamDescription: "Assigns separate routes using the example access scores.",
-    routes: (sites, helperCount) => plan(HOME, sites.map(site => ({ ...site, p: chance(site, "night") })), helperCount),
+    routes: (sites, helperCount, edit) => plan(HOME, sites.map(site => ({ ...site, p: replayEstimate(site, edit) })), helperCount),
   },
 ];
 
@@ -79,10 +83,10 @@ function run(route, access) {
   return { legs, attempts, end: time, returned: false };
 }
 
-export function buildReplay(scenario, helperCount = 1) {
+export function buildReplay(scenario, helperCount = 1, edit = null) {
   // Plan every team's routes from the same listings before revealing the simulated door outcomes.
   const runs = METHODS.map(({ routes, teamDescription, ...method }) => {
-    const helpers = routes(SITES, helperCount).map(stops => ({ stops, ...run(stops, scenario.access) }));
+    const helpers = routes(SITES, helperCount, edit).map(stops => ({ stops, ...run(stops, scenario.access) }));
     const firstReturn = Math.min(...helpers.filter(helper => helper.returned).map(helper => helper.end));
     const returned = Number.isFinite(firstReturn);
     const end = returned ? firstReturn : Math.max(...helpers.map(helper => helper.end));

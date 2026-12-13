@@ -1,8 +1,7 @@
-import { shell } from "./shell.js";
+import { load, shell } from "./shell.js";
 import { mountStreetStory } from "./street-story.js";
-import { chance } from "./chance.js";
 import { CAP, DEPTH, DETOUR, SPEED } from "./route.js";
-import { HOME, SITES, SCENARIOS, indoorRule, buildReplay, doorAt, replayFrame } from "./replay-model.js";
+import { HOME, SITES, SCENARIOS, indoorRule, replayEstimate, buildReplay, doorAt, replayFrame } from "./replay-model.js";
 
 shell("replay.html");
 
@@ -21,6 +20,10 @@ const colors = { nearest: "#455b78", rule: "#855820", lifegrid: "#0f766e" };
 const PLAYBACK_RATE = 24;
 let replay, views, time = 0, frameId = null, lastFrame = null;
 let showStory = () => {};
+let estimateEdit = null;
+const estimateSite = $("decision-site"), estimateScore = $("decision-score");
+const estimateRestore = $("decision-restore");
+for (const site of SITES) estimateSite.add(new Option(site.id + " · " + site.name, site.id));
 
 function timeText(seconds) {
   const elapsed = Math.floor(seconds);
@@ -52,10 +55,51 @@ const doorInputs = SITES.map(site => {
 $("assumptions").textContent = "Each helper can try up to " + DEPTH + " listings. Travel assumes " +
   SPEED + " m/s along paths " + DETOUR + " times the straight-line distance and a " +
   (CAP / 60) + "-minute limit. The maps are schematic. The rule scores shown below are example values for this replay.";
-$("inputs").innerHTML = SITES.map(site => [
-  "<tr><th scope='row'>" + site.id + " · " + site.name + " (" + (site.indoor ? "indoor" : "outdoor") + ")</th>",
-  "<td>" + percent(indoorRule(site)) + "</td><td>" + percent(chance(site, "night")) + "</td></tr>",
-].join("")).join("");
+function showEstimateInput() {
+  $("decision-value").value = estimateScore.value + "%";
+  estimateScore.setAttribute("aria-valuetext", estimateScore.value + " percent");
+}
+
+function showSiteEstimate() {
+  const site = SITES.find(site => site.id === estimateSite.value);
+  estimateScore.value = Math.round(replayEstimate(site, estimateEdit) * 100);
+  showEstimateInput();
+}
+
+function firstStops(run) {
+  return run.helpers.map(helper => helper.stops[0]?.name).filter(Boolean).sort();
+}
+
+function renderDecision(defaultReplay) {
+  $("inputs").innerHTML = SITES.map(site => [
+    "<tr><th scope='row'>" + site.id + " · " + site.name + " (" + (site.indoor ? "indoor" : "outdoor") + ")</th>",
+    "<td>" + percent(indoorRule(site)) + "</td><td>" + percent(replayEstimate(site, estimateEdit)) + "</td></tr>",
+  ].join("")).join("");
+  const stops = $("decision-stops");
+  stops.replaceChildren();
+  for (const run of replay.runs) {
+    const item = document.createElement("div");
+    const method = document.createElement("dt");
+    const destinations = document.createElement("dd");
+    method.textContent = run.name;
+    destinations.textContent = firstStops(run).join(" · ");
+    if (run.id === "lifegrid") item.className = "decision-lifegrid";
+    item.append(method, destinations);
+    stops.append(item);
+  }
+  estimateRestore.disabled = !estimateEdit;
+  const feedback = $("decision-feedback");
+  if (!estimateEdit) {
+    feedback.textContent = "Try setting the library to 100% to see how the search changes.";
+    return;
+  }
+  const previous = firstStops(defaultReplay.runs.find(run => run.id === "lifegrid")).join(" · ");
+  const current = firstStops(replay.runs.find(run => run.id === "lifegrid")).join(" · ");
+  const site = SITES.find(site => site.id === estimateEdit.siteId);
+  feedback.textContent = site.name + " set to " + percent(estimateEdit.probability) + ". " +
+    (previous === current ? "Lifegrid keeps the same first stops." : "Lifegrid changes its first stops from " + previous + " to " + current + ".");
+}
+
 
 function makeView(run) {
   const card = document.createElement("article");
@@ -247,10 +291,13 @@ function selectScenario() {
   const isCustom = scenario.value === "custom";
   const entry = isCustom ? {
     access: Object.fromEntries(doorInputs.map(input => [input.value, input.checked])),
-    description: "The map and access scores stay the same while you choose which doors open.",
+    description: "Choose which doors open in this scenario.",
   } : SCENARIOS[scenario.value];
   customAccess.hidden = !isCustom;
-  replay = buildReplay(entry, Number(helperCount.value));
+  const count = Number(helperCount.value);
+  const example = buildReplay(entry, count);
+  replay = estimateEdit ? buildReplay(entry, count, estimateEdit) : example;
+  renderDecision(example);
   $("helper-description").textContent = helperCount.value === "2"
     ? "Both helpers start together and search different listings. Their team finishes at the first return."
     : "All three strategies assign the search to one helper.";
@@ -286,7 +333,7 @@ function renderOutcomeTable() {
 
   for (const reachable of combinations) {
     const access = Object.fromEntries(SITES.map(site => [site.id, reachable.includes(site)]));
-    const { runs } = buildReplay({ access }, Number(helperCount.value));
+    const { runs } = buildReplay({ access }, Number(helperCount.value), estimateEdit);
     const winners = fastestReturns(runs);
     const row = document.createElement("tr");
     const heading = document.createElement("th");
@@ -345,6 +392,21 @@ helperCount.addEventListener("change", () => {
   renderOutcomeTable();
 });
 customAccess.addEventListener("change", selectScenario);
+estimateSite.addEventListener("change", showSiteEstimate);
+estimateScore.addEventListener("input", showEstimateInput);
+$("decision-form").addEventListener("submit", event => {
+  event.preventDefault();
+  estimateEdit = { siteId: estimateSite.value, probability: Number(estimateScore.value) / 100 };
+  selectScenario();
+  renderOutcomeTable();
+});
+estimateRestore.addEventListener("click", () => {
+  estimateEdit = null;
+  showSiteEstimate();
+  selectScenario();
+  renderOutcomeTable();
+  $("decision-form").querySelector('button[type="submit"]').focus();
+});
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     pause();
@@ -353,6 +415,39 @@ document.addEventListener("visibilitychange", () => {
 });
 
 
+showSiteEstimate();
 selectScenario();
 renderOutcomeTable();
 showStory = mountStreetStory($("replay-story").querySelector("[data-street-story]"), () => replay);
+
+function evidenceCard(title, figure, detail) {
+  const article = document.createElement("article");
+  const heading = document.createElement("h3");
+  const value = document.createElement("strong");
+  const explanation = document.createElement("p");
+  heading.textContent = title;
+  value.textContent = figure;
+  explanation.textContent = detail;
+  article.append(heading, value, explanation);
+  $("evidence-comparison").append(article);
+}
+
+Promise.allSettled([load("compare"), load("route")]).then(([prediction, timing]) => {
+  if (prediction.status === "fulfilled") {
+    const data = prediction.value;
+    const model = data.confirm.find(row => row.model === data.chosen);
+    const baseline = data.confirm.find(row => row.model === "Indoor means limited (rule)");
+    if (model && baseline) evidenceCard("Prediction on fresh map records",
+      model.brier.toFixed(3) + " vs " + baseline.brier.toFixed(3),
+      "Brier score, lower is better. The model and the rule predicted the map’s 24/7 label on " +
+      data.fresh + " fresh records, including " + data.fresh_us + " from the U.S.");
+  }
+  if (timing.status === "fulfilled") {
+    const data = timing.value, effect = data.h3;
+    if (effect) evidenceCard("Same planner, different scores",
+      effect.saved_s.toFixed(1) + " s mean gain",
+      "Earlier one-helper simulation across " + data.trials.toLocaleString() +
+      " cases. The gain over the simple rule was " + effect.low.toFixed(1) + "–" + effect.high.toFixed(1) +
+      " seconds in the 95% interval.");
+  }
+});

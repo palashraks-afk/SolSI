@@ -82,3 +82,25 @@ test("two-helper teams finish on the first return or when they finish searching"
     assert.equal(team.end, Math.max(...team.helpers.map(helper => helper.end)));
   }
 });
+
+test("changing one access estimate changes Lifegrid's first stop without changing baselines or observed access", () => {
+  for (const helperCount of [1, 2]) {
+    const original = buildReplay(SCENARIOS.closing, helperCount);
+    const edited = buildReplay(SCENARIOS.closing, helperCount, { siteId: "A", probability: 1 });
+    assert.deepEqual(edited.runs.slice(0, 2), original.runs.slice(0, 2));
+    const lifegrid = replay => replay.runs.find(run => run.id === "lifegrid");
+    const firstStops = replay => lifegrid(replay).helpers.map(helper => helper.stops[0].id).sort();
+    assert.deepEqual(firstStops(original), helperCount === 1 ? ["C"] : ["A", "C"]);
+    assert.deepEqual(firstStops(edited), helperCount === 1 ? ["A"] : ["A", "B"]);
+    const visits = lifegrid(edited).helpers.flatMap(helper => helper.attempts);
+    assert.equal(visits.find(visit => visit.site.id === "A").reachable, false);
+    assert.ok(visits.every(visit => visit.reachable === SCENARIOS.closing.access[visit.site.id]));
+  }
+});
+
+test("invalid or unknown estimates keep the example plan", () => {
+  const original = buildReplay(SCENARIOS.closing);
+  for (const edit of [{ siteId: "A", probability: 1.1 }, { siteId: "A", probability: NaN }, { siteId: "D", probability: .8 }]) {
+    assert.deepEqual(buildReplay(SCENARIOS.closing, 1, edit), original);
+  }
+});

@@ -193,3 +193,46 @@
   .replay-map, .replay-state { grid-column: 1; grid-row: auto; }
   .replay-map { max-width: 310px; }
 }
+
+.decision-lab, .replay-evidence {
+  display: grid;
+  gap: 12px;
+  margin-block: 18px;
+  padding: clamp(14px, 2vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  background: var(--surface);
+}
+.decision-intro, .decision-field { display: grid; min-width: 0; gap: 5px; }
+.decision-intro h2, .replay-evidence h2 { font-size: clamp(1.3rem, 2.6vw, 1.85rem); }
+.decision-intro p, .decision-feedback, .evidence-comparison p { color: var(--ink-2); }
+.decision-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+.decision-field select { width: 100%; min-height: var(--tap); }
+.decision-field label { font-size: .875rem; font-weight: 700; }
+.decision-field output { padding-inline-start: 8px; color: var(--primary-d); font-variant-numeric: tabular-nums; }
+.decision-field input { width: 100%; height: var(--tap); accent-color: var(--primary); }
+.decision-actions { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; }
+.decision-stops, .evidence-comparison { display: grid; gap: 9px; margin: 0; }
+.decision-stops { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.evidence-comparison { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.decision-stops > div, .evidence-comparison article { padding: 10px 12px; border-radius: var(--r-s); background: var(--paper-2); }
+.decision-stops .decision-lifegrid { background: var(--primary-soft); }
+.decision-stops dt { font-size: .85rem; font-weight: 700; }
+.decision-stops dd { margin: 3px 0 0; }
+.decision-feedback { font-weight: 650; }
+.evidence-comparison h3 { margin: 0 0 4px; font-size: 1rem; }
+.evidence-comparison strong { color: var(--primary-d); font-size: 1.45rem; font-variant-numeric: tabular-nums; }
+.evidence-link { width: fit-content; color: var(--primary-d); font-weight: 670; }
+@media (max-width: 920px) {
+  .decision-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .decision-actions { grid-column: 1 / -1; }
+}
+@media (max-width: 490px) {
+  .decision-controls, .decision-stops, .evidence-comparison { grid-template-columns: minmax(0, 1fr); }
+  .decision-field input { height: 36px; }
+}
