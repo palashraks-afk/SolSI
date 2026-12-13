@@ -54,3 +54,31 @@ test("each map pin reveals the matching door across all planner representations"
     assert.equal(doorAt(run, communityCenter.id, duration).reachable, true);
   }
 });
+
+test("each strategy assigns separate cabinets to two helpers before outcomes are known", () => {
+  const closing = buildReplay(SCENARIOS.closing, 2);
+  const event = buildReplay(SCENARIOS.event, 2);
+  const assigned = replay => replay.runs.map(team => team.helpers.map(helper => helper.stops.map(site => site.id)));
+  assert.deepEqual(assigned(closing), assigned(event));
+  for (const team of closing.runs) {
+    assert.equal(team.helpers.length, 2);
+    assert.ok(team.helpers.every(helper => helper.stops.length > 0));
+    const stops = team.helpers.flatMap(helper => helper.stops.map(site => site.id));
+    assert.equal(new Set(stops).size, stops.length);
+  }
+});
+
+test("two-helper teams finish on the first return or when they finish searching", () => {
+  const event = buildReplay(SCENARIOS.event, 2);
+  for (const team of event.runs) {
+    const returns = team.helpers.filter(helper => helper.returned);
+    assert.ok(returns.length > 0);
+    assert.equal(team.returned, true);
+    assert.equal(team.end, Math.min(...returns.map(helper => helper.end)));
+  }
+  const closed = { access: { A: false, B: false, C: false } };
+  for (const team of buildReplay(closed, 2).runs) {
+    assert.equal(team.returned, false);
+    assert.equal(team.end, Math.max(...team.helpers.map(helper => helper.end)));
+  }
+});

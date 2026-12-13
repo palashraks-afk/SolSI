@@ -83,6 +83,15 @@
 .replay-run h2 { font-size: clamp(19px, 2vw, 25px); line-height: 1.15; margin-bottom: 5px; }
 .replay-run header { min-height: 62px; }
 .replay-run .small { line-height: 1.4; }
+.replay-helper + .replay-helper { margin-top: 10px; }
+.replay-helper-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin: 0 0 5px;
+  font-size: 13px;
+}
+.replay-helper-status { color: var(--ink-2); }
 .replay-map {
   display: block;
   width: 100%;

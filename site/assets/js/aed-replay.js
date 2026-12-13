@@ -8,6 +8,8 @@ shell("replay.html");
 const $ = id => document.getElementById(id);
 const scenario = $("scenario");
 const customAccess = $("custom-access");
+const helperCount = $("helper-count");
+if (new URLSearchParams(location.search).get("helpers") === "2") helperCount.value = "2";
 const slider = $("timeline");
 const play = $("play");
 const reset = $("reset");
@@ -57,21 +59,32 @@ function makeView(run) {
   const card = document.createElement("article");
   card.className = "replay-run";
   card.style.setProperty("--route-color", colors[run.id]);
+  const showHelpers = run.helpers.length > 1;
   card.innerHTML = [
     "<header><h2>" + run.name + "</h2><p class='small'>" + run.description + "</p></header>",
     "<div class='replay-state'><strong></strong><span class='replay-time'></span></div>",
     "<canvas class='replay-map' width='480' height='300' aria-hidden='true'></canvas>",
-    "<ol class='replay-stops' aria-label='Planned search order'>" + run.stops.map(site =>
-      "<li><span class='replay-pin' aria-hidden='true'>" + site.id + "</span><span>" + site.name +
-      "<span class='replay-stop-status'></span></span></li>"
-    ).join("") + "</ol>",
+    "<div class='replay-helper-list'>",
+    ...run.helpers.map((helper, index) => [
+      "<div class='replay-helper'>",
+      showHelpers ? "<p class='replay-helper-heading'><b>Helper " + (index + 1) +
+        "</b><span class='replay-helper-status'></span></p>" : "",
+      "<ol class='replay-stops' aria-label='Planned search order for helper " + (index + 1) + "'>" + helper.stops.map(site =>
+        "<li><span class='replay-pin' aria-hidden='true'>" + site.id + "</span><span>" + site.name +
+        "<span class='replay-stop-status'></span></span></li>"
+      ).join("") + "</ol></div>",
+    ].join("")),
+    "</div>",
   ].join("");
   comparison.append(card);
   return {
     canvas: card.querySelector("canvas"),
     status: card.querySelector(".replay-state strong"),
     elapsed: card.querySelector(".replay-time"),
-    stops: [...card.querySelectorAll(".replay-stop-status")],
+    helpers: [...card.querySelectorAll(".replay-helper")].map(element => ({
+      status: showHelpers ? element.querySelector(".replay-helper-status") : null,
+      stops: [...element.querySelectorAll(".replay-stop-status")],
+    })),
   };
 }
 
@@ -82,7 +95,7 @@ const maxNorth = Math.max(...positions.map(pos => pos[0]));
 const minEast = Math.min(...positions.map(pos => pos[1]));
 const maxEast = Math.max(...positions.map(pos => pos[1]));
 
-function drawMap(canvas, run, position) {
+function drawMap(canvas, run, frames, time) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const { width, height } = canvas;
@@ -126,27 +139,39 @@ function drawMap(canvas, run, position) {
   ctx.lineWidth = 1;
   ctx.stroke();
 
-  ctx.setLineDash([8, 8]);
-  path(HOME, run.stops[0].pos, "#a3b1ae", 3);
-  ctx.setLineDash([]);
-  for (const leg of run.legs) {
-    if (time <= leg.start) break;
-    path(leg.from, time >= leg.end ? leg.to : position, colors[run.id], 5);
+  for (const [index, helper] of run.helpers.entries()) {
+    ctx.setLineDash(index === 0 ? [8, 8] : [2, 6]);
+    path(HOME, helper.stops[0].pos, "#a3b1ae", 3);
+    ctx.setLineDash(index === 0 ? [] : [5, 4]);
+    for (const leg of helper.legs) {
+      if (time <= leg.start) break;
+      path(leg.from, time >= leg.end ? leg.to : frames[index].position, colors[run.id], 5);
+    }
   }
+  ctx.setLineDash([]);
   pin(HOME, "S", "#304653");
   for (const site of SITES) {
-    const visit = doorAt(run, site.id, time);
+    const visit = run.helpers.map(helper => doorAt(helper, site.id, time)).find(Boolean);
     pin(site.pos, site.id, visit ? visit.reachable ? "#166534" : "#9a3412" : "#4a5e64");
   }
   if (time > 0) {
-    const [x, y] = project(position);
-    ctx.beginPath();
-    ctx.arc(x, y, 8, 0, Math.PI * 2);
-    ctx.fillStyle = colors[run.id];
-    ctx.fill();
-    ctx.strokeStyle = "#fff";
-    ctx.lineWidth = 3;
-    ctx.stroke();
+    frames.forEach((frame, index) => {
+      const [x, y] = project(frame.position);
+      ctx.beginPath();
+      ctx.arc(x, y, frames.length === 1 ? 8 : 11, 0, Math.PI * 2);
+      ctx.fillStyle = colors[run.id];
+      ctx.fill();
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      if (frames.length > 1) {
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 13px system-ui";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(index + 1), x, y);
+      }
+    });
   }
 }
 
@@ -163,18 +188,31 @@ function update() {
   reset.disabled = time === 0 && frameId === null;
   replay.runs.forEach((run, index) => {
     const view = views[index];
-    const frame = replayFrame(run, time);
-    view.status.textContent = frame.status;
-    view.elapsed.textContent = timeText(frame.done ? Math.round(run.end) : time);
-    run.stops.forEach((site, stopIndex) => {
-      const attempt = doorAt(run, site.id, time);
-      const status = view.stops[stopIndex];
-      status.dataset.outcome = attempt ? attempt.reachable ? "reachable" : "locked" : "";
-      status.textContent = attempt
-        ? (attempt.reachable ? "Accessible" : "Locked") + " at " + timeText(Math.round(attempt.arrival))
-        : frame.done ? "Not visited" : "Pending";
+    const runTime = Math.min(time, run.end);
+    const done = time >= run.end;
+    const frames = run.helpers.map(helper => replayFrame(helper, runTime));
+    if (done) {
+      view.status.textContent = run.returned ? "Returned with an AED" : "No AED retrieved";
+    } else {
+      view.status.textContent = run.helpers.length === 1 ? frames[0].status : time ? "Search in progress" : "Ready";
+    }
+    view.elapsed.textContent = timeText(done ? Math.round(run.end) : runTime);
+    run.helpers.forEach((helper, helperIndex) => {
+      const helperView = view.helpers[helperIndex];
+      const frame = frames[helperIndex];
+      if (helperView.status) {
+        helperView.status.textContent = done && !frame.done ? "Stopped after first return" : frame.status;
+      }
+      helper.stops.forEach((site, stopIndex) => {
+        const attempt = doorAt(helper, site.id, runTime);
+        const status = helperView.stops[stopIndex];
+        status.dataset.outcome = attempt ? attempt.reachable ? "reachable" : "locked" : "";
+        status.textContent = attempt
+          ? (attempt.reachable ? "Accessible" : "Locked") + " at " + timeText(Math.round(attempt.arrival))
+          : done || frame.done ? "Not visited" : "Pending";
+      });
     });
-    drawMap(view.canvas, run, frame.position);
+    drawMap(view.canvas, run, frames, runTime);
   });
 
   let message = "";
@@ -210,7 +248,10 @@ function selectScenario() {
     description: "The map and access scores stay the same while you choose which doors open.",
   } : SCENARIOS[scenario.value];
   customAccess.hidden = !isCustom;
-  replay = buildReplay(entry);
+  replay = buildReplay(entry, Number(helperCount.value));
+  $("helper-description").textContent = helperCount.value === "2"
+    ? "Both helpers start together and search different listings. Their team finishes at the first return."
+    : "All three strategies assign the search to one helper.";
   time = 0;
   pause();
   $("scenario-description").textContent = entry.description;
@@ -238,10 +279,11 @@ function renderOutcomeTable() {
     ...sets.map(sites => [...sites, site]),
   ], [[]]).sort((left, right) => left.length - right.length);
   const rows = $("outcome-rows");
+  rows.replaceChildren();
 
   for (const reachable of combinations) {
     const access = Object.fromEntries(SITES.map(site => [site.id, reachable.includes(site)]));
-    const { runs } = buildReplay({ access });
+    const { runs } = buildReplay({ access }, Number(helperCount.value));
     const winners = fastestReturns(runs);
     const row = document.createElement("tr");
     const heading = document.createElement("th");
@@ -295,6 +337,10 @@ slider.addEventListener("input", () => {
   update();
 });
 scenario.addEventListener("change", selectScenario);
+helperCount.addEventListener("change", () => {
+  selectScenario();
+  renderOutcomeTable();
+});
 customAccess.addEventListener("change", selectScenario);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {

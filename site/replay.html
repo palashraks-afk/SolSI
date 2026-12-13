@@ -22,6 +22,12 @@
       <label for="scenario">Scenario</label>
       <select id="scenario"></select>
       <p class="small" id="scenario-description"></p>
+      <label for="helper-count">Helpers available to fetch an AED</label>
+      <select id="helper-count" aria-describedby="helper-description">
+        <option value="1">One helper</option>
+        <option value="2">Two helpers</option>
+      </select>
+      <p class="small" id="helper-description"></p>
     </div>
     <div class="replay-playback">
       <div class="replay-buttons">
@@ -57,7 +63,7 @@
   <details class="replay-method">
     <summary>How this replay works</summary>
     <p id="assumptions"></p>
-    <p>The indoor/outdoor rule and Lifegrid use the same search planner with different example access scores. Each route has one helper. Access is revealed when the helper reaches a door, and the clock stops once the helper returns with an AED.</p>
+    <p>The indoor/outdoor rule and Lifegrid use the same search planner with different example access scores. In two-helper mode, each strategy assigns separate stops to both helpers. Access is revealed at the door, and a strategy’s clock stops when its first helper returns with an AED.</p>
     <table>
       <caption>Example inputs shared by all three routes</caption>
       <thead><tr><th scope="col">AED listing</th><th scope="col">Indoor/outdoor rule</th><th scope="col">Lifegrid example score</th></tr></thead>

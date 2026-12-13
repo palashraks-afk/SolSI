@@ -30,17 +30,27 @@ const METHODS = [
   {
     id: "nearest", name: "Closest listing",
     description: "Tries AEDs in order of distance.",
-    route: sites => nearest(HOME, sites, DEPTH),
+    teamDescription: "Splits the distance-ranked list by alternating assignments.",
+    routes: (sites, helperCount) => {
+      const closest = nearest(HOME, sites, helperCount * DEPTH);
+      if (helperCount === 1) return [closest];
+      return [
+        closest.filter((_, index) => index % 2 === 0),
+        closest.filter((_, index) => index % 2 === 1),
+      ];
+    },
   },
   {
     id: "rule", name: "Indoor/outdoor rule",
     description: "The planner gives indoor listings a lower access score.",
-    route: sites => plan(HOME, sites.map(site => ({ ...site, p: indoorRule(site) })), 1)[0],
+    teamDescription: "Assigns separate routes using lower access scores for indoor listings.",
+    routes: (sites, helperCount) => plan(HOME, sites.map(site => ({ ...site, p: indoorRule(site) })), helperCount),
   },
   {
     id: "lifegrid", name: "Lifegrid",
     description: "The same planner uses the example access scores.",
-    route: sites => plan(HOME, sites.map(site => ({ ...site, p: chance(site, "night") })), 1)[0],
+    teamDescription: "Assigns separate routes using the example access scores.",
+    routes: (sites, helperCount) => plan(HOME, sites.map(site => ({ ...site, p: chance(site, "night") })), helperCount),
   },
 ];
 
@@ -69,11 +79,20 @@ function run(route, access) {
   return { legs, attempts, end: time, returned: false };
 }
 
-export function buildReplay(scenario) {
-  // Plan all three routes from the same listings before revealing the simulated door outcomes.
-  const runs = METHODS.map(({ route, ...method }) => {
-    const stops = route(SITES);
-    return { ...method, stops, ...run(stops, scenario.access) };
+export function buildReplay(scenario, helperCount = 1) {
+  // Plan every team's routes from the same listings before revealing the simulated door outcomes.
+  const runs = METHODS.map(({ routes, teamDescription, ...method }) => {
+    const helpers = routes(SITES, helperCount).map(stops => ({ stops, ...run(stops, scenario.access) }));
+    const firstReturn = Math.min(...helpers.filter(helper => helper.returned).map(helper => helper.end));
+    const returned = Number.isFinite(firstReturn);
+    const end = returned ? firstReturn : Math.max(...helpers.map(helper => helper.end));
+    return {
+      ...method,
+      ...(helperCount === 1 ? helpers[0] : { description: teamDescription }),
+      helpers,
+      returned,
+      end,
+    };
   });
   return { runs, duration: Math.ceil(Math.max(...runs.map(run => run.end))) };
 }

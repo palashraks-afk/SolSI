@@ -1,6 +1,6 @@
 // Offline copy of the core pages: network first, last good copy when offline.
 // Only this site's own files are stored; map tiles and libraries from other hosts are not.
-const CACHE = "fr-v20";
+const CACHE = "fr-v21";
 const CORE = [
   "./find.html",
   "./first-aid.html",
